@@ -13,6 +13,10 @@ Cette page dit comment fixer la direction d'un projet, où l'écrire, et quels r
 
 Un projet sans interface (une API, une bibliothèque, un outil en ligne de commande) n'est pas concerné. Un prototype qui passe en `Alpha` fait l'étape Direction à ce moment-là, avant d'ajouter un écran.
 
+### Un projet qui a déjà des écrans
+
+Son `DESIGN.md` part de ce qui est livré, dans un lot à part : les couleurs, polices et espacements réellement employés, regroupés par rôle, puis l'humain tranche ce qu'il garde. Dès que le fichier existe, la CI contrôle les couleurs de tout le code ([plus bas](#le-contrôle-des-couleurs)) : `node .github/scripts/design.mjs` liste les écarts avant la pull request. Chacun se résout dans ce même lot, en employant un token, en ajoutant la couleur à la palette si elle a un vrai rôle, ou en `design-exception` motivée. Une refonte visuelle, elle, reprend l'étape Direction entière.
+
 ## L'étape Direction
 
 Elle se joue dans la phase [Fonder](cycle.md#phase-1--fonder), une fois la stack décidée et avant le premier écran. Elle se rejoue pour une refonte, jamais au détour d'une feature.

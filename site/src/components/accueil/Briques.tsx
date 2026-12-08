@@ -3,13 +3,23 @@ import type { ReactNode } from "react";
 
 /**
  * « Ce que Maedow Flow réunit », en grille de cartes à visuels, à la manière
- * des bentos des références. Deux grandes cartes portent un aperçu réel (les
- * skills du moteur, les codes des règles) ; les autres restent textuelles, et
- * chacune mène à sa page du corpus.
+ * des bentos des références. Les cartes à aperçu montrent une pièce réelle (les
+ * skills du moteur, les codes des règles, un extrait de DESIGN.md, un prompt) ;
+ * les autres restent textuelles, et chacune mène à sa page du corpus. Sur trois
+ * colonnes, les largeurs remplissent quatre lignes pleines.
  */
 
 const SKILLS = ["/scope", "/architect", "/develop", "/check", "/test", "/debug", "/sync", "/audit", "/document", "/flow"];
 const REGLES = Array.from({ length: 18 }, (_, i) => `MF-${String(i + 1).padStart(3, "0")}`);
+
+/** Un extrait de DESIGN.md : chaque couleur nommée par son rôle, la pastille tirée des jetons du site. */
+const ROLES = [
+  { role: "primary", pastille: "bg-fd-primary" },
+  { role: "surface", pastille: "bg-fd-card" },
+  { role: "text", pastille: "bg-fd-foreground" },
+  { role: "text-muted", pastille: "bg-fd-muted-foreground" },
+  { role: "border", pastille: "bg-fd-border" },
+];
 
 function Carte({
   nom,
@@ -22,14 +32,14 @@ function Carte({
   texte: string;
   url: string;
   visuel?: ReactNode;
-  large?: boolean;
+  large?: boolean | "pleine";
 }) {
   return (
     <Link
       href={url}
       data-anime="carte"
       className={`flow-coins group flex min-w-0 flex-col border bg-fd-card transition-colors hover:bg-fd-accent ${
-        large ? "md:col-span-2" : ""
+        large === "pleine" ? "md:col-span-3" : large ? "md:col-span-2" : ""
       }`}
     >
       {visuel ? <div className="flow-sombre m-2 mb-0 overflow-hidden rounded-sm p-5">{visuel}</div> : null}
@@ -84,6 +94,30 @@ export function Briques() {
       <Carte nom="Les socles" url="/docs/securite" texte="La sécurité minimale, et ce qu'il faut pour ne pas tomber sous la charge." />
       <Carte
         large
+        nom="Le design"
+        url="/docs/design"
+        texte="La direction visuelle se choisit avant le premier écran, parmi deux ou trois propositions, et s'écrit dans DESIGN.md. La CI refuse ensuite toute couleur du code qui n'en vient pas."
+        visuel={
+          <div className="grid gap-5 sm:grid-cols-[1fr_auto] sm:items-end">
+            <ul className="flex flex-col gap-2 font-snippet text-xs text-fd-muted-foreground">
+              <li className="text-fd-foreground">colors:</li>
+              {ROLES.map((r) => (
+                <li key={r.role} className="flex items-center gap-2.5 pl-4">
+                  <span aria-hidden className={`size-3 rounded-sm border border-fd-muted-foreground/50 ${r.pastille}`} />
+                  {r.role}
+                </li>
+              ))}
+            </ul>
+            <ul className="flex flex-col gap-2 font-snippet text-xs text-fd-muted-foreground">
+              <li>lint DESIGN.md : 0 erreur</li>
+              <li>couleurs hors palette : 0</li>
+            </ul>
+          </div>
+        }
+      />
+      <Carte nom="Le cycle" url="/docs/cycle" texte="Cinq phases, une porte vérifiable à la sortie de chacune, et quatre paliers d'exigence." />
+      <Carte
+        large="pleine"
         nom="Les prompts"
         url="/docs/prompts"
         texte="Les formulations éprouvées pour chaque moment du cycle : planifier, simplifier un plan trop ambitieux, vérifier un constat, corriger seulement ce qui est confirmé."
@@ -96,7 +130,6 @@ export function Briques() {
           </p>
         }
       />
-      <Carte nom="Le cycle" url="/docs/cycle" texte="Cinq phases, une porte vérifiable à la sortie de chacune, et quatre paliers d'exigence." />
     </div>
   );
 }

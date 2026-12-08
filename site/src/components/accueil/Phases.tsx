@@ -73,7 +73,7 @@ const PHASES: {
     nom: "Fonder",
     porte: "Un projet vide passe verify, en local et en CI.",
     texte:
-      "La stack est décidée par écrit, le projet échafaudé, le kit installé : garde-fous de l'agent, hooks git, CI et protection des branches, avant la première ligne de code métier.",
+      "La stack est décidée par écrit, le projet échafaudé, le kit installé : garde-fous de l'agent, hooks git, CI et protection des branches. Pour une interface, la direction visuelle est choisie et écrite dans DESIGN.md. Tout cela avant la première ligne de code métier.",
     apercu: <ApercuFonder />,
   },
   {
