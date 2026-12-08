@@ -84,7 +84,7 @@ components:
 
 ## Layout
 
-<La grille, les marges d'écran, la largeur utile du texte (45 à 90 caractères).>
+<La grille, les marges d'écran, la largeur utile du texte (45 à 90 caractères). Sur le web, les points de rupture et ce qui change à chacun ; lisible dès 320 px de large.>
 
 ## Elevation & Depth
 
