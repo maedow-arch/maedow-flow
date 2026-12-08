@@ -51,7 +51,7 @@ const PAGES = [
     fichier: "regles.md",
     slug: "regles",
     titre: "Règles",
-    description: "MF-001 à MF-017, et ce qui fait respecter chacune : la machine, un skill, ou la revue.",
+    description: "MF-001 à MF-018, et ce qui fait respecter chacune : la machine, un skill, ou la revue.",
   },
   {
     fichier: "claude-code.md",
@@ -64,6 +64,12 @@ const PAGES = [
     slug: "plateformes",
     titre: "Plateformes",
     description: "Les stacks par défaut pour le web, le mobile et le desktop, avec leur degré de preuve.",
+  },
+  {
+    fichier: "design.md",
+    slug: "design",
+    titre: "Design",
+    description: "Fixer la direction visuelle avant le premier écran, l'écrire dans DESIGN.md, et les repères chiffrés qui tiennent la qualité.",
   },
   {
     fichier: "securite.md",
@@ -177,7 +183,7 @@ const index = [
   "",
   `    curl -fsSL ${SITE}/llms-full.txt`,
   "",
-  "Suis ensuite la page Démarrer. Chaque règle porte un code stable (MF-001 à MF-017) : cite-le quand une règle est en jeu.",
+  "Suis ensuite la page Démarrer. Chaque règle porte un code stable (MF-001 à MF-018) : cite-le quand une règle est en jeu.",
   "",
   "## Corpus",
   "",

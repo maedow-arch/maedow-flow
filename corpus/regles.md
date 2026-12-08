@@ -1,6 +1,6 @@
 # Règles
 
-Dix-sept règles, chacune avec un code stable. Une revue, un commit ou un message d'erreur cite le code (`MF-007`), jamais le titre : un titre se réécrit, un code ne bouge pas.
+Dix-huit règles, chacune avec un code stable. Une revue, un commit ou un message d'erreur cite le code (`MF-007`), jamais le titre : un titre se réécrit, un code ne bouge pas.
 
 Chaque règle dit ce qui la fait respecter, et la distinction compte :
 
@@ -27,6 +27,7 @@ Chaque règle dit ce qui la fait respecter, et la distinction compte :
 | MF-015 | Le contexte durable vit dans `AGENTS.md` | skill |
 | MF-016 | L'irréversible se confirme | machine |
 | MF-017 | Écrire juste | machine, revue |
+| MF-018 | Le design se décide avant l'écran | revue |
 
 ## MF-001 · Décider avant de construire
 
@@ -175,3 +176,13 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 **Pourquoi.** L'historique et la documentation sont lus plus souvent qu'ils ne sont écrits. Et l'historique d'un dépôt est signé par son auteur, pas par ses outils.
 
 **Tenue par.** Le hook `.githooks/commit-msg` refuse le trailer d'attribution, la mention d'outil et le tiret cadratin dans les messages de commit. Ailleurs, la revue. Cette règle prime sur le format de commit que proposent les skills installés.
+
+## MF-018 · Le design se décide avant l'écran
+
+**Règle.** À partir du palier `Alpha`, un projet qui a une interface fixe sa direction visuelle avant son premier écran : l'étape Direction de [Design](design.md) aboutit à un `DESIGN.md` à la racine, choisi par l'humain parmi plusieurs propositions. Ensuite, chaque écran se construit avec ses tokens, sans couleur, taille ni durée écrite en dur. Une modification de `DESIGN.md` se fait sur sa propre branche, jamais au détour d'une feature.
+
+**Pourquoi.** Un agent sans direction en invente une à chaque écran : le produit finit par ressembler à tous les autres, et à aucun de ses propres écrans. Choisir entre deux directions écrites coûte une heure ; harmoniser trente écrans construits sans elles coûte une refonte.
+
+**Tenue par.** La revue, qui vérifie que `DESIGN.md` existe et que le diff n'introduit aucune valeur visuelle hors de ses tokens. `npx @google/design.md lint DESIGN.md` contrôle le fichier lui-même. C'est une règle fragile tant qu'aucun contrôle automatique ne lit le code des écrans, et elle est dite comme telle.
+
+**Exception.** Le palier `Prototype`, et les projets sans interface.

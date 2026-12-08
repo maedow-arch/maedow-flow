@@ -1,0 +1,115 @@
+---
+# Modèle Maedow Flow, au format DESIGN.md de Google Labs.
+# Il se remplit à la fin de l'étape Direction, une fois la direction choisie
+# par l'humain : https://maedow-flow.vercel.app/docs/design
+# Les tokens font foi. Toute valeur ci-dessous est un exemple neutre à remplacer.
+# Contrôle : npx @google/design.md lint DESIGN.md
+version: alpha
+name: <Nom du projet>
+description: <La direction en une phrase.>
+colors:
+  # Chaque couleur porte un rôle, jamais une teinte. `primary` est exigée
+  # par le format : c'est la couleur de l'action principale.
+  primary: "#1F5FD1"
+  on-primary: "#FFFFFF"
+  background: "#FBFBFA"
+  surface: "#FFFFFF"
+  text: "#1B1B1A"
+  text-muted: "#5E5E5A"
+  border: "#8C8C87"
+  success: "#1E7A43"
+  error: "#B3261E"
+typography:
+  # Deux familles au plus.
+  title:
+    fontFamily: <Police des titres>
+    fontSize: 1.75rem
+    fontWeight: 600
+    lineHeight: 1.2
+  body:
+    fontFamily: <Police du texte>
+    fontSize: 1rem
+    fontWeight: 400
+    lineHeight: 1.45
+  caption:
+    fontFamily: <Police du texte>
+    fontSize: 0.875rem
+    fontWeight: 400
+    lineHeight: 1.4
+spacing:
+  # Des multiples de 4.
+  xs: 4px
+  sm: 8px
+  md: 16px
+  lg: 24px
+  xl: 32px
+  xxl: 48px
+rounded:
+  sm: 6px
+  md: 12px
+  full: 9999px
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.body}"
+    rounded: "{rounded.md}"
+    padding: 12px
+    height: 44px
+  card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.md}"
+    padding: 16px
+---
+
+# <Nom du projet>
+
+## Overview
+
+<La direction retenue en trois à cinq lignes : pour qui, quel sentiment l'application laisse.>
+
+- **Les mots du brief** : <trois à cinq mots>.
+- **Ne doit pas ressembler à** : <ce qu'on écarte, et pourquoi>.
+- **Références retenues** : <chaque référence, avec ce qu'on lui prend>.
+
+## Colors
+
+<Pour chaque rôle, quand l'employer. Préciser le mode sombre s'il existe.>
+
+## Typography
+
+<Les deux familles, pourquoi elles, et où s'emploie chaque niveau de l'échelle. Le corps suit la taille de texte choisie par l'utilisateur dans son système.>
+
+## Layout
+
+<La grille, les marges d'écran, la largeur utile du texte (45 à 90 caractères).>
+
+## Elevation & Depth
+
+<Une seule ombre ou aucune. Comment la hiérarchie se lit : surfaces, bordures, contraste.>
+
+## Shapes
+
+<Où s'emploie chaque rayon.>
+
+## Motion & Micro-interaction
+
+<Ce qui bouge, pourquoi, et ce qui se passe quand le système demande moins d'animation.>
+
+- **Rapide** : <120 ms, ease-out>, pour une réponse à un geste.
+- **Standard** : <220 ms, ease-in-out>, pour une transition d'écran ou de panneau.
+
+## Voice & Content Strategy
+
+<Vouvoiement ou tutoiement, longueur des phrases, ce que les messages d'erreur disent toujours (quoi, pourquoi, que faire).>
+
+## Components
+
+<Les composants clés et leurs variantes. Les composants de la plateforme sont repris avant d'en inventer.>
+
+## Do's and Don'ts
+
+- **À faire** : <…>
+- **À éviter** : <…>
+- **Écarts assumés** : <chaque écart aux conventions de la plateforme, avec sa raison>.
