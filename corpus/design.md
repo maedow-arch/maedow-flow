@@ -13,6 +13,10 @@ Cette page dit comment fixer la direction d'un projet, où l'écrire, et quels r
 
 Un projet sans interface (une API, une bibliothèque, un outil en ligne de commande) n'est pas concerné. Un prototype qui passe en `Alpha` fait l'étape Direction à ce moment-là, avant d'ajouter un écran.
 
+### Un projet qui a déjà des écrans
+
+Son `DESIGN.md` part de ce qui est livré, dans un lot à part : les couleurs, polices et espacements réellement employés, regroupés par rôle, puis l'humain tranche ce qu'il garde. Dès que le fichier existe, la CI contrôle les couleurs de tout le code ([plus bas](#le-contrôle-des-couleurs)) : `node .github/scripts/design.mjs` liste les écarts avant la pull request. Chacun se résout dans ce même lot, en employant un token, en ajoutant la couleur à la palette si elle a un vrai rôle, ou en `design-exception` motivée. Une refonte visuelle, elle, reprend l'étape Direction entière.
+
 ## L'étape Direction
 
 Elle se joue dans la phase [Fonder](cycle.md#phase-1--fonder), une fois la stack décidée et avant le premier écran. Elle se rejoue pour une refonte, jamais au détour d'une feature.
@@ -75,6 +79,29 @@ npx @google/design.md lint DESIGN.md
 ```
 
 Il signale les références de tokens cassées, les sections dans le désordre et les contrastes insuffisants entre le texte et le fond des composants. Sous Windows, la forme `npx -p @google/design.md designmd lint DESIGN.md` évite que le système ouvre le fichier au lieu de lancer l'outil.
+
+### Le contrôle des couleurs
+
+Le kit pose `.github/scripts/design.mjs`, qui lit les sources du projet et refuse toute couleur que `DESIGN.md` ne déclare pas :
+
+```bash
+node .github/scripts/design.mjs
+```
+
+| Refusé | Pourquoi |
+| :--- | :--- |
+| une couleur littérale (`#e10600`, `rgb()`, `hsl()`, `oklch()`…) absente de l'en-tête de `DESIGN.md` | elle a été inventée en chemin |
+| une classe de la palette par défaut de Tailwind (`bg-blue-500`, `text-gray-600`…) | elle contourne `DESIGN.md` par construction |
+
+Une couleur de la palette écrite en clair passe : le fichier qui déclare les tokens (variables CSS, thème Tailwind) doit bien les écrire une fois. Les dépendances, les fichiers générés et les images (`.svg`, `.png`) ne sont pas lus.
+
+Un cas à part, comme le logo d'un tiers dont les couleurs sont imposées, se déclare sur la ligne ou juste au-dessus, avec sa raison : `design-exception: logo du partenaire, couleurs imposées`. Une exception sans raison est refusée.
+
+Ce contrôle ne voit que les couleurs. Une taille, un espacement ou une durée écrits en dur restent à la revue : un contrôle machine y verrait surtout des faux positifs.
+
+### En CI
+
+Le workflow `ci.yml` du kit enchaîne les deux contrôles dans le job `verify`, dès qu'un `DESIGN.md` existe à la racine : le lint du format (outil épinglé, son format étant encore en version `alpha`), puis les couleurs. Une pull request qui échoue à l'un ne fusionne pas ([MF-004](regles.md#mf-004--fusion-sur-ci-verte-uniquement)). Un projet sans `DESIGN.md` ne voit rien changer.
 
 ### Le modifier
 

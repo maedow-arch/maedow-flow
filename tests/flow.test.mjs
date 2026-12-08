@@ -128,3 +128,22 @@ test("controler voit les écarts, puis la conformité", async () => {
   const rempli = await controler({ cible: dossier });
   assert.deepEqual(rempli.filter((c) => !c.ok).map((c) => c.libelle), []);
 });
+
+test("controler signale une CI qui ne contrôle pas un DESIGN.md présent, et se tait sans DESIGN.md", async () => {
+  const libelle = "la CI contrôle DESIGN.md et les couleurs (MF-018)";
+  const dossier = projet();
+  mkdirSync(join(dossier, ".github", "workflows"), { recursive: true });
+  // Un ci.yml d'avant le contrôle design : le kit ne l'écrase pas.
+  writeFileSync(join(dossier, ".github", "workflows", "ci.yml"), "name: CI\njobs: {}\n");
+
+  assert.equal((await controler({ cible: dossier })).find((c) => c.libelle === libelle), undefined);
+
+  writeFileSync(join(dossier, "DESIGN.md"), "---\nname: Essai\n---\n");
+  assert.equal((await controler({ cible: dossier })).find((c) => c.libelle === libelle).ok, false);
+
+  writeFileSync(
+    join(dossier, ".github", "workflows", "ci.yml"),
+    readFileSync(new URL("../templates/.github/workflows/ci.yml", import.meta.url), "utf8"),
+  );
+  assert.equal((await controler({ cible: dossier })).find((c) => c.libelle === libelle).ok, true);
+});

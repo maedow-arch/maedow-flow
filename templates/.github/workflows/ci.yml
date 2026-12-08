@@ -68,6 +68,15 @@ jobs:
       - name: Build
         run: ${{ steps.pm.outputs.nom }} run --if-present build
 
+      # MF-018 : un projet qui a un DESIGN.md le voit contrôlé à chaque pull
+      # request, le format du fichier puis les couleurs du code. L'outil de
+      # Google Labs est épinglé : son format est encore en version alpha.
+      - name: Design
+        if: hashFiles('DESIGN.md') != ''
+        run: |
+          npx --yes @google/design.md@0.4.0 lint DESIGN.md
+          node .github/scripts/design.mjs
+
   secrets:
     name: secrets
     runs-on: ubuntu-latest

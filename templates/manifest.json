@@ -10,6 +10,7 @@
     { "source": ".githooks/commit-msg", "destination": ".githooks/commit-msg", "executable": true },
     { "source": ".github/workflows/ci.yml", "destination": ".github/workflows/ci.yml" },
     { "source": ".github/workflows/garde-flux.yml", "destination": ".github/workflows/garde-flux.yml" },
+    { "source": ".github/scripts/design.mjs", "destination": ".github/scripts/design.mjs" },
     { "source": ".github/pull_request_template.md", "destination": ".github/pull_request_template.md" },
     { "source": ".github/dependabot.yml", "destination": ".github/dependabot.yml" },
     { "source": ".gitattributes", "destination": ".gitattributes" }

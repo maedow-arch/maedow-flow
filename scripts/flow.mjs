@@ -240,6 +240,14 @@ export async function controler({ cible, depuis }) {
     constater(/integration:\s*on/.test(agents), "AGENTS.md active l'intégration git des skills", "## Git : - integration: on");
   }
 
+  if (existsSync(join(cible, "DESIGN.md"))) {
+    // Le kit n'écrase jamais ci.yml : un projet installé avant le contrôle
+    // design n'a pas l'étape, et seul ce constat le lui dit.
+    const ci = join(cible, ".github/workflows/ci.yml");
+    const lance = existsSync(ci) && readFileSync(ci, "utf8").includes(".github/scripts/design.mjs");
+    constater(lance, "la CI contrôle DESIGN.md et les couleurs (MF-018)", "reprends l'étape « Design » du ci.yml du kit");
+  }
+
   if (estDepotGit(cible)) {
     constater(git(cible, "config", "core.hooksPath") === ".githooks", "hooks git actifs (core.hooksPath)", "git config core.hooksPath .githooks");
     const develop =
