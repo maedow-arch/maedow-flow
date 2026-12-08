@@ -147,3 +147,13 @@ test("controler signale une CI qui ne contrôle pas un DESIGN.md présent, et se
   );
   assert.equal((await controler({ cible: dossier })).find((c) => c.libelle === libelle).ok, true);
 });
+
+test("le plugin ne fige pas sa version : chaque commit de main est une mise à jour", () => {
+  // Claude Code garde l'utilisateur sur sa copie en cache tant que la version
+  // déclarée ne change pas. Figée, elle bloque toutes les mises à jour.
+  for (const f of ["../.claude-plugin/plugin.json", "../.claude-plugin/marketplace.json"]) {
+    const manifeste = JSON.parse(readFileSync(new URL(f, import.meta.url), "utf8"));
+    assert.equal(manifeste.version, undefined, f);
+    for (const p of manifeste.plugins ?? []) assert.equal(p.version, undefined, `${f} : ${p.name}`);
+  }
+});

@@ -111,14 +111,33 @@ Une modification de `DESIGN.md` se traite comme une spec : sur sa propre branche
 
 Ils viennent des normes et des plateformes, pas d'un goût. Un écart se justifie dans `Do's and Don'ts`.
 
+Partout :
+
 | Sujet | Repère | Source |
 | :--- | :--- | :--- |
 | Contraste du texte | 4,5:1 au moins ; 3:1 pour le gros texte | WCAG 2.2, niveau AA |
-| Contraste des éléments d'interface | 3:1 au moins pour une bordure de champ, une icône, un état de focus | WCAG 2.2, niveau AA |
-| Zone tactile | 44 × 44 points sur iOS, 48 × 48 dp sur Android, 24 × 24 px au strict minimum sur le web | Apple HIG, Material 3, WCAG 2.2 |
+| Contraste des éléments d'interface | 3:1 au moins pour une bordure de champ, une icône, un indicateur de focus | WCAG 2.2, niveau AA |
 | Corps du texte | 15 à 25 px à l'écran, interligne de 120 à 145 % | Butterick, *Practical Typography* |
 | Longueur de ligne | 45 à 90 caractères | Butterick, *Practical Typography* |
-| Préférences de l'utilisateur | la taille de texte du système, le mode sombre et la réduction des animations sont respectés | Apple HIG, Material 3, WCAG 2.2 |
+
+Sur le web :
+
+| Sujet | Repère | Source |
+| :--- | :--- | :--- |
+| Clavier | tout se fait au clavier, dans un ordre de tabulation logique, sans piège dont on ne sort pas | WCAG 2.2, niveau A |
+| Focus | tout élément atteignable au clavier montre où est le focus ; ne jamais retirer le contour sans le remplacer | WCAG 2.2, niveau AA |
+| Cible | 24 × 24 px CSS au moins ; 44 × 44 px pour un usage tactile, comme sur mobile | WCAG 2.2, niveau AA |
+| Largeur | lisible à 320 px CSS de large sans défilement horizontal, chaque point de rupture déclaré dans `DESIGN.md` | WCAG 2.2, niveau AA |
+| Zoom | le texte agrandi à 200 % reste lisible, sans contenu coupé | WCAG 2.2, niveau AA |
+| Préférences | `prefers-color-scheme` et `prefers-reduced-motion` sont respectés | Media Queries, CSS |
+
+Sur mobile :
+
+| Sujet | Repère | Source |
+| :--- | :--- | :--- |
+| Zone tactile | 44 × 44 points sur iOS, 48 × 48 dp sur Android | Apple HIG, Material 3 |
+| Taille du texte | la taille choisie dans les réglages du système s'applique | Apple HIG, Material 3 |
+| Préférences | le mode sombre, la réduction des animations et celle de la transparence sont respectés | Apple HIG, Material 3 |
 
 Pour construire une palette qui tient ces contrastes, une échelle en douze paliers par couleur ([Radix Colors](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale)) range d'avance les usages : fonds, fonds de composants, bordures, aplats, texte.
 
@@ -131,13 +150,16 @@ Un écran a plus d'un état, et ceux qu'on oublie sont ceux que l'utilisateur re
 | Vide | dire pourquoi c'est vide et proposer l'action qui le remplit |
 | Chargement | garder la forme de l'écran (squelette plutôt que roue seule), et dire ce qui se passe quand l'attente dure |
 | Erreur | dire ce qui s'est passé, pourquoi si on le sait, et quoi faire ensuite ; ne jamais perdre ce que l'utilisateur a saisi |
-| Hors ligne | dire ce qui reste possible ; se vérifie en mode avion |
+| Hors ligne | dire ce qui reste possible ; se vérifie en mode avion sur mobile, avec le réseau coupé dans les outils de développement du navigateur sur le web |
 
 Deux principes tirés de la psychologie de la perception servent de garde-fou à chaque écran : **une attente occupée paraît plus courte qu'une attente vide**, et **plus il y a de choix, plus la décision est lente** (loi de Hick). Un écran montre ce qui sert maintenant, le reste attend son tour.
 
 ## Construire avec la direction
 
-Les skills de design et d'interface lisent `DESIGN.md` avant d'écrire un écran, et ne sortent pas de ses tokens : aucune couleur, taille ou durée écrite en dur dans le code. Quand la plateforme a un composant ou un geste pour un besoin (retour, onglets, appui long, feuille modale), on le reprend plutôt que d'en inventer un : l'utilisateur prédit ce qu'il connaît.
+Les skills de design et d'interface lisent `DESIGN.md` avant d'écrire un écran, et ne sortent pas de ses tokens : aucune couleur, taille ou durée écrite en dur dans le code. Quand la plateforme a un composant ou un geste pour un besoin, on le reprend plutôt que d'en inventer un : l'utilisateur prédit ce qu'il connaît.
+
+- **Sur le web**, un lien est un `<a>` et une action un `<button>` ; le bouton retour du navigateur ramène où l'on était, et l'adresse garde l'état qu'on voudrait partager (filtre, onglet, page) ; un survol n'est jamais le seul chemin vers une information ou une action, puisqu'un écran tactile n'en a pas.
+- **Sur mobile**, le retour, les onglets, l'appui long et la feuille modale de la plateforme passent avant tout composant maison.
 
 Les skills de design se choisissent comme les serveurs MCP, quand le projet les réclame ([Claude Code](claude-code.md)). Aucun n'est imposé ; un skill qui contredit `DESIGN.md` a tort.
 
@@ -149,4 +171,6 @@ Pour qui n'est pas designer, dans cet ordre :
 2. [Practical Typography](https://practicaltypography.com/summary-of-key-rules.html), de Matthew Butterick : le résumé des règles clés.
 3. [Radix Colors](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale) : comprendre une échelle de couleurs.
 4. [Les 10 heuristiques de Nielsen](https://www.nngroup.com/articles/ten-usability-heuristics/) : ce qui rend une interface utilisable.
-5. Les règles de la plateforme du projet : [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) ou [Material 3](https://m3.material.io), pages Layout, Color et Typography.
+5. Les règles de la plateforme du projet :
+   - **web** : les [Web Interface Guidelines](https://vercel.com/design/guidelines) de Vercel, et la [référence rapide de WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/) filtrée sur les niveaux A et AA ;
+   - **mobile** : [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) ou [Material 3](https://m3.material.io), pages Layout, Color et Typography.
