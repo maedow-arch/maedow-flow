@@ -3,7 +3,8 @@
 # Il se remplit à la fin de l'étape Direction, une fois la direction choisie
 # par l'humain : https://maedow-flow.vercel.app/docs/design
 # Les tokens font foi. Toute valeur ci-dessous est un exemple neutre à remplacer.
-# Contrôle : npx @google/design.md lint DESIGN.md
+# Contrôles : npx @google/design.md lint DESIGN.md, puis
+# node .github/scripts/design.mjs (aucune couleur du code hors de cette palette).
 version: alpha
 name: <Nom du projet>
 description: <La direction en une phrase.>

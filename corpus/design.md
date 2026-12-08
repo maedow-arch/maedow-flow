@@ -76,6 +76,29 @@ npx @google/design.md lint DESIGN.md
 
 Il signale les références de tokens cassées, les sections dans le désordre et les contrastes insuffisants entre le texte et le fond des composants. Sous Windows, la forme `npx -p @google/design.md designmd lint DESIGN.md` évite que le système ouvre le fichier au lieu de lancer l'outil.
 
+### Le contrôle des couleurs
+
+Le kit pose `.github/scripts/design.mjs`, qui lit les sources du projet et refuse toute couleur que `DESIGN.md` ne déclare pas :
+
+```bash
+node .github/scripts/design.mjs
+```
+
+| Refusé | Pourquoi |
+| :--- | :--- |
+| une couleur littérale (`#e10600`, `rgb()`, `hsl()`, `oklch()`…) absente de l'en-tête de `DESIGN.md` | elle a été inventée en chemin |
+| une classe de la palette par défaut de Tailwind (`bg-blue-500`, `text-gray-600`…) | elle contourne `DESIGN.md` par construction |
+
+Une couleur de la palette écrite en clair passe : le fichier qui déclare les tokens (variables CSS, thème Tailwind) doit bien les écrire une fois. Les dépendances, les fichiers générés et les images (`.svg`, `.png`) ne sont pas lus.
+
+Un cas à part, comme le logo d'un tiers dont les couleurs sont imposées, se déclare sur la ligne ou juste au-dessus, avec sa raison : `design-exception: logo du partenaire, couleurs imposées`. Une exception sans raison est refusée.
+
+Ce contrôle ne voit que les couleurs. Une taille, un espacement ou une durée écrits en dur restent à la revue : un contrôle machine y verrait surtout des faux positifs.
+
+### En CI
+
+Le workflow `ci.yml` du kit enchaîne les deux contrôles dans le job `verify`, dès qu'un `DESIGN.md` existe à la racine : le lint du format (outil épinglé, son format étant encore en version `alpha`), puis les couleurs. Une pull request qui échoue à l'un ne fusionne pas ([MF-004](regles.md#mf-004--fusion-sur-ci-verte-uniquement)). Un projet sans `DESIGN.md` ne voit rien changer.
+
 ### Le modifier
 
 Une modification de `DESIGN.md` se traite comme une spec : sur sa propre branche, relue par l'humain, jamais glissée dans le lot d'une feature ([MF-002](regles.md#mf-002--un-lot-une-intention)). Une feature qui a besoin d'une couleur absente la demande ; elle ne l'ajoute pas en passant.
