@@ -32,10 +32,11 @@ Les deux postures peuvent être tenues par la même session. Ce qui compte, c'es
 | Brique | Ce qu'elle apporte | Où la lire |
 | :--- | :--- | :--- |
 | Le cycle | Les phases, les portes à franchir et le palier d'exigence de chaque feature | [Cycle](cycle.md) |
-| Les règles | Dix-sept règles codées `MF-001` à `MF-017`, chacune avec ce qui la fait respecter | [Règles](regles.md) |
+| Les règles | Dix-huit règles codées `MF-001` à `MF-018`, chacune avec ce qui la fait respecter | [Règles](regles.md) |
 | Le moteur | Les skills `/scope`, `/architect`, `/develop`, `/check`, `/test`, `/debug`, `/sync`, `/audit`, `/document` | [Claude Code](claude-code.md) |
 | Le kit | `AGENTS.md`, garde-fous Claude Code, hooks git, CI GitHub, installés par `/flow` | [Démarrer](demarrer.md) |
 | Les profils | Les stacks par défaut pour le web, le mobile et le desktop | [Plateformes](plateformes.md) |
+| Le design | La direction visuelle choisie avant le premier écran, gardée dans `DESIGN.md` | [Design](design.md) |
 | Les socles | La sécurité minimale, et ce qu'il faut pour ne pas tomber sous la charge | [Sécurité](securite.md), [Tenir la charge](echelle.md) |
 | Les prompts | Les formulations éprouvées pour chaque moment du cycle | [Prompts](prompts.md) |
 

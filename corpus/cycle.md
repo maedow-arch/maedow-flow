@@ -44,8 +44,9 @@ On revient ici à chaque nouvelle tranche du produit : `/scope` sans argument fa
 3. `/flow installer` : le kit.
 4. `/audit` : le contexte durable dans `AGENTS.md`.
 5. Dépôt distant, protections, déploiement des aperçus (voir [Démarrer](demarrer.md#le-dépôt-distant)).
+6. À partir du palier `Alpha`, si le projet a une interface : l'étape Direction de [Design](design.md), qui aboutit à `DESIGN.md` ([MF-018](regles.md#mf-018--le-design-se-décide-avant-lécran)).
 
-**Porte** : `verify` vert en local, CI verte sur la première pull request, un aperçu déployé.
+**Porte** : `verify` vert en local, CI verte sur la première pull request, un aperçu déployé, et `DESIGN.md` validé par l'humain quand l'étape 6 s'applique.
 
 ## Phase 2 · Construire
 
@@ -64,6 +65,8 @@ La boucle, une feature à la fois. Chaque étape a sa commande, et sa porte.
 | 9 | Consigner | `/sync` | `AGENTS.md`, scope et statut des specs à jour. |
 
 Les étapes 4 à 6 suivent le palier de la feature (tableau ci-dessus). L'étape 7 et les suivantes ne se sautent jamais.
+
+Une feature qui ajoute un écran se construit avec les tokens de `DESIGN.md`, et écrit ses états (vide, chargement, erreur, hors ligne) dans ses critères d'acceptation : `/check verify` les constate comme les autres ([Design](design.md#les-états-dun-écran)).
 
 **Si une étape échoue** : `/debug` pour un comportement faux, retour à `/architect` si l'échec révèle une mauvaise décision plutôt qu'une erreur de code. Corriger le code d'une mauvaise décision, c'est payer deux fois.
 

@@ -11,7 +11,7 @@ Un agent IA livré à lui-même invente les décisions qu'on ne lui a pas donné
 ## En une minute
 
 - **Un cycle en cinq phases** (cadrer, fonder, construire, livrer, exploiter), chacune fermée par une porte vérifiable, et quatre paliers d'exigence, du prototype à la production.
-- **Dix-sept règles codées** `MF-001` à `MF-017`. Chacune dit ce qui la fait respecter : la machine (hook, permission, CI), un skill, ou la seule revue.
+- **Dix-huit règles codées** `MF-001` à `MF-018`. Chacune dit ce qui la fait respecter : la machine (hook, permission, CI), un skill, ou la seule revue.
 - **Un moteur existant** : les skills [JavaScript-Mastery-Pro/skills](https://github.com/JavaScript-Mastery-Pro/skills) (`/scope`, `/architect`, `/develop`, `/check`, `/test`…). Maedow Flow les ordonne et comble ce qu'ils ne couvrent pas.
 - **Un kit installé en une commande** : `AGENTS.md`, garde-fous Claude Code, hooks git, CI GitHub, ruleset de branches.
 
@@ -40,9 +40,10 @@ curl -fsSL https://maedow-flow.vercel.app/flow.mjs -o flow.mjs && node flow.mjs 
 | [Manifeste](corpus/manifeste.md) | le problème, les six principes, les rôles |
 | [Démarrer](corpus/demarrer.md) | préparer une machine, lancer un projet, adopter le workflow sur un existant |
 | [Cycle](corpus/cycle.md) | les phases, les portes, les paliers, la boucle de feature |
-| [Règles](corpus/regles.md) | `MF-001` à `MF-017`, et ce qui fait respecter chacune |
+| [Règles](corpus/regles.md) | `MF-001` à `MF-018`, et ce qui fait respecter chacune |
 | [Claude Code](corpus/claude-code.md) | où vit chaque consigne, le moteur de skills, permissions, hooks, contexte |
 | [Plateformes](corpus/plateformes.md) | les stacks par défaut pour le web, le mobile et le desktop |
+| [Design](corpus/design.md) | la direction visuelle avant le premier écran, `DESIGN.md`, les repères chiffrés |
 | [Sécurité](corpus/securite.md) | le socle minimal, vérifiable ligne à ligne |
 | [Tenir la charge](corpus/echelle.md) | ne pas tomber quand les requêtes affluent : précautions du premier jour, pic annoncé, montée en charge sur mesure |
 | [Prompts](corpus/prompts.md) | les formulations éprouvées pour chaque moment du cycle |
