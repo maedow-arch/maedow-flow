@@ -1,0 +1,125 @@
+# Design
+
+Le design se décide comme l'architecture : par écrit, avant de construire, et c'est l'humain qui tranche. Un agent à qui personne n'a donné de direction visuelle en invente une à chaque écran, et le résultat se reconnaît au premier coup d'œil : couleurs par défaut, cartes partout, trois polices, un écran qui ne ressemble pas au précédent.
+
+Cette page dit comment fixer la direction d'un projet, où l'écrire, et quels repères chiffrés tiennent la qualité ensuite.
+
+## Quand elle s'applique
+
+| Palier | Ce qui est demandé |
+| :--- | :--- |
+| `Prototype` | rien d'obligatoire ; une démo jetable n'a pas besoin de direction |
+| `Alpha` et au-delà | l'étape Direction avant le premier écran, et un `DESIGN.md` à la racine ([MF-018](regles.md#mf-018--le-design-se-décide-avant-lécran)) |
+
+Un projet sans interface (une API, une bibliothèque, un outil en ligne de commande) n'est pas concerné. Un prototype qui passe en `Alpha` fait l'étape Direction à ce moment-là, avant d'ajouter un écran.
+
+## L'étape Direction
+
+Elle se joue dans la phase [Fonder](cycle.md#phase-1--fonder), une fois la stack décidée et avant le premier écran. Elle se rejoue pour une refonte, jamais au détour d'une feature.
+
+1. **Le brief.** Pour qui, sur quelle plateforme, quel sentiment l'application doit laisser. Trois à cinq mots qui la décrivent, et une liste « ne doit pas ressembler à ». La seconde liste compte autant que la première : elle écarte d'avance les directions génériques.
+2. **Les références.** Une recherche d'abord, une création ensuite. Cinq écrans ou parcours réels, déjà livrés par des produits qui résolvent le même problème, pour la structure. Des visuels d'ambiance, si utile, pour l'humeur. Chaque référence est gardée avec une phrase qui dit ce qu'on lui prend.
+3. **Les directions.** Deux ou trois, pas une seule : avec une seule proposition, on valide par défaut au lieu de choisir. Chacune est montrée sur les deux écrans clés du produit, avec une ligne qui dit le raisonnement.
+4. **Le choix.** L'humain choisit une direction, ou en combine deux en disant ce qu'il prend à chacune. L'agent ne choisit pas à sa place.
+5. **Le `DESIGN.md`.** La direction retenue s'écrit à la racine du projet, puis passe le contrôle du format (plus bas).
+
+**Porte** : un `DESIGN.md` validé par l'humain, sans erreur au contrôle du format. Aucun écran ne se construit avant, comme aucun code structurant ne s'écrit sans spec ([MF-001](regles.md#mf-001--décider-avant-de-construire)).
+
+### Structure prise du livré, humeur prise de ce qui donne envie
+
+Les sources de références ne se valent pas, et la distinction protège l'ergonomie.
+
+| Source | Ce qu'elle montre | Sert à |
+| :--- | :--- | :--- |
+| [Mobbin](https://mobbin.com) | des écrans et des parcours d'applications réellement livrées, web et mobile | la structure d'un écran, l'enchaînement d'un parcours, comparer plusieurs produits sur une décision |
+| [Refero](https://refero.design) | des écrans et des parcours réels, et des styles complets (typographie, couleurs, espacements, règles) | la structure, et un point de départ de style exportable en `DESIGN.md` |
+| Dribbble, galeries de modèles (Framer…) | des visuels isolés, souvent jamais livrés | l'humeur, l'illustration, l'animation, une identité ; jamais la structure d'un écran |
+
+Mobbin et Refero se branchent à l'agent par MCP, sur abonnement payant. Ils marchent mieux sur une cible précise (un écran, un parcours, une section) que sur « une application entière ». Sans eux, des captures d'écran déposées dans la conversation font le même travail, plus lentement.
+
+## `DESIGN.md`
+
+Le fichier qui garde la direction, à la racine du projet, lu par tous les agents comme `AGENTS.md`. Sans lui, chaque session réinvente le style ; avec lui, l'agent relit ses décisions au lieu de les reprendre.
+
+Il suit le format [DESIGN.md de Google Labs](https://github.com/google-labs-code/design.md) : des **tokens** en en-tête YAML, qui font foi, puis de la **prose** qui dit pourquoi ces valeurs existent et comment les appliquer. Le format est encore en version `alpha` ; il a été retenu parce qu'il se contrôle par un outil, s'exporte en Tailwind et en tokens W3C, et que des sources de styles le produisent déjà.
+
+Le modèle se récupère ainsi :
+
+```bash
+curl -fsSL https://maedow-flow.vercel.app/templates/DESIGN.md -o DESIGN.md
+```
+
+Il ne fait pas partie du kit que pose `/flow installer`, parce qu'un `Prototype` n'en a pas besoin et qu'un modèle vide posé d'office passerait pour une décision.
+
+### Ce qu'il contient
+
+Les sections suivent l'ordre du format, et gardent leurs titres anglais : l'outil de contrôle les lit.
+
+| Section | Ce qu'on y décide |
+| :--- | :--- |
+| `Overview` | la direction en quelques lignes : les mots du brief, la liste « ne doit pas ressembler à », les références retenues |
+| `Colors` | chaque couleur nommée par son **rôle** (fond, surface, texte, texte secondaire, bordure, action, succès, erreur), jamais par sa teinte |
+| `Typography` | deux familles de police au plus, et une échelle nommée (titre, corps, légende) |
+| `Layout` | les espacements, tous multiples de 4, et la largeur utile du texte |
+| `Elevation & Depth` | une seule ombre, ou aucune ; la profondeur se fait d'abord par la couleur des surfaces |
+| `Shapes` | les rayons d'arrondi, deux ou trois valeurs |
+| `Motion & Micro-interaction` | les durées et les courbes, et ce qui se passe quand le système demande moins d'animation |
+| `Voice & Content Strategy` | le ton des textes d'interface : vouvoiement ou tutoiement, longueur, ce qu'on ne dit jamais |
+| `Components` | les composants clés, construits à partir des tokens |
+| `Do's and Don'ts` | ce qui est permis, ce qui est exclu, et chaque écart assumé aux conventions de la plateforme, avec sa raison |
+
+### Le contrôle du format
+
+```bash
+npx @google/design.md lint DESIGN.md
+```
+
+Il signale les références de tokens cassées, les sections dans le désordre et les contrastes insuffisants entre le texte et le fond des composants. Sous Windows, la forme `npx -p @google/design.md designmd lint DESIGN.md` évite que le système ouvre le fichier au lieu de lancer l'outil.
+
+### Le modifier
+
+Une modification de `DESIGN.md` se traite comme une spec : sur sa propre branche, relue par l'humain, jamais glissée dans le lot d'une feature ([MF-002](regles.md#mf-002--un-lot-une-intention)). Une feature qui a besoin d'une couleur absente la demande ; elle ne l'ajoute pas en passant.
+
+## Les repères chiffrés
+
+Ils viennent des normes et des plateformes, pas d'un goût. Un écart se justifie dans `Do's and Don'ts`.
+
+| Sujet | Repère | Source |
+| :--- | :--- | :--- |
+| Contraste du texte | 4,5:1 au moins ; 3:1 pour le gros texte | WCAG 2.2, niveau AA |
+| Contraste des éléments d'interface | 3:1 au moins pour une bordure de champ, une icône, un état de focus | WCAG 2.2, niveau AA |
+| Zone tactile | 44 × 44 points sur iOS, 48 × 48 dp sur Android, 24 × 24 px au strict minimum sur le web | Apple HIG, Material 3, WCAG 2.2 |
+| Corps du texte | 15 à 25 px à l'écran, interligne de 120 à 145 % | Butterick, *Practical Typography* |
+| Longueur de ligne | 45 à 90 caractères | Butterick, *Practical Typography* |
+| Préférences de l'utilisateur | la taille de texte du système, le mode sombre et la réduction des animations sont respectés | Apple HIG, Material 3, WCAG 2.2 |
+
+Pour construire une palette qui tient ces contrastes, une échelle en douze paliers par couleur ([Radix Colors](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale)) range d'avance les usages : fonds, fonds de composants, bordures, aplats, texte.
+
+## Les états d'un écran
+
+Un écran a plus d'un état, et ceux qu'on oublie sont ceux que l'utilisateur rencontre au pire moment. Chaque feature qui ajoute un écran écrit ses états dans ses critères d'acceptation, et `/check verify` les constate comme les autres ([MF-010](regles.md#mf-010--fini-veut-dire-prouvé)).
+
+| État | Ce qu'il doit faire |
+| :--- | :--- |
+| Vide | dire pourquoi c'est vide et proposer l'action qui le remplit |
+| Chargement | garder la forme de l'écran (squelette plutôt que roue seule), et dire ce qui se passe quand l'attente dure |
+| Erreur | dire ce qui s'est passé, pourquoi si on le sait, et quoi faire ensuite ; ne jamais perdre ce que l'utilisateur a saisi |
+| Hors ligne | dire ce qui reste possible ; se vérifie en mode avion |
+
+Deux principes tirés de la psychologie de la perception servent de garde-fou à chaque écran : **une attente occupée paraît plus courte qu'une attente vide**, et **plus il y a de choix, plus la décision est lente** (loi de Hick). Un écran montre ce qui sert maintenant, le reste attend son tour.
+
+## Construire avec la direction
+
+Les skills de design et d'interface lisent `DESIGN.md` avant d'écrire un écran, et ne sortent pas de ses tokens : aucune couleur, taille ou durée écrite en dur dans le code. Quand la plateforme a un composant ou un geste pour un besoin (retour, onglets, appui long, feuille modale), on le reprend plutôt que d'en inventer un : l'utilisateur prédit ce qu'il connaît.
+
+Les skills de design se choisissent comme les serveurs MCP, quand le projet les réclame ([Claude Code](claude-code.md)). Aucun n'est imposé ; un skill qui contredit `DESIGN.md` a tort.
+
+## Pour apprendre
+
+Pour qui n'est pas designer, dans cet ordre :
+
+1. [Refactoring UI](https://www.refactoringui.com), d'Adam Wathan et Steve Schoger : l'interface pratique, écrite pour des développeurs.
+2. [Practical Typography](https://practicaltypography.com/summary-of-key-rules.html), de Matthew Butterick : le résumé des règles clés.
+3. [Radix Colors](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale) : comprendre une échelle de couleurs.
+4. [Les 10 heuristiques de Nielsen](https://www.nngroup.com/articles/ten-usability-heuristics/) : ce qui rend une interface utilisable.
+5. Les règles de la plateforme du projet : [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) ou [Material 3](https://m3.material.io), pages Layout, Color et Typography.

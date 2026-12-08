@@ -4,6 +4,7 @@ Chaque entrée dit ce qui change pour celui qui applique Maedow Flow.
 
 ## Non publié
 
+- Le design entre dans le workflow. Une nouvelle page, Design, décrit l'étape Direction (brief, références réelles, deux ou trois directions, choix humain), le fichier `DESIGN.md` au format Google Labs qui garde la direction, les repères chiffrés (contraste, zones tactiles, typographie) et les états d'un écran à écrire dans les critères d'acceptation. La règle `MF-018` la rend obligatoire à partir du palier `Alpha` pour tout projet qui a une interface, et la phase Fonder gagne une sixième étape. Le modèle `DESIGN.md` se télécharge depuis le site ; `/flow installer` ne le pose pas.
 - Aucun serveur MCP n'est imposé : la page Claude Code les présente par besoin, avec des exemples selon la stack du projet, et Context7 devient une recommandation, la documentation officielle faisant aussi l'affaire.
 - La page Échelle devient « Tenir la charge », à la même adresse. Elle ajoute les précautions du premier jour (requêtes bornées, délais d'expiration, cache HTTP, limitation de débit, plafonds de dépense) et la préparation d'un pic annoncé (test de charge, limites des abonnements, défense, retour arrière).
 - La page Échelle cite sa source, retrouve ses exemples concrets (Nginx, Redis pour les sessions, clé de partition) et distingue le serverless des serveurs à soi : ce qui est déjà fait pour toi, et ce qu'il faut exploiter soi-même dès la première mise en production.
