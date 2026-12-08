@@ -13,7 +13,7 @@ Trois situations : préparer une machine (une fois), lancer un projet neuf, ou f
 | GitHub CLI | `gh auth login` | dépôts, pull requests, protections de branche |
 | Tes règles personnelles | copier `global/CLAUDE.md` du dépôt vers `~/.claude/CLAUDE.md` | elles s'appliquent alors à toutes tes sessions, dans tous tes projets |
 
-Le `#main` de la commande du plugin compte : sans lui, l'installation suit la branche par défaut du dépôt, `develop`, qui porte l'intégration en cours et non la version publiée.
+Le `#main` de la commande du plugin compte : sans lui, l'installation suit la branche par défaut du dépôt, `develop`, qui porte l'intégration en cours et non la version publiée. Pour recevoir la dernière version publiée : `claude plugin marketplace update maedow-flow`, puis `claude plugin update maedow-flow@maedow-flow`, et une nouvelle session.
 
 Aucun autre serveur MCP n'est à installer d'avance : chacun se branche quand un projet s'en sert, selon sa stack (voir [Claude Code](claude-code.md#mcp)).
 
