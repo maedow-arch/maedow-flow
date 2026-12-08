@@ -27,7 +27,7 @@ Chaque règle dit ce qui la fait respecter, et la distinction compte :
 | MF-015 | Le contexte durable vit dans `AGENTS.md` | skill |
 | MF-016 | L'irréversible se confirme | machine |
 | MF-017 | Écrire juste | machine, revue |
-| MF-018 | Le design se décide avant l'écran | revue |
+| MF-018 | Le design se décide avant l'écran | machine, revue |
 
 ## MF-001 · Décider avant de construire
 
@@ -183,6 +183,6 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 
 **Pourquoi.** Un agent sans direction en invente une à chaque écran : le produit finit par ressembler à tous les autres, et à aucun de ses propres écrans. Choisir entre deux directions écrites coûte une heure ; harmoniser trente écrans construits sans elles coûte une refonte.
 
-**Tenue par.** La revue, qui vérifie que `DESIGN.md` existe et que le diff n'introduit aucune valeur visuelle hors de ses tokens. `npx @google/design.md lint DESIGN.md` contrôle le fichier lui-même. C'est une règle fragile tant qu'aucun contrôle automatique ne lit le code des écrans, et elle est dite comme telle.
+**Tenue par.** La CI du kit, dès que `DESIGN.md` existe : le lint de son format, puis `.github/scripts/design.mjs`, qui refuse toute couleur du code absente de sa palette ([Design](design.md#le-contrôle-des-couleurs)). Le reste est à la revue : que `DESIGN.md` existe à partir du palier `Alpha`, et qu'aucune taille, aucun espacement ni aucune durée ne soient écrits en dur hors de ses tokens.
 
 **Exception.** Le palier `Prototype`, et les projets sans interface.
