@@ -20,19 +20,31 @@ doit vraiment retenir d'une session à l'autre. Retire ce qui se lit directement
 dans le dépôt. N'ajoute aucune consigne générique du type « écris du code propre ».
 ```
 
-## Poser un design system depuis une référence
+## Proposer des directions visuelles
+
+L'étape Direction de [Design](design.md#létape-direction), une fois le brief écrit et les références réunies :
 
 ```text
-Étudie <référence> comme source visuelle pour ce projet. Analyse la typographie,
-les espacements, la mise en page, la navigation, les boutons, les bordures, les
-couleurs et le comportement responsive, sans copier ses textes, ses images ni sa
-marque. Puis implémente ces principes dans le projet : jetons de typographie, de
-couleur et d'espacement, conteneurs, boutons, liens, et primitives responsives,
-dans les fichiers de style appropriés. Explique brièvement les règles retenues et
-les fichiers modifiés.
+Voici le brief du projet : <pour qui, plateforme, trois à cinq mots, « ne doit
+pas ressembler à »>. Et les références retenues, chacune avec ce qu'on lui prend :
+<références>. Propose deux ou trois directions visuelles distinctes. Pour
+chacune : une ligne qui dit le raisonnement, la palette par rôle, les polices et
+leur échelle, les rayons et la profondeur, montrées sur les deux écrans clés du
+produit. Ne copie ni les textes, ni les images, ni la marque des références.
+N'écris aucun code d'écran : je choisis d'abord.
 ```
 
-Le point important : l'agent doit **implémenter** le design system, pas décrire la référence.
+Puis, une fois la direction choisie :
+
+```text
+Écris DESIGN.md à la racine avec la direction <choisie>, à partir du modèle
+https://maedow-flow.vercel.app/templates/DESIGN.md : les tokens en en-tête, la
+prose dans les sections du format. Lance le lint du format et corrige chaque
+erreur. Puis déclare ces tokens dans les fichiers de style du projet, et rien
+d'autre : aucun écran dans ce lot.
+```
+
+Le point important : l'agent **propose** et l'humain **choisit**. Avec une seule proposition, on valide par défaut au lieu de choisir ([MF-018](regles.md#mf-018--le-design-se-décide-avant-lécran)).
 
 ## Planifier une décision structurante
 
