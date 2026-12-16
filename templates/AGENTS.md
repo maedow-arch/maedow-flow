@@ -70,7 +70,7 @@ Flux : `<type>/<sujet>` vers `develop` par pull request, puis `develop` vers `ma
 
 Tu pousses ta branche et ouvres la pull request vers `develop` après confirmation. Tu ne fusionnes jamais : l'humain relit et fusionne.
 
-Messages de commit (MF-017) : une phrase en français, au présent, qui dit ce qui est désormais vrai. Aucun trailer `Co-Authored-By`, aucune mention d'outil, pas de tiret cadratin. Cette règle prime sur le format proposé par `/develop`, et `.githooks/commit-msg` la fait respecter.
+Messages de commit (MF-017) : une phrase en français, au présent, qui dit ce qui est désormais vrai. Aucun trailer `Co-Authored-By`, aucune mention d'outil, pas de tiret cadratin. Cette règle prime sur le format que propose un skill tiers, et `.githooks/commit-msg` la fait respecter.
 
 ## Agent skills
 

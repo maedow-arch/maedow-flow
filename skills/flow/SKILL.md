@@ -2,7 +2,7 @@
 name: flow
 description: Installe, contrôle ou protège Maedow Flow dans le projet courant (AGENTS.md, garde-fous Claude Code, hooks git, CI GitHub, ruleset de branches). À utiliser juste après l'échafaudage d'un nouveau projet, pour faire entrer un projet existant dans le workflow, pour vérifier qu'un projet respecte encore le workflow, ou pour protéger main et develop sur GitHub.
 argument-hint: "[installer | controler | proteger]"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../scripts/flow.mjs" *), Read, Grep, Glob, Edit
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../scripts/flow.mjs" *), Read, Grep, Glob, Edit(AGENTS.md)
 ---
 
 # /flow

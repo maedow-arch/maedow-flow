@@ -80,7 +80,7 @@ Want a different provider (GPT, Gemini)? Don't wire up API keys; switch your act
 ### 2. Scope the change set (cheap, names only, let the subagent read the diff)
 
 Keep the main context lean: gather file names and the base ref only. The subagent runs the actual `git diff` and reads files. Choose a mode (apply the branching logic yourself, not via shell `if`/variables):
-- Base branch `BASE`: `git rev-parse --verify main`; on success use `main`, otherwise `master`.
+- Base branch `BASE`: `develop` if `git rev-parse --verify develop` succeeds (Maedow Flow branches start there), else `main` if `git rev-parse --verify main` succeeds, otherwise `master`.
 - Current branch `CUR`: `git rev-parse --abbrev-ref HEAD`.
 - If `CUR` equals `BASE` (working directly on the base branch) → `MODE=uncommitted`. Gather changed names with `git diff --name-only HEAD` plus untracked files via `git ls-files --others --exclude-standard`.
 - Otherwise (feature branch: review everything that differs from the base, the PR-equivalent) → `MODE=branch`. Resolve the merge base with `git merge-base "$BASE" HEAD`, then gather names with `git diff --name-only <merge-base>` (committed-since-branch + uncommitted) plus untracked files via `git ls-files --others --exclude-standard`.
@@ -120,12 +120,12 @@ Resolve this skill's folder to an absolute path (you, the main agent, already re
 If the subagent errored or wrote no findings file, report the failure and offer to re-run; don't relay an empty or fabricated review. Otherwise it writes the findings file and returns a compact summary. Relay:
 
 ```
-## /check review <feature> Â· <Approve | Approve with nits | Changes requested | Blocked>
+## /check review <feature> · <Approve | Approve with nits | Changes requested | Blocked>
 
-Blockers (<count>) Â· fix before merge:
-- <file:line Â· one line>
+Blockers (<count>) · fix before merge:
+- <file:line · one line>
 Major (<count>):
-- <file:line Â· one line>
+- <file:line · one line>
 <count> minor/nits · strengths: <one line> · reviewed by <reviewer-model> over <N> files. Full findings in docs/reviews/<date>-<branch>.md.
 ```
 

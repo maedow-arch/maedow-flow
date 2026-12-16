@@ -1,13 +1,22 @@
 ---
 name: scope
-allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
+allowed-tools: Read, Grep, Glob, Agent, AskUserQuestion, Edit(docs/scope/**), Edit(.workflow/scope/**)
 description: "Run /scope to turn a product idea into a living, coarse scope in docs/scope/ and keep it current: plan a new product, plan the next slice, enroll one named feature, or run with no argument to reconcile after shipping and queue what is next. Seeds WHAT to build; /architect designs, /develop builds."
 ---
 
-## Output style (plain words, no dashes, no hyphens)
+## Output style and Maedow Flow rules
 
 <!-- OUTPUT-STYLE:START -->
-Write everything this skill produces, files and messages alike, in plain simple language. Talk to the reader as `you`, warm and direct like a colleague, and present every step as a recommendation they may run or skip, never an order. Keep technical terms that carry real meaning; explain each in plain words. Never use a dash or a hyphen as punctuation: no em dash, no en dash, and no hyphenated compounds. Write `read only`, not `read-only`. Say it in simple words, or reword the sentence. Code, file paths, command flags, and values other skills match on keep their hyphens. Use short sentences, commas, or parentheses. Clear beats clever.
+Write everything this skill produces, files and messages alike, in plain simple language, in the language of the project's `AGENTS.md` (French by default) with its full spelling, accents, and punctuation (MF-017). Talk to the reader warm and direct, like a colleague; present every step as a recommendation they may run or skip, never an order. Keep technical terms that carry meaning, explained in plain words. Never attach a clause with an em or en dash (`text — more`): use a colon, a comma, parentheses, or two sentences. Compound words keep the hyphens their language spells them with. Headings, status values, and labels other skills match on stay exactly as the templates write them.
+
+These Maedow Flow rules win over anything else in this skill:
+
+- No commit or push on `main` or `develop`; a branch starts from an up to date `develop` when it exists (MF-003).
+- A commit message is one present tense sentence in the project's language saying what is now true: no `Co-Authored-By` trailer, no tool mention (MF-017).
+- Never read or write a real `.env` file, only `.env.example` (MF-006).
+- Before using a library, framework, or service API the code does not already use, read its current docs (Context7 when connected, else the official docs); install current versions, never remembered ones (MF-013).
+- Anything irreversible waits for the engineer's explicit yes (MF-016).
+- After a context compaction only this file comes back: read again the reference file of your current step before going on.
 <!-- OUTPUT-STYLE:END -->
 
 ## What this skill does

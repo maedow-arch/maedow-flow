@@ -22,12 +22,12 @@ Chaque règle dit ce qui la fait respecter, et la distinction compte :
 | MF-010 | Fini veut dire prouvé | skill |
 | MF-011 | Un regard neuf avant de fusionner | skill |
 | MF-012 | Un bug se reproduit avant de se corriger | skill |
-| MF-013 | La documentation se consulte, elle ne se suppose pas | revue |
+| MF-013 | La documentation se consulte, elle ne se suppose pas | skill, revue |
 | MF-014 | Pas de brique sans goulot mesuré | revue |
 | MF-015 | Le contexte durable vit dans `AGENTS.md` | skill |
 | MF-016 | L'irréversible se confirme | machine |
 | MF-017 | Écrire juste | machine, revue |
-| MF-018 | Le design se décide avant l'écran | machine, revue |
+| MF-018 | Le design se décide avant l'écran | machine, skill, revue |
 
 ## MF-001 · Décider avant de construire
 
@@ -143,7 +143,7 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 
 **Pourquoi.** La connaissance d'un modèle a une date. Les bibliothèques, non : une API renommée ou dépréciée produit un code qui compile parfois, et qui échoue en silence.
 
-**Tenue par.** La revue. C'est une règle de discipline, et elle est fragile.
+**Tenue par.** `/develop` consulte la documentation avant d'employer une API que le code n'utilise pas encore, `/test` avant d'écrire la configuration d'un outil, `/diagnose` avant de bâtir une hypothèse sur l'erreur d'une bibliothèque. Ailleurs, la revue. Rien ne refuse un code écrit de mémoire : la règle reste fragile.
 
 ## MF-014 · Pas de brique sans goulot mesuré
 
@@ -183,6 +183,6 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 
 **Pourquoi.** Un agent sans direction en invente une à chaque écran : le produit finit par ressembler à tous les autres, et à aucun de ses propres écrans. Choisir entre deux directions écrites coûte une heure ; harmoniser trente écrans construits sans elles coûte une refonte.
 
-**Tenue par.** La CI du kit, dès que `DESIGN.md` existe : le lint de son format, puis `.github/scripts/design.mjs`, qui refuse toute couleur du code absente de sa palette ([Design](design.md#le-contrôle-des-couleurs)). Le reste est à la revue : que `DESIGN.md` existe à partir du palier `Alpha`, et qu'aucune taille, aucun espacement ni aucune durée ne soient écrits en dur hors de ses tokens.
+**Tenue par.** La CI du kit, dès que `DESIGN.md` existe : le lint de son format, puis `.github/scripts/design.mjs`, qui refuse toute couleur du code absente de sa palette ([Design](design.md#le-contrôle-des-couleurs)). `/develop` s'arrête avant un écran quand le fichier manque à partir du palier `Alpha`, et ne le modifie jamais au détour d'une feature. Le reste est à la revue : que `DESIGN.md` existe à partir du palier `Alpha`, et qu'aucune taille, aucun espacement ni aucune durée ne soient écrits en dur hors de ses tokens.
 
 **Exception.** Le palier `Prototype`, et les projets sans interface.

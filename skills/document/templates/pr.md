@@ -1,12 +1,14 @@
 # PR Template
 
-Produce a title and body. Always return both as text (the skill shows them in the chat). Touch `gh` only per **GH_ACTION**: `none` → chat only; `gh pr create` → create the PR with this body; `gh pr edit` → update the existing PR's body. Never invent a different gh command.
+Produce a title and body. Always return both as text (the skill shows them in the chat). Touch `gh` only per **GH_ACTION**: `none` → chat only; `gh pr create --base BASE` → create the PR with this body, against that base; `gh pr edit` → update the existing PR's body. Never invent a different gh command.
 
 ## Title
 
-One line, imperative mood, ≤ 72 chars. Match the project's commit convention if `AGENTS.md` specifies one (e.g. `feat:`, `fix:`). Examples: `feat: add rate limiting to the orders API`, `fix: prevent double-charge on retried checkout`.
+One line, ≤ 72 chars: a sentence in the project's language saying what is now true, like a commit message (MF-017). Examples: `Les commandes refusent plus de dix requêtes par minute`, `Un paiement relancé n'est plus débité deux fois`. No tool mention, in the title or anywhere in the body, and no "generated with" line.
 
 ## Body structure
+
+**The repo's own template comes first.** If `.github/pull_request_template.md` exists (the Maedow Flow kit installs one), fill its sections in its order instead of the structure below: it carries the proof the workflow asks for, and its "what could not be verified" section is never left out or emptied to look clean (MF-010). Otherwise use this structure:
 
 ```markdown
 ## What

@@ -1,13 +1,22 @@
 ---
 name: document
-allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
+allowed-tools: Read, Grep, Glob, Agent, AskUserQuestion, Bash(git rev-parse *), Bash(git log *), Bash(git diff *), Bash(git merge-base *), Bash(git tag --sort=-creatordate), Bash(git remote), Bash(gh pr view *), Edit(CHANGELOG.md), Edit(docs/releases/**), Edit(docs/postmortems/**)
 description: "Run /document `pr` | `changelog` | `release-note` | `postmortem` (or let it ask) to write the human facing prose about a change. Drafts from the real commits and diff, writing to the right place. Does not write code, tests, or specs."
 ---
 
-## Output style (plain words, no dashes, no hyphens)
+## Output style and Maedow Flow rules
 
 <!-- OUTPUT-STYLE:START -->
-Write everything this skill produces, files and messages alike, in plain simple language. Talk to the reader as `you`, warm and direct like a colleague, and present every step as a recommendation they may run or skip, never an order. Keep technical terms that carry real meaning; explain each in plain words. Never use a dash or a hyphen as punctuation: no em dash, no en dash, and no hyphenated compounds. Write `read only`, not `read-only`. Say it in simple words, or reword the sentence. Code, file paths, command flags, and values other skills match on keep their hyphens. Use short sentences, commas, or parentheses. Clear beats clever.
+Write everything this skill produces, files and messages alike, in plain simple language, in the language of the project's `AGENTS.md` (French by default) with its full spelling, accents, and punctuation (MF-017). Talk to the reader warm and direct, like a colleague; present every step as a recommendation they may run or skip, never an order. Keep technical terms that carry meaning, explained in plain words. Never attach a clause with an em or en dash (`text — more`): use a colon, a comma, parentheses, or two sentences. Compound words keep the hyphens their language spells them with. Headings, status values, and labels other skills match on stay exactly as the templates write them.
+
+These Maedow Flow rules win over anything else in this skill:
+
+- No commit or push on `main` or `develop`; a branch starts from an up to date `develop` when it exists (MF-003).
+- A commit message is one present tense sentence in the project's language saying what is now true: no `Co-Authored-By` trailer, no tool mention (MF-017).
+- Never read or write a real `.env` file, only `.env.example` (MF-006).
+- Before using a library, framework, or service API the code does not already use, read its current docs (Context7 when connected, else the official docs); install current versions, never remembered ones (MF-013).
+- Anything irreversible waits for the engineer's explicit yes (MF-016).
+- After a context compaction only this file comes back: read again the reference file of your current step before going on.
 <!-- OUTPUT-STYLE:END -->
 
 ## What this skill does
@@ -62,7 +71,8 @@ Collect the lightweight history below, then read the diff and files yourself at 
 Run these `git`/`gh` commands as shown; do the steps that are not commands with your agent's own file tools and your own branching logic.
 
 ```bash
-# base branch: use `main` if it exists, otherwise `master`
+# base branch: `develop` if it exists (Maedow Flow branches start there), else `main`, otherwise `master`
+git rev-parse --verify develop
 git rev-parse --verify main
 # current branch
 git rev-parse --abbrev-ref HEAD
@@ -83,7 +93,7 @@ git tag --sort=-creatordate
 
 **Per type edge handling the main thread resolves before writing:**
 - **`release-note` range**: if tags exist, the range is `<previous-tag>..<latest-tag>` (or a range the engineer named). **If `NO_TAGS`**, don't guess, ask: "No version tags found. Give me a version name and range (e.g. `v1.0.0`, covering `<commit>..HEAD`), or I'll cover all commits since the first one." Pass the resolved range/version to the subagent.
-- **pr + gh**: only offer to create/update the PR via `gh` when **`GH_INSTALLED` and `HAS_REMOTE`**. If `PR_EXISTS`, the action is `gh pr edit` (update the body), **not** `gh pr create`. If gh isn't usable or no remote, the PR text is chat only, don't attempt `gh`. **Always confirm before running `gh` and before any push** (opening/updating a PR is an outward action): show the body, then ask. This holds regardless of the `AGENTS.md` `## Git` setting; the setting decides whether the workflow drives PRs at all (`integration: off` → produce the text, never push or open a PR unless the engineer asks here).
+- **pr + gh**: only offer to create/update the PR via `gh` when **`GH_INSTALLED` and `HAS_REMOTE`**. If `PR_EXISTS`, the action is `gh pr edit` (update the body), **not** `gh pr create`; otherwise it is `gh pr create --base BASE`, so the PR targets `develop` when it exists (MF-003). If gh isn't usable or no remote, the PR text is chat only, don't attempt `gh`. **Always confirm before running `gh` and before any push** (opening/updating a PR is an outward action): show the body, then ask. This holds regardless of the `AGENTS.md` `## Git` setting; the setting decides whether the workflow drives PRs at all (`integration: off` → produce the text, never push or open a PR unless the engineer asks here).
 - **postmortem**: git won't contain the incident narrative. Ask the engineer for the essentials if not already provided: what broke, when (with timezone), user impact, how it was detected, and the root cause/fix (point them to any `/diagnose` output if it exists). Pass their account as the incident facts. The subagent must not invent timeline entries or causes beyond what they give.
 
 ### 3. Write the document (main thread)
@@ -95,18 +105,18 @@ The inputs to apply:
   2. Source: commit list, diff command, and (postmortem) the incident facts. Read the diff yourself; for a very large diff (e.g. >25 files), offload the reading to a `scout` subagent (haiku) that returns a compact summary by file group/feature, and write from that
   3. Project context contents (project name, conventions), read `AGENTS.md`, or `CLAUDE.md` fallback, + recent spec paths for the "why"
   4. Output target for the type and today's date
-  5. **pr**: the gh action, `none (chat-only)` | `gh pr create` | `gh pr edit` (from the `GH_INSTALLED`/`HAS_REMOTE`/`PR_EXISTS` checks)
+  5. **pr**: the gh action, `none (chat-only)` | `gh pr create --base BASE` | `gh pr edit` (from the `GH_INSTALLED`/`HAS_REMOTE`/`PR_EXISTS` checks)
   6. **changelog**: **match the existing `CHANGELOG.md` format** if the file exists (don't impose Keep a Changelog over a different established style)
   7. **`release-note`**: the resolved version + range
 
 ### 4. Relay the result
 
-Lead with the type and where it landed; for `pr` the body IS the deliverable, so show it in full (per `docs/conventions.md`). Template:
+Lead with the type and where it landed; for `pr` the body IS the deliverable, so show it in full. Template:
 
 ```
-## /document <pr | changelog | release-note | postmortem> Â· <PR body below | CHANGELOG.md | docs/releases/<v>.md | docs/postmortems/<file> | PR #N updated>
+## /document <pr | changelog | release-note | postmortem> · <PR body below | CHANGELOG.md | docs/releases/<v>.md | docs/postmortems/<file> | PR #N updated>
 
-<for pr: the title + full body, ready to paste Â· always shown in chat so it works without gh>
+<for pr: the title + full body, ready to paste · always shown in chat so it works without gh>
 <for the others: a 2 to 3 line preview>
 Scope: ticked `Document it`   (or "no scope row matched"; omit if not on the scope)
 ```

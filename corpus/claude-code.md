@@ -35,11 +35,9 @@ Le plugin Maedow Flow les livre tous, avec `/flow`. Les neuf skills du cycle son
 | `/diagnose` | trouve la cause racine, corrige au minimum | la correction | quand ça casse |
 | `/flow` | installe, contrôle et protège le kit Maedow Flow | les fichiers du kit | phase 1, contrôles |
 
-**Trois frottements connus**, et ce qui l'emporte :
+**Les skills suivent les règles du workflow.** Chacun porte en tête un bloc commun qui l'emporte sur le reste de ses consignes : écrire dans la langue du projet, sans tiret d'incise ; ne jamais commiter ni pousser sur `main` ou `develop`, et partir de `develop` à jour ; rédiger les commits comme le veut [MF-017](regles.md#mf-017--écrire-juste) ; ne lire aucun `.env` réel ; consulter la documentation actuelle avant d'employer une API ; attendre un oui avant l'irréversible. Leurs `allowed-tools` ne dispensent de confirmation que la lecture, les commandes git qui ne modifient rien et l'écriture dans les fichiers que chaque skill possède (`docs/specs/` pour `/architect`, `docs/reviews/` pour `/check`…). Le reste passe par tes propres permissions.
 
-- `/develop` propose des messages de commit en anglais au format Conventional Commits, avec un trailer `Co-Authored-By`. [MF-017](regles.md#mf-017--écrire-juste) l'emporte : phrase française au présent, aucun trailer. Le hook `commit-msg` refuse le trailer si la consigne est oubliée.
-- `/develop` crée ses branches depuis la branche courante. Pars toujours de `develop` à jour.
-- Les skills lisent des titres de section précis dans `AGENTS.md` (`## Stack`, `## Build approach`, `## Commands`, `## Git`, `## Context files`). Ces titres restent en anglais dans le template, exprès : les traduire casserait la lecture.
+**Un frottement demeure, voulu** : les skills lisent des titres de section précis dans `AGENTS.md` (`## Stack`, `## Build approach`, `## Commands`, `## Git`, `## Context files`). Ces titres restent en anglais dans le template, exprès : les traduire casserait la lecture.
 
 ## `AGENTS.md`
 

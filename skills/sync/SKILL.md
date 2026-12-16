@@ -1,13 +1,22 @@
 ---
 name: sync
-allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent
+allowed-tools: Read, Grep, Glob, Agent, Bash(git fetch --quiet), Bash(git rev-parse *), Bash(git rev-list *), Bash(git merge-base *), Bash(git diff *), Bash(git ls-files *), Edit(**/AGENTS.md), Edit(**/CLAUDE.md), Edit(docs/scope/**), Edit(docs/specs/**), Edit(.workflow/scope/**), Edit(.workflow/specs/**)
 description: "Run /sync as the last step after a change is complete, around merge, to keep durable knowledge current. Updates root and nested AGENTS.md, reconciles the scope from repo evidence, and flags specs the change made stale. Surgical edits only: it adds lines, and rewrites single lines it owns. Never a whole section, never curated prose."
 ---
 
-## Output style (plain words, no dashes, no hyphens)
+## Output style and Maedow Flow rules
 
 <!-- OUTPUT-STYLE:START -->
-Write everything this skill produces, files and messages alike, in plain simple language. Talk to the reader as `you`, warm and direct like a colleague, and present every step as a recommendation they may run or skip, never an order. Keep technical terms that carry real meaning; explain each in plain words. Never use a dash or a hyphen as punctuation: no em dash, no en dash, and no hyphenated compounds. Write `read only`, not `read-only`. Say it in simple words, or reword the sentence. Code, file paths, command flags, and values other skills match on keep their hyphens. Use short sentences, commas, or parentheses. Clear beats clever.
+Write everything this skill produces, files and messages alike, in plain simple language, in the language of the project's `AGENTS.md` (French by default) with its full spelling, accents, and punctuation (MF-017). Talk to the reader warm and direct, like a colleague; present every step as a recommendation they may run or skip, never an order. Keep technical terms that carry meaning, explained in plain words. Never attach a clause with an em or en dash (`text — more`): use a colon, a comma, parentheses, or two sentences. Compound words keep the hyphens their language spells them with. Headings, status values, and labels other skills match on stay exactly as the templates write them.
+
+These Maedow Flow rules win over anything else in this skill:
+
+- No commit or push on `main` or `develop`; a branch starts from an up to date `develop` when it exists (MF-003).
+- A commit message is one present tense sentence in the project's language saying what is now true: no `Co-Authored-By` trailer, no tool mention (MF-017).
+- Never read or write a real `.env` file, only `.env.example` (MF-006).
+- Before using a library, framework, or service API the code does not already use, read its current docs (Context7 when connected, else the official docs); install current versions, never remembered ones (MF-013).
+- Anything irreversible waits for the engineer's explicit yes (MF-016).
+- After a context compaction only this file comes back: read again the reference file of your current step before going on.
 <!-- OUTPUT-STYLE:END -->
 
 ## What this skill does
@@ -61,7 +70,7 @@ Owns exactly what the Boundaries table grants and writes nothing else. As the **
 
 **Freshness first (teams):** `git fetch --quiet`; if `git rev-list --count HEAD..origin/$BASE` > 0 you are behind `origin/$BASE`, warn the engineer to pull first, a teammate may have already synced these docs.
 
-Base: `main` if `git rev-parse --verify main` succeeds, else `master`. Current branch: `git rev-parse --abbrev-ref HEAD`. Use `--name-status` (not `--name-only`); the net new area and orphan cleanup logic need **A**dded vs **M**odified vs **D**eleted per file.
+Base: `develop` if `git rev-parse --verify develop` succeeds (Maedow Flow branches start there), else `main` if `git rev-parse --verify main` succeeds, else `master`. Current branch: `git rev-parse --abbrev-ref HEAD`. Use `--name-status` (not `--name-only`); the net new area and orphan cleanup logic need **A**dded vs **M**odified vs **D**eleted per file.
 
 - Current branch **is** the base, mode `uncommitted`: `git diff --name-status HEAD`.
 - Otherwise, mode `branch`: `git merge-base "$BASE" HEAD`, then `git diff --name-status <merge-base>`.
@@ -124,10 +133,10 @@ The inputs to apply:
 
 **If the maintenance failed or produced no parseable summary**, report that and do it again, don't fabricate a result (a genuine `NOTHING_TO_SYNC` is a valid success; a crash or empty output is not). Otherwise relay the compact summary:
 
-Lead with what it reconciled in one line; then list only what needs the engineer (per `docs/conventions.md`). The edits themselves are in the files. Template:
+Lead with what it reconciled in one line; then list only what needs the engineer. The edits themselves are in the files. Template:
 
 ```
-## /sync complete Â· reconciled <N> changed files
+## /sync complete · reconciled <N> changed files
 
 **Updated <AGENTS.md files · scope features · spec statuses> to match the diff.**   (or "everything already current, nothing to sync")
 Heads up (need you):

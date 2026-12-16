@@ -8,10 +8,10 @@ Read the setting: `integration`, `branch prefix` (default `feat/`), `commit` (`p
 
 ## Branch (before building, in the freshness & collaboration check)
 
-- On the default branch (`main`/`master`) → **offer to branch** (recommended): `<prefix><feature-slug>` from the scope feature name (kebab case; e.g. `feat/accounts-sign-in`). Never build on the default branch.
+- On `main`, `master`, or `develop` → **offer to branch** (recommended) from an up to date `develop` when it exists, else from the default branch: `<prefix><feature-slug>` from the scope feature name (kebab case; e.g. `feat/accounts-sign-in`). Never build on `main` or `develop` (MF-003): the hooks refuse those commits anyway.
 - On a feature branch already → reuse it; do not create another.
 - Resuming a half built feature (Step 3) → check out that feature's branch first if it exists and you are not on it.
-- Use the change type for the prefix when it is not a feature (`fix/`, `refine/`), else the setting's default.
+- Use the change type for the prefix when it is not a feature (`fix/`, `refactor/`, `chore/`, `docs/`, `test/`), else the setting's default.
 
 ## Commit (as milestones land, per the `commit` setting)
 
@@ -19,16 +19,14 @@ Read the setting: `integration`, `branch prefix` (default `feat/`), `commit` (`p
 - `end-of-build` → one commit when the build lands.
 - `manual` → never commit; the engineer does.
 
-Message: a **one line Conventional Commit subject**, no prose body, plus the `Co-Authored-By` trailer (required). Type from the work (`feat`, `fix`, `refactor`, `test`, `chore`), optional scope from the feature, summary in the imperative:
+Message (MF-017): **one sentence in the project's language, in the present tense, saying what is now true**, no prose body, no `Co-Authored-By` trailer, no tool mention; `.githooks/commit-msg` refuses the last two. For example:
 
 ```
-feat(auth): add session persistence
-
-Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>
+La session survit au rechargement de la page
 ```
 
 The why lives in the spec and the PR, never in the commit body (single source). Commit only what actually landed and typechecks; never commit a half done milestone. Never `git push` here (that is `/document` at PR time, confirmed).
 
 ## Report
 
-Add one line to the `/develop` summary: the branch you are on, and what you committed (`feat(auth): … · 3 commits`) or that commits are `manual`. If integration is off or absent, say nothing about git.
+Add one line to the `/develop` summary: the branch you are on, and what you committed (`La session survit… · 3 commits`) or that commits are `manual`. If integration is off or absent, say nothing about git.
