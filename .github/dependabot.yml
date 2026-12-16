@@ -15,13 +15,14 @@ updates:
     open-pull-requests-limit: 5
     groups:
       # Les paquets Fumadocs dépendent les uns des autres à la version près :
-      # ils montent ensemble, versions majeures comprises. Ce groupe passe
-      # avant « mineures », car un paquet ne rejoint que le premier groupe
-      # auquel il correspond.
+      # ils montent ensemble, versions majeures comprises. « mineures » doit
+      # les exclure : Dependabot range un paquet dans le groupe qu'il juge le
+      # plus spécifique, et préfère un filtre de type de version à un motif.
       fumadocs:
         patterns: ["fumadocs-*"]
       mineures:
         update-types: [minor, patch]
+        exclude-patterns: ["fumadocs-*"]
 
   - package-ecosystem: github-actions
     directory: /
