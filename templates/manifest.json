@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "description": "Le kit Maedow Flow : chaque fichier, son chemin dans templates/ (source) et sa place dans le projet (destination).",
+  "description": "Le kit Maedow Flow : chaque fichier, son chemin dans templates/ (source) et sa place dans le projet (destination). Un fichier suivi est un garde-fou que /flow controler compare à son modèle : il ne se personnalise pas, il se met à jour.",
   "fichiers": [
     { "source": "AGENTS.md", "destination": "AGENTS.md" },
     { "source": "CLAUDE.pointeur.md", "destination": "CLAUDE.md" },
     { "source": ".claude/settings.json", "destination": ".claude/settings.json" },
-    { "source": ".claude/hooks/garde.mjs", "destination": ".claude/hooks/garde.mjs" },
-    { "source": ".githooks/pre-push", "destination": ".githooks/pre-push", "executable": true },
-    { "source": ".githooks/commit-msg", "destination": ".githooks/commit-msg", "executable": true },
+    { "source": ".claude/hooks/garde.mjs", "destination": ".claude/hooks/garde.mjs", "suivi": true },
+    { "source": ".githooks/pre-push", "destination": ".githooks/pre-push", "executable": true, "suivi": true },
+    { "source": ".githooks/commit-msg", "destination": ".githooks/commit-msg", "executable": true, "suivi": true },
     { "source": ".github/workflows/ci.yml", "destination": ".github/workflows/ci.yml" },
-    { "source": ".github/workflows/garde-flux.yml", "destination": ".github/workflows/garde-flux.yml" },
-    { "source": ".github/scripts/design.mjs", "destination": ".github/scripts/design.mjs" },
+    { "source": ".github/workflows/garde-flux.yml", "destination": ".github/workflows/garde-flux.yml", "suivi": true },
+    { "source": ".github/scripts/design.mjs", "destination": ".github/scripts/design.mjs", "suivi": true },
     { "source": ".github/pull_request_template.md", "destination": ".github/pull_request_template.md" },
     { "source": ".github/dependabot.yml", "destination": ".github/dependabot.yml" },
     { "source": ".gitattributes", "destination": ".gitattributes" }

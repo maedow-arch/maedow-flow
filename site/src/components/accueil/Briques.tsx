@@ -78,7 +78,7 @@ export function Briques() {
       <Carte
         nom="Les règles"
         url="/docs/regles"
-        texte="Dix-huit règles codées, chacune avec ce qui la fait respecter."
+        texte="Dix-neuf règles codées, chacune avec ce qui la fait respecter."
         visuel={
           <ul className="grid grid-cols-3 gap-1.5">
             {REGLES.slice(0, 9).map((r) => (
