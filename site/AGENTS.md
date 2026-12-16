@@ -16,7 +16,7 @@ Le site publie le corpus pour les humains (pages Fumadocs) et pour les agents (`
 | `src/components/accueil/` | les pièces de l'accueil : conversation de l'ouverture, dalles de verre, phases et leurs aperçus, briques, dérives, pixels |
 | `src/app/icon.svg` | le favicon, tiré de la marque du logo (les trois chevrons) |
 | `src/lib/site.ts` | les adresses publiques et le prompt d'amorçage de la page d'accueil |
-| `src/lib/source.ts` | le loader Fumadocs |
+| `src/lib/source.ts` | les collections de pages et le loader Fumadocs |
 | `src/app/page.tsx` | la page d'accueil |
 
 ## Conventions
@@ -29,7 +29,8 @@ Le site publie le corpus pour les humains (pages Fumadocs) et pour les agents (`
 - Les chiffres de l'accueil viennent de `src/lib/chiffres.json`, dénombré dans le dépôt par `scripts/sync.mjs` et non versionné.
 - Une page ajoutée au corpus s'inscrit dans `PAGES` ; le script refuse de tourner s'il trouve une page du corpus qui n'y figure pas.
 - Les versions de `fumadocs-core`, `fumadocs-mdx`, `fumadocs-ui` et `next` restent épinglées exactement, et se mettent à jour ensemble.
-- `mdast-util-to-markdown` est forcé en 2.1.2 par `overrides`. La 2.1.3 (publiée le 2026-09-27) sérialise le gras en se ré-appelant et s'appuie sur une propriété `attention` portée par la fonction ; le sérialiseur de Fumadocs enveloppe chaque handler sans recopier cette propriété, et tout texte en gras provoque une récursion infinie au build. Retirer l'override seulement quand un build avec la version courante passe.
+- `mdast-util-to-markdown` n'est plus forcé en 2.1.2. Avec Fumadocs 16, la 2.1.3 provoquait une récursion infinie au build dès qu'un texte était en gras ; avec Fumadocs 17, la 2.2.6 passe, gras sérialisé compris (vérifié le 16/12/2026). Si l'erreur revient (`Maximum call stack size exceeded` au build), remettre l'override à la dernière version qui passe.
+- Les collections de pages vivent dans `src/lib/source.ts` (`fumadocs-mdx/macro`) ; `source.config.ts` ne garde que les options globales du MDX, et rien n'est généré dans `.source/`. Le contenu d'une page se charge à son affichage : `await page.data.load()`.
 
 ## Gotchas
 

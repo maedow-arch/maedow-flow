@@ -2,7 +2,6 @@ node_modules/
 
 # Site : build et fichiers dérivés du corpus par site/scripts/sync.mjs
 site/.next/
-site/.source/
 site/next-env.d.ts
 site/tsconfig.tsbuildinfo
 site/content/docs/

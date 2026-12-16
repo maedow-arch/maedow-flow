@@ -1,8 +1,5 @@
-import { defineConfig, defineDocs } from "fumadocs-mdx/config";
+import { defineConfig } from "fumadocs-mdx/config";
 
-// Les pages sont dérivées du corpus par scripts/sync.mjs : ce dossier n'est pas versionné.
-export const { docs, meta } = defineDocs({
-  dir: "content/docs",
-});
-
+// Les collections vivent dans src/lib/source.ts (fumadocs-mdx 16) ; ce fichier
+// ne garde que les options globales du MDX.
 export default defineConfig();
