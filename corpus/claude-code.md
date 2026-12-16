@@ -19,12 +19,13 @@ Mettre une règle au mauvais endroit est l'erreur la plus fréquente : une inter
 
 ## Le moteur : les skills
 
-Le plugin Maedow Flow les livre tous, avec `/flow`. Les neuf skills du cycle vivent dans le même dépôt que le workflow, sous ses tests et ses règles.
+Le plugin Maedow Flow les livre tous, avec `/flow` et `/direction`, propres au workflow. Les neuf skills du cycle vivent dans le même dépôt que le workflow, sous ses tests et ses règles.
 
 | Skill | Ce qu'il fait | Ce qu'il écrit | Moment du [cycle](cycle.md) |
 | :--- | :--- | :--- | :--- |
 | `/scope` | quoi construire, dans quel ordre, à quel palier | `docs/scope/` | phase 0, puis après chaque lot |
 | `/architect` | les décisions structurantes, options pesées | `docs/specs/` | phase 1, étape 2 de la boucle |
+| `/direction` | la direction visuelle, cherchée avec toi : brief, références, directions rendues, allers-retours | `docs/design/`, `DESIGN.md` | phase 1, avant le premier écran ; une refonte |
 | `/develop` | construit depuis la spec et `AGENTS.md` | le code | étape 3 |
 | `/check verify` | fait tourner l'application et constate | rien | étape 4 |
 | `/test` | les tests des fichiers modifiés | `*.test.*` | étape 5 |

@@ -4,7 +4,7 @@ Read this from the greenfield mode (after scaffold) and the whole-repo mode, onc
 
 ## Step 1: Ask first (the consent gate)
 
-<!-- TOOL-CONSENT:START (identical in /architect, /audit and /sync; edit all or none) -->
+<!-- TOOL-CONSENT:START (identical in /architect, /audit, /sync and /direction; edit all or none) -->
 **Asking is mandatory. Searching is not.** Nothing is searched, fetched, installed, or spawned for Agent Skill and MCP discovery until the engineer has picked. Offer four choices: find them for me, I will name the ones I want, no and record the decline, or not now. Only the first may run a search command. Never silently skip the offer, and never run a search before the engineer agrees to one.
 <!-- TOOL-CONSENT:END -->
 
@@ -29,7 +29,7 @@ Act on the pick. `Yes` → Step 2, then Step 3. `I'll name the ones I want` → 
 
 ## Step 3: Read what you found, offer it, then hand over what is picked
 
-<!-- TOOL-INSTALL:START (identical in /architect, /audit and /sync; edit all or none) -->
+<!-- TOOL-INSTALL:START (identical in /architect, /audit, /sync and /direction; edit all or none) -->
 **Read before you offer, pin what you offer, and let the engineer install it (MF-019).** A third party skill runs with the engineer's rights: the tools its `allowed-tools` lists run without a prompt, its `!` lines run as it loads, and its hooks stay on until they leave the conversation. So for each candidate skill, before the offer panel (on `I'll name the ones I want`, before you hand over its command):
 
 1. **Pin it.** Take the commit it would install from (on GitHub, `git ls-remote https://github.com/<owner>/<repo> HEAD`) and read the skill at that commit, never at a moving branch: its raw files, such as `https://raw.githubusercontent.com/<owner>/<repo>/<commit>/<path>`.

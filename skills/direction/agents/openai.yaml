@@ -1,0 +1,7 @@
+# OpenAI Codex adapter. This file supplies the interface metadata Codex shows in
+# its agent picker. The skill's actual instructions live in ../SKILL.md, which the
+# Agent Skills client installs alongside this file and loads when the skill runs.
+interface:
+  display_name: "Direction"
+  short_description: "Find a product's visual direction with the engineer, then write DESIGN.md"
+  default_prompt: "Run the direction skill: read its SKILL.md, then work through the brief, the reference sources, the references, two or three rendered directions and the rounds with the engineer, who picks at every step, before writing DESIGN.md."
