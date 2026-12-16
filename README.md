@@ -12,7 +12,7 @@ Un agent IA livré à lui-même invente les décisions qu'on ne lui a pas donné
 
 - **Un cycle en cinq phases** (cadrer, fonder, construire, livrer, exploiter), chacune fermée par une porte vérifiable, et quatre paliers d'exigence, du prototype à la production.
 - **Dix-neuf règles codées** `MF-001` à `MF-019`. Chacune dit ce qui la fait respecter : la machine (hook, permission, CI), un skill, ou la seule revue.
-- **Les skills du cycle, livrés avec lui** : `/scope`, `/architect`, `/develop`, `/check`, `/test`, `/diagnose`, `/sync`, `/audit`, `/document`. Ils sont repris de [JavaScript-Mastery-Pro/skills](https://github.com/JavaScript-Mastery-Pro/skills) (licence MIT, [mention conservée](skills/LICENCE-JavaScript-Mastery.txt)) et tenus aux règles de Maedow Flow.
+- **Les skills du cycle, livrés avec lui** : `/scope`, `/architect`, `/develop`, `/check`, `/test`, `/diagnose`, `/sync`, `/audit`, `/document`. Ils sont repris de [jsmastery-pro/skills](https://github.com/jsmastery-pro/skills) (licence MIT, [mention conservée](skills/LICENCE-JavaScript-Mastery.txt)) et tenus aux règles de Maedow Flow.
 - **Un kit installé en une commande** : `AGENTS.md`, garde-fous Claude Code, hooks git, CI GitHub, ruleset de branches.
 
 ## Utiliser

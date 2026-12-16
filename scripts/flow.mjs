@@ -175,15 +175,19 @@ function gardeBranche(entrees) {
   );
 }
 
-/** L'ancien moteur, avant que Maedow Flow ne livre lui-même ses neuf skills. */
+/**
+ * L'ancien moteur, avant que Maedow Flow ne livre lui-même ses neuf skills. Son
+ * organisation a changé de nom ; un verrou garde la source telle qu'elle a été tapée.
+ */
 const ANCIEN_MOTEUR = "JavaScript-Mastery-Pro/skills";
+const SOURCES_ANCIEN_MOTEUR = new Set([ANCIEN_MOTEUR, "jsmastery-pro/skills"].map((s) => s.toLowerCase()));
 
 /** Les skills installés depuis l'ancien moteur, d'après les verrous de `npx skills`. */
 function skillsDeLAncienMoteur(cible, maison) {
   const noms = new Set();
   for (const verrou of [join(cible, "skills-lock.json"), join(maison, ".agents", ".skill-lock.json")]) {
     for (const [nom, skill] of Object.entries(lireJson(verrou)?.skills ?? {})) {
-      if (skill?.source === ANCIEN_MOTEUR) noms.add(nom);
+      if (SOURCES_ANCIEN_MOTEUR.has(String(skill?.source ?? "").toLowerCase())) noms.add(nom);
     }
   }
   return [...noms].sort();
@@ -384,7 +388,7 @@ export async function controler({ cible, depuis, maison = homedir(), observation
   constater(
     anciens.length === 0,
     "les skills du cycle viennent du plugin, pas de l'ancien moteur",
-    `${anciens.join(", ")} viennent de ${ANCIEN_MOTEUR} : npx skills remove -g ${ANCIEN_MOTEUR} (sans -g pour un projet)`,
+    `${anciens.join(", ")} viennent de ${ANCIEN_MOTEUR} : npx skills remove -g ${anciens.join(" ")} (sans -g pour un projet ; la commande prend des noms de skills, pas une source)`,
   );
 
   const calendrier = observations ? await Promise.resolve(observations.calendrier()).catch(() => null) : null;
