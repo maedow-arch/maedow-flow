@@ -48,7 +48,7 @@ PROJECT_CONTEXT
 ## Pointers to read only if relevant (do not assume; read on demand)
 
 - **Recent spec paths**: SPEC_PATHS  (read one only if it plainly governs a file you're testing)
-- **design.md path**: DESIGN_PATH  (read only when writing component/page accessibility cases; `none` if not provided)
+- **DESIGN.md path**: DESIGN_PATH  (read only when writing component/page accessibility cases; `none` if not provided)
 
 ---
 

@@ -13,6 +13,8 @@ Cette page dit comment fixer la direction d'un projet, où l'écrire, et quels r
 
 Un projet sans interface (une API, une bibliothèque, un outil en ligne de commande) n'est pas concerné. Un prototype qui passe en `Alpha` fait l'étape Direction à ce moment-là, avant d'ajouter un écran.
 
+Au `Prototype`, `/develop` peut écrire lui-même un `DESIGN.md` provisoire, pour que les écrans de la démo restent cohérents entre eux. Sa `description` commence par « Provisoire » : il ne vaut pas direction, et l'étape Direction le remplace au passage en `Alpha`.
+
 ### Un projet qui a déjà des écrans
 
 Son `DESIGN.md` part de ce qui est livré, dans un lot à part : les couleurs, polices et espacements réellement employés, regroupés par rôle, puis l'humain tranche ce qu'il garde. Dès que le fichier existe, la CI contrôle les couleurs de tout le code ([plus bas](#le-contrôle-des-couleurs)) : `node .github/scripts/design.mjs` liste les écarts avant la pull request. Chacun se résout dans ce même lot, en employant un token, en ajoutant la couleur à la palette si elle a un vrai rôle, ou en `design-exception` motivée. Une refonte visuelle, elle, reprend l'étape Direction entière.
@@ -80,7 +82,7 @@ Les sections suivent l'ordre du format, et gardent leurs titres anglais : l'outi
 | Section | Ce qu'on y décide |
 | :--- | :--- |
 | `Overview` | la direction en quelques lignes : les mots du brief, la liste « ne doit pas ressembler à », les références retenues |
-| `Colors` | chaque couleur nommée par son **rôle** (fond, surface, texte, texte secondaire, bordure, action, succès, erreur), jamais par sa teinte |
+| `Colors` | chaque couleur nommée par son **rôle** (fond, surface, texte, texte secondaire, bordure, action, succès, erreur), jamais par sa teinte ; en mode sombre, le même rôle suffixé `-dark` (`background-dark`), le format n'ayant pas de bloc sombre |
 | `Typography` | deux familles de police au plus, et une échelle nommée (titre, corps, légende) |
 | `Layout` | les espacements, tous multiples de 4, et la largeur utile du texte |
 | `Elevation & Depth` | une seule ombre, ou aucune ; la profondeur se fait d'abord par la couleur des surfaces |
