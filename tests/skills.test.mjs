@@ -94,7 +94,7 @@ const COMMANDES_EXACTES = new Set([
   "git tag --sort=-creatordate",
   'node "${CLAUDE_SKILL_DIR}/../../scripts/flow.mjs" *',
 ]);
-const LECTURES = /^(git (status|diff|log|show|rev-parse|rev-list|merge-base|ls-files)|gh pr view) \*$/;
+const LECTURES = /^(git (status|diff|log|show|blame|rev-parse|rev-list|merge-base|ls-files)|gh pr view) \*$/;
 
 function jugerOutils(valeur) {
   const entrees = [];
@@ -138,7 +138,7 @@ test("le jugement des outils refuse les pré-autorisations larges, et laisse pas
   for (const refuse of ["Bash", "Write", "Edit", "PowerShell", "Bash(npm *)", "Bash(git push *)", "Bash(git commit *)", "Bash(git branch *)", "Bash(git fetch *)", "Edit(**)", "Edit(//etc/**)", "Edit(~/.ssh/**)", "Write(docs/**)", "WebFetch"]) {
     assert.equal(jugerOutils(`Read, ${refuse}`).length, 1, refuse);
   }
-  assert.deepEqual(jugerOutils("Read, Grep, Bash(git diff *), Bash(git fetch --quiet), Edit(docs/specs/**), Edit(**/AGENTS.md)"), []);
+  assert.deepEqual(jugerOutils("Read, Grep, Bash(git diff *), Bash(git blame *), Bash(git fetch --quiet), Edit(docs/specs/**), Edit(**/AGENTS.md)"), []);
 });
 
 /** Après une compaction, Claude Code ne restaure que les 5 000 premiers tokens d'un skill invoqué. */
@@ -256,8 +256,27 @@ test("aucun skill ne télécharge un script pour l'exécuter, pas même /flow le
   }
 });
 
-test("aucun skill ne prescrit de trailer d'attribution (MF-017)", () => {
-  for (const [fichier, texte] of textes()) assert.doesNotMatch(texte, /Co-Authored-By:/i, fichier);
+// Une ligne ne nomme le trailer que pour l'interdire, et aucun skill ne dicte un sujet
+// de commit conventionnel (`test(<scope>): …`) à la place d'une phrase dans la langue du projet.
+const prescritUnTrailer = (ligne) => /Co-Authored-By/i.test(ligne) && !/\b(no|never|without)\b[^.;]*Co-Authored-By/i.test(ligne);
+const prescritUnSujetConventionnel = (ligne) => /`(feat|fix|test|docs|chore|refactor|perf|style|build|ci)\(<[^>]*>\):/.test(ligne);
+
+test("aucun skill ne prescrit de trailer d'attribution ni de sujet conventionnel (MF-017)", () => {
+  for (const [fichier, texte] of textes()) {
+    for (const ligne of texte.split("\n")) {
+      assert.equal(prescritUnTrailer(ligne), false, `${fichier} : ${ligne.slice(0, 120)}`);
+      assert.equal(prescritUnSujetConventionnel(ligne), false, `${fichier} : ${ligne.slice(0, 120)}`);
+    }
+  }
+});
+
+test("le jugement de MF-017 refuse le trailer prescrit, et laisse passer son interdiction", () => {
+  assert.equal(prescritUnTrailer("offer to commit plus the `Co-Authored-By` trailer; never push"), true);
+  assert.equal(prescritUnTrailer("Co-Authored-By: Claude <noreply@anthropic.com>"), true);
+  assert.equal(prescritUnTrailer("one present tense sentence, no `Co-Authored-By` trailer, no tool mention"), false);
+  assert.equal(prescritUnTrailer("with no `Co-Authored-By` trailer; never push"), false);
+  assert.equal(prescritUnSujetConventionnel("a one line subject (`test(<scope>): …`)"), true);
+  assert.equal(prescritUnSujetConventionnel("e.g. `Les tests couvrent la connexion par lien magique`"), false);
 });
 
 test("rien de l'amont ne reste illisible chez l'utilisateur : encodage abîmé, guide non livré", () => {
@@ -273,4 +292,29 @@ test("la licence de l'amont accompagne les skills repris (MIT)", () => {
   const texte = readFileSync(licence, "utf8");
   assert.match(texte, /^MIT License/);
   assert.match(texte, /Copyright \(c\) 2026 JavaScript Mastery/);
+});
+
+/** Les fichiers qu'un skill lit à une étape : un renvoi cassé ne se voit qu'au moment de l'étape. */
+const RENVOI_INTERNE = /`((?:modes|agent-modes|internal|flow|ui|templates|patterns|approaches)\/[\w.-]+\.md)`/g;
+
+test("chaque fichier qu'un skill renvoie à lire existe dans son dossier", () => {
+  for (const nom of dossiers) {
+    for (const fichier of fichiers(join(SKILLS, nom))) {
+      for (const [, chemin] of readFileSync(fichier, "utf8").matchAll(RENVOI_INTERNE)) {
+        assert.ok(existsSync(join(SKILLS, nom, chemin)), `${fichier} renvoie à ${chemin}, absent de skills/${nom}/`);
+      }
+    }
+  }
+});
+
+test("/check design a ses règles, et la licence de la méthode qu'il reprend (MIT)", () => {
+  const mode = readFileSync(join(SKILLS, "check", "modes", "design.md"), "utf8");
+  const routage = readFileSync(join(SKILLS, "check", "SKILL.md"), "utf8");
+  assert.match(routage, /`modes\/design\.md`/);
+  assert.match(mode, /`design-rules\.md`/);
+  assert.ok(existsSync(join(SKILLS, "check", "design-rules.md")));
+  assert.match(mode, /`\.\.\/\.\.\/LICENCE-Interface-Review\.txt`/);
+  const licence = readFileSync(join(SKILLS, "LICENCE-Interface-Review.txt"), "utf8");
+  assert.match(licence, /^MIT License/);
+  assert.match(licence, /Copyright \(c\) 2026 Jakub Krehel/);
 });

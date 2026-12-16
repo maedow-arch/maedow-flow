@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-16",
+    "fichier": "design.md",
+    "section": "Relire un changement",
+    "annonce": "Une revue design qui suit chaque changement jusqu'à ses écrans"
+  },
+  {
+    "date": "2026-12-16",
     "fichier": "claude-code.md",
     "section": "Le moteur : les skills",
     "annonce": "Les neuf skills du cycle arrivent avec le plugin, en une seule installation"
