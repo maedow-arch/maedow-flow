@@ -135,7 +135,7 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 
 **Pourquoi.** Une correction qu'on ne sait pas expliquer est un bug qu'on n'a pas encore trouvé.
 
-**Tenue par.** `/debug`, puis `/test`.
+**Tenue par.** `/diagnose`, puis `/test`.
 
 ## MF-013 · La documentation se consulte, elle ne se suppose pas
 

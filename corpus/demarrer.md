@@ -7,13 +7,14 @@ Trois situations : préparer une machine (une fois), lancer un projet neuf, ou f
 | Quoi | Commande | Pourquoi |
 | :--- | :--- | :--- |
 | Claude Code, 2.1.332 ou plus récent | voir la documentation officielle ; `claude --version` pour vérifier, `claude update` pour mettre à jour | l'agent principal ; le garde du kit a besoin de cette version pour juger les commandes que lancent les skills |
-| Les skills moteur | `npx skills add JavaScript-Mastery-Pro/skills` | `/scope`, `/architect`, `/develop`, `/check`, `/test`, `/debug`, `/sync`, `/audit`, `/document` |
-| Le plugin Maedow Flow | `/plugin marketplace add maedow-arch/maedow-flow#main` puis `/plugin install maedow-flow@maedow-flow` | le skill `/flow` et le kit de templates |
+| Le plugin Maedow Flow | `/plugin marketplace add maedow-arch/maedow-flow#main` puis `/plugin install maedow-flow@maedow-flow` | les skills du moteur (`/scope`, `/architect`, `/develop`, `/check`, `/test`, `/diagnose`, `/sync`, `/audit`, `/document`), le skill `/flow` et le kit de templates |
 | Context7, recommandé | `claude mcp add --transport http context7 https://mcp.context7.com/mcp` | la documentation à jour des bibliothèques sans quitter la session ; la documentation officielle fait aussi l'affaire ([MF-013](regles.md#mf-013--la-documentation-se-consulte-elle-ne-se-suppose-pas)) |
 | GitHub CLI | `gh auth login` | dépôts, pull requests, protections de branche |
 | Tes règles personnelles | copier `global/CLAUDE.md` du dépôt vers `~/.claude/CLAUDE.md` | elles s'appliquent alors à toutes tes sessions, dans tous tes projets |
 
 Le `#main` de la commande du plugin compte : sans lui, l'installation suit la branche par défaut du dépôt, `develop`, qui porte l'intégration en cours et non la version publiée. Pour recevoir la dernière version publiée : `claude plugin marketplace update maedow-flow`, puis `claude plugin update maedow-flow@maedow-flow`, et une nouvelle session.
+
+Une machine qui a installé l'ancien moteur avec `npx skills add JavaScript-Mastery-Pro/skills` le retire, une fois le plugin à jour : `npx skills remove -g JavaScript-Mastery-Pro/skills`. Sinon ses skills gardent les noms courts (`/develop`, `/check`…) et ceux du plugin ne répondent plus qu'à `/maedow-flow:develop`. `/flow controler` le signale.
 
 Aucun autre serveur MCP n'est à installer d'avance : chacun se branche quand un projet s'en sert, selon sa stack (voir [Claude Code](claude-code.md#mcp)).
 
@@ -94,7 +95,7 @@ Le skill applique un ruleset GitHub sur `main` et `develop` : pas de suppression
 Tout ce qui précède reste valable. Seuls les raccourcis changent.
 
 - **Le corpus** : `https://maedow-flow.vercel.app/llms-full.txt`, ou page par page depuis l'index `https://maedow-flow.vercel.app/llms.txt`.
-- **Les skills moteur** sont des Agent Skills : `npx skills add JavaScript-Mastery-Pro/skills` les installe aussi pour Cursor, Codex et les autres clients compatibles.
+- **Les skills du moteur** sont des Agent Skills : `npx skills add maedow-arch/maedow-flow#main` les installe aussi pour Cursor, Codex et les autres clients compatibles.
 - **Le kit, sans le plugin** : le script d'installation se télécharge et va chercher les templates sur le site.
 
 ```bash

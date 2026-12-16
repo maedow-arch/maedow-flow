@@ -17,6 +17,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -117,6 +118,20 @@ function gardeBranche(entrees) {
       /\bBash\b/.test(entree?.matcher ?? "") &&
       (entree.hooks ?? []).some((h) => h?.type === "command" && JSON.stringify([h.command, h.args]).includes("garde.mjs")),
   );
+}
+
+/** L'ancien moteur, avant que Maedow Flow ne livre lui-même ses neuf skills. */
+const ANCIEN_MOTEUR = "JavaScript-Mastery-Pro/skills";
+
+/** Les skills installés depuis l'ancien moteur, d'après les verrous de `npx skills`. */
+function skillsDeLAncienMoteur(cible, maison) {
+  const noms = new Set();
+  for (const verrou of [join(cible, "skills-lock.json"), join(maison, ".agents", ".skill-lock.json")]) {
+    for (const [nom, skill] of Object.entries(lireJson(verrou)?.skills ?? {})) {
+      if (skill?.source === ANCIEN_MOTEUR) noms.add(nom);
+    }
+  }
+  return [...noms].sort();
 }
 
 /** Compose `verify` depuis les contrôles que le projet déclare vraiment. */
@@ -230,7 +245,7 @@ function completerPackage(cible, pm, rapport) {
 /* controler                                                                 */
 /* ------------------------------------------------------------------------ */
 
-export async function controler({ cible, depuis }) {
+export async function controler({ cible, depuis, maison = homedir() }) {
   const source = sourceDesModeles(depuis);
   const manifeste = await lireManifeste(source);
   const constats = [];
@@ -278,6 +293,15 @@ export async function controler({ cible, depuis }) {
       "reprends le bloc PreSkillShellCommand du settings.json du kit (Claude Code 2.1.332 ou plus récent)",
     );
   }
+
+  // Installés comme skills personnels, ils prennent les noms courts (/develop,
+  // /check…) : ceux du plugin ne répondraient plus qu'à /maedow-flow:develop.
+  const anciens = skillsDeLAncienMoteur(cible, maison);
+  constater(
+    anciens.length === 0,
+    "les skills du cycle viennent du plugin, pas de l'ancien moteur",
+    `${anciens.join(", ")} viennent de ${ANCIEN_MOTEUR} : npx skills remove -g ${ANCIEN_MOTEUR} (sans -g pour un projet)`,
+  );
 
   if (estDepotGit(cible)) {
     constater(git(cible, "config", "core.hooksPath") === ".githooks", "hooks git actifs (core.hooksPath)", "git config core.hooksPath .githooks");

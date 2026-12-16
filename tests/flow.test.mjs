@@ -10,6 +10,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { cheminPublie, composerVerify, controler, installer } from "../scripts/flow.mjs";
 
+// controler lit le verrou global de `npx skills` dans le dossier personnel :
+// les tests ne doivent pas dépendre des skills installés sur la machine.
+const MAISON = mkdtempSync(join(tmpdir(), "maedow-flow-maison-"));
+process.env.HOME = MAISON;
+process.env.USERPROFILE = MAISON;
+
 const MANIFESTE = JSON.parse(readFileSync(new URL("../templates/manifest.json", import.meta.url), "utf8"));
 
 function projet({ git = true, paquet } = {}) {
@@ -178,6 +184,31 @@ test("controler signale un settings.json d'avant le garde des skills, sans l'éc
   writeFileSync(reglages, `${JSON.stringify(kit, null, 2)}\n`);
   assert.equal(await verdict(agent), true);
   assert.equal(await verdict(skills), true);
+});
+
+test("controler signale l'ancien moteur, dans le verrou global comme dans celui du projet", async () => {
+  const libelle = "les skills du cycle viennent du plugin, pas de l'ancien moteur";
+  const dossier = projet();
+  const maison = mkdtempSync(join(tmpdir(), "maedow-flow-maison-"));
+  const verdict = async () => (await controler({ cible: dossier, maison })).find((c) => c.libelle === libelle);
+  const verrou = (skills) => `${JSON.stringify({ version: 3, skills }, null, 2)}\n`;
+  const amont = { source: "JavaScript-Mastery-Pro/skills", sourceType: "github" };
+
+  // Aucun verrou, ou des skills d'autres sources : rien à signaler.
+  assert.equal((await verdict()).ok, true);
+  mkdirSync(join(maison, ".agents"), { recursive: true });
+  writeFileSync(join(maison, ".agents", ".skill-lock.json"), verrou({ "better-ui": { source: "jakubkrehel/skills" } }));
+  assert.equal((await verdict()).ok, true);
+
+  writeFileSync(join(maison, ".agents", ".skill-lock.json"), verrou({ develop: amont, debug: amont, "better-ui": { source: "jakubkrehel/skills" } }));
+  const global = await verdict();
+  assert.equal(global.ok, false);
+  assert.match(global.conseil, /^debug, develop viennent de JavaScript-Mastery-Pro\/skills/);
+  assert.match(global.conseil, /npx skills remove -g JavaScript-Mastery-Pro\/skills/);
+
+  writeFileSync(join(maison, ".agents", ".skill-lock.json"), "{ illisible");
+  writeFileSync(join(dossier, "skills-lock.json"), verrou({ check: amont }));
+  assert.match((await verdict()).conseil, /^check viennent/);
 });
 
 test("le plugin ne fige pas sa version : chaque commit de main est une mise à jour", () => {

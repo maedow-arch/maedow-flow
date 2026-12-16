@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
  * colonnes, les largeurs remplissent quatre lignes pleines.
  */
 
-const SKILLS = ["/scope", "/architect", "/develop", "/check", "/test", "/debug", "/sync", "/audit", "/document", "/flow"];
+const SKILLS = ["/scope", "/architect", "/develop", "/check", "/test", "/diagnose", "/sync", "/audit", "/document", "/flow"];
 const REGLES = Array.from({ length: 18 }, (_, i) => `MF-${String(i + 1).padStart(3, "0")}`);
 
 /** Un extrait de DESIGN.md : chaque couleur nommée par son rôle, la pastille tirée des jetons du site. */

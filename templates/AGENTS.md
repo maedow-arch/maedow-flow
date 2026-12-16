@@ -74,8 +74,7 @@ Messages de commit (MF-017) : une phrase en français, au présent, qui dit ce q
 
 ## Agent skills
 
-- Moteur : `JavaScript-Mastery-Pro/skills` (`/scope`, `/architect`, `/develop`, `/check`, `/test`, `/debug`, `/sync`, `/audit`, `/document`).
-- Kit : plugin `maedow-flow` (`/flow controler` vérifie que ce projet respecte encore le workflow).
+- Moteur et kit : plugin `maedow-flow` (`/scope`, `/architect`, `/develop`, `/check`, `/test`, `/diagnose`, `/sync`, `/audit`, `/document`, et `/flow controler`, qui vérifie que ce projet respecte encore le workflow).
 
 MCP servers: context7 (recommended)
 

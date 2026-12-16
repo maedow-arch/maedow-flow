@@ -19,7 +19,7 @@ Mettre une règle au mauvais endroit est l'erreur la plus fréquente : une inter
 
 ## Le moteur : les skills
 
-Installés depuis [JavaScript-Mastery-Pro/skills](https://github.com/JavaScript-Mastery-Pro/skills), plus `/flow` fourni par Maedow Flow.
+Le plugin Maedow Flow les livre tous, avec `/flow`. Les neuf skills du cycle sont repris de [JavaScript-Mastery-Pro/skills](https://github.com/JavaScript-Mastery-Pro/skills), sous licence MIT, et Maedow Flow les tient à ses règles.
 
 | Skill | Ce qu'il fait | Ce qu'il écrit | Moment du [cycle](cycle.md) |
 | :--- | :--- | :--- | :--- |
@@ -32,7 +32,7 @@ Installés depuis [JavaScript-Mastery-Pro/skills](https://github.com/JavaScript-
 | `/document` | description de PR, changelog, notes de version, postmortem | selon le type | étape 7, phases 3 et 4 |
 | `/sync` | remet le contexte à jour après un lot | `AGENTS.md`, scope | étape 9 |
 | `/audit` | écrit le contexte initial d'un projet | `AGENTS.md` | phase 1, projet existant |
-| `/debug` | trouve la cause racine, corrige au minimum | la correction | quand ça casse |
+| `/diagnose` | trouve la cause racine, corrige au minimum | la correction | quand ça casse |
 | `/flow` | installe, contrôle et protège le kit Maedow Flow | les fichiers du kit | phase 1, contrôles |
 
 **Trois frottements connus**, et ce qui l'emporte :

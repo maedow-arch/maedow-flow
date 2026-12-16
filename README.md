@@ -12,7 +12,7 @@ Un agent IA livré à lui-même invente les décisions qu'on ne lui a pas donné
 
 - **Un cycle en cinq phases** (cadrer, fonder, construire, livrer, exploiter), chacune fermée par une porte vérifiable, et quatre paliers d'exigence, du prototype à la production.
 - **Dix-huit règles codées** `MF-001` à `MF-018`. Chacune dit ce qui la fait respecter : la machine (hook, permission, CI), un skill, ou la seule revue.
-- **Un moteur existant** : les skills [JavaScript-Mastery-Pro/skills](https://github.com/JavaScript-Mastery-Pro/skills) (`/scope`, `/architect`, `/develop`, `/check`, `/test`…). Maedow Flow les ordonne et comble ce qu'ils ne couvrent pas.
+- **Les skills du cycle, livrés avec lui** : `/scope`, `/architect`, `/develop`, `/check`, `/test`, `/diagnose`, `/sync`, `/audit`, `/document`. Ils sont repris de [JavaScript-Mastery-Pro/skills](https://github.com/JavaScript-Mastery-Pro/skills) (licence MIT, [mention conservée](skills/LICENCE-JavaScript-Mastery.txt)) et tenus aux règles de Maedow Flow.
 - **Un kit installé en une commande** : `AGENTS.md`, garde-fous Claude Code, hooks git, CI GitHub, ruleset de branches.
 
 ## Utiliser
@@ -22,7 +22,6 @@ Un agent IA livré à lui-même invente les décisions qu'on ne lui a pas donné
 ```text
 /plugin marketplace add maedow-arch/maedow-flow#main
 /plugin install maedow-flow@maedow-flow
-npx skills add JavaScript-Mastery-Pro/skills
 ```
 
 Puis, dans chaque projet, le [prompt d'amorçage](corpus/demarrer.md#le-prompt-damorçage).
