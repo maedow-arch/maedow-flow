@@ -10,7 +10,7 @@ Un workflow de développement, son kit de projet, le plugin Claude Code qui l'in
 | :--- | :--- |
 | `corpus/*.md` | le workflow, source de vérité |
 | `templates/` | le kit, décrit par `templates/manifest.json` |
-| `scripts/flow.mjs` | installer, contrôler, protéger ; Node pur, sans dépendance |
+| `scripts/flow.mjs` | installer, contrôler, actualiser, protéger ; Node pur, sans dépendance |
 | `scripts/controle-corpus.mjs` | tirets d'incise et liens internes morts |
 | `scripts/veille/` | la veille centrale : chaque lundi (`.github/workflows/veille.yml`), les sources primaires de ce que le corpus cite et le kit fige ; une issue qu'un humain tranche, jamais d'écriture dans le dépôt ni dans le kit |
 | `skills/` | les neuf skills du cycle, repris de jsmastery-pro/skills, anciennement JavaScript-Mastery-Pro/skills (MIT, licence dans le dossier), et `/flow` |
