@@ -40,6 +40,17 @@ test("le modèle DESIGN.md du kit fournit une palette", () => {
   assert.ok(paletteDe(MODELE).has("#b3261e"));
 });
 
+test("la palette lit aussi les couleurs groupées sous light et dark (format 0.5.0)", () => {
+  const groupe = "---\ncolors:\n  primary: \"#1F5FD1\"\n  light:\n    background: \"#FBFBFA\"\n  dark:\n    background: \"#121211\"\n---\n";
+  assert.deepEqual([...paletteDe(groupe)].sort(), ["#121211", "#1f5fd1", "#fbfbfa"]);
+  assert.deepEqual(constater("background: #121211;", paletteDe(groupe)), []);
+});
+
+test("le modèle DESIGN.md du kit déclare ses tokens de mouvement, que le format lit depuis 0.5.0", () => {
+  const entete = MODELE.split(/^---$/m)[1];
+  for (const nom of ["state-change", "surface-enter", "surface-exit"]) assert.match(entete, new RegExp(`^  ${nom}:\\n    duration: \\d+ms`, "m"));
+});
+
 test("normaliser rapproche les écritures d'une même couleur", () => {
   assert.equal(normaliser("#FFF"), "#ffffff");
   assert.equal(normaliser("#1F5FD1FF"), "#1f5fd1");
