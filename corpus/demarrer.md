@@ -16,7 +16,7 @@ Le `#main` de la commande du plugin compte : sans lui, l'installation suit la br
 
 Une machine prête un jour ne le reste pas : Node sort de maintenance, Claude Code et le kit avancent. `/flow controler` en fait la veille, à ta date : il lit le calendrier de maintenance de Node, demande sa version à Claude Code et compare le kit de ton plugin à la dernière version publiée. Hors ligne, ces points restent « à voir », sans compter comme un écart.
 
-Une machine qui a installé l'ancien moteur avec `npx skills add JavaScript-Mastery-Pro/skills` le retire, une fois le plugin à jour : `npx skills remove -g JavaScript-Mastery-Pro/skills`. Sinon ses skills gardent les noms courts (`/develop`, `/check`…) et ceux du plugin ne répondent plus qu'à `/maedow-flow:develop`. `/flow controler` le signale.
+Une machine qui a installé l'ancien moteur avec `npx skills add JavaScript-Mastery-Pro/skills` le retire, une fois le plugin à jour : `npx skills remove -g architect audit check debug develop document scope sync test`. La commande prend des noms de skills, pas une source : `npx skills list -g` montre ceux qui viennent de `JavaScript-Mastery-Pro/skills`, et `/flow controler` les nomme. Sinon ses skills gardent les noms courts (`/develop`, `/check`…) et ceux du plugin ne répondent plus qu'à `/maedow-flow:develop`. `/flow controler` le signale.
 
 Aucun autre serveur MCP n'est à installer d'avance : chacun se branche quand un projet s'en sert, selon sa stack (voir [Claude Code](claude-code.md#mcp)).
 

@@ -45,7 +45,7 @@ L'architecture du code relève d'un standard séparé, [Maedow Arch](https://mae
 ## Ce que Maedow Flow n'est pas
 
 - **Un générateur d'application.** Il ne choisit pas la stack à ta place. Il fournit des défauts éprouvés que `/architect` discute projet par projet.
-- **Une dépendance de plus.** Les skills du moteur viennent avec lui : repris de [JavaScript-Mastery-Pro/skills](https://github.com/JavaScript-Mastery-Pro/skills) sous licence MIT, ils vivent dans ce dépôt, sous ses tests et ses règles. Maedow Flow les ordonne, et comble ce qu'ils ne couvrent pas : les règles non négociables, les garde-fous mécaniques, les défauts de plateforme.
+- **Une dépendance de plus.** Les skills du moteur viennent avec lui : repris de [jsmastery-pro/skills](https://github.com/jsmastery-pro/skills) sous licence MIT, ils vivent dans ce dépôt, sous ses tests et ses règles. Maedow Flow les ordonne, et comble ce qu'ils ne couvrent pas : les règles non négociables, les garde-fous mécaniques, les défauts de plateforme.
 - **Un texte figé.** Une règle qui résiste à la réalité se corrige, et la correction prend une ligne au `CHANGELOG.md` qui dit pourquoi.
 
 ## Par où continuer
