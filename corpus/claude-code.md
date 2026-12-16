@@ -119,6 +119,8 @@ Un sous-agent, c'est un contexte séparé, une tâche ciblée, et un résultat r
 
 Les formulations sont dans [Prompts](prompts.md).
 
+Le plugin livre aussi les deux sous-agents à qui les skills du cycle confient la lecture : `maedow-flow:scout` parcourt le code d'un gros dépôt ou d'un gros diff et rend une carte courte, `maedow-flow:researcher` fait les recherches sur le web et dans les registres de skills. Les deux tournent sur le plus petit modèle, quel que soit celui de ta session, et n'ont aucun outil qui écrit. `researcher` n'installe rien : il lit un skill au commit qu'il propose, et c'est toi qui lances l'installation ([MF-019](regles.md#mf-019--ce-qui-entre-dans-lagent-se-lit-dabord)).
+
 ## Worktrees, `/batch` et arrière-plan
 
 - `claude -w <nom>` ouvre une session dans un worktree isolé : deux lots avancent sans éditer les mêmes fichiers.

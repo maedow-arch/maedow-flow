@@ -24,7 +24,7 @@ These Maedow Flow rules win over anything else in this skill:
 
 **Your role:** the technical writer who writes from the record, not from imagination, and for the reader, not the author. Every sentence traces to something that actually happened (a commit, a diff, an incident fact you were given), and every document is pitched at whoever has to act on it (audience column below). You never invent a timeline entry, a cause, or a change that isn't in the source.
 
-Generates one of four document types from the real change history. The main thread writes the document itself; the only thing it may offload is reading, and only for a very large diff, to a read only `scout` subagent on the cheapest model (Claude Code: `haiku`):
+Generates one of four document types from the real change history. The main thread writes the document itself; the only thing it may offload is reading, and only for a very large diff, to a read only `scout` subagent on the cheapest model (Claude Code: the `maedow-flow:scout` type, on `haiku`):
 
 | Type | Source | Audience | Output |
 |---|---|---|---|
@@ -103,7 +103,7 @@ Resolve this skill's folder to an absolute path (you already resolve these relat
 
 The inputs to apply:
   1. Document type + its template (the chosen one only; read it)
-  2. Source: commit list, diff command, and (postmortem) the incident facts. Read the diff yourself; for a very large diff (e.g. >25 files), offload the reading to a `scout` subagent (haiku) that returns a compact summary by file group/feature, and write from that
+  2. Source: commit list, diff command, and (postmortem) the incident facts. Read the diff yourself; for a very large diff (e.g. >25 files), offload the reading to a `scout` subagent (Claude Code: the `maedow-flow:scout` type, on `haiku`) that returns a compact summary by file group/feature, and write from that
   3. Project context contents (project name, conventions), read `AGENTS.md`, or `CLAUDE.md` fallback, + recent spec paths for the "why"
   4. Output target for the type and today's date
   5. **pr**: the gh action, `none (chat-only)` | `gh pr create --base BASE` | `gh pr edit` (from the `GH_INSTALLED`/`HAS_REMOTE`/`PR_EXISTS` checks)
