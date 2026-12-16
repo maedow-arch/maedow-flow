@@ -116,7 +116,7 @@ const QUESTIONS = [
   {
     question: "D'où viennent ses skills ?",
     reponse:
-      "Du plugin lui-même. Les neuf skills du cycle, de /scope à /diagnose, sont repris de JavaScript-Mastery-Pro/skills sous licence MIT, puis tenus aux règles de Maedow Flow : une seule installation, et des skills qui se lisent, se testent et se corrigent dans le même dépôt que le workflow.",
+      "Du plugin lui-même. Les neuf skills du cycle, de /scope à /diagnose, sont repris de jsmastery-pro/skills sous licence MIT, puis tenus aux règles de Maedow Flow : une seule installation, et des skills qui se lisent, se testent et se corrigent dans le même dépôt que le workflow.",
   },
   {
     question: "Les règles sont-elles figées ?",

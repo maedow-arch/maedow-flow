@@ -208,6 +208,10 @@ test("controler signale l'ancien moteur, dans le verrou global comme dans celui 
   assert.match(global.conseil, /npx skills remove -g debug develop \(/);
   assert.doesNotMatch(global.conseil, /remove -g JavaScript-Mastery-Pro/);
 
+  // L'organisation a changé de nom : un verrou plus récent porte la nouvelle source, casse comprise.
+  writeFileSync(join(maison, ".agents", ".skill-lock.json"), verrou({ scope: { source: "jsmastery-pro/skills" }, sync: { source: "JSMastery-Pro/Skills" } }));
+  assert.match((await verdict()).conseil, /^scope, sync viennent/);
+
   writeFileSync(join(maison, ".agents", ".skill-lock.json"), "{ illisible");
   writeFileSync(join(dossier, "skills-lock.json"), verrou({ check: amont }));
   assert.match((await verdict()).conseil, /^check viennent/);
