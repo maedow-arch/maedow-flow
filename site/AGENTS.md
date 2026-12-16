@@ -18,6 +18,7 @@ Le site publie le corpus pour les humains (pages Fumadocs) et pour les agents (`
 | `src/lib/site.ts` | les adresses publiques et le prompt d'amorçage de la page d'accueil |
 | `src/lib/source.ts` | les collections de pages et le loader Fumadocs |
 | `src/app/page.tsx` | la page d'accueil |
+| `src/lib/nouveautes.json` | les nouveautés marquées sur le site (section du corpus, date de mise en production, annonce de l'accueil) ; contrôlées par `scripts/nouveautes.mjs` |
 
 ## Conventions
 
@@ -26,6 +27,7 @@ Le site publie le corpus pour les humains (pages Fumadocs) et pour les agents (`
 - La direction de l'accueil est un choix assumé, pas un défaut. Un fond presque noir (`flow-espace`, `#060908`) avec un seul accent vert électrique (`flow-vert`, `#00f58a`), et une étiquette en capitales au-dessus de chaque titre de section (`SectionBadge`) : ce sont deux des looks où retombe le design généré par IA (corpus, `design.md`, « Les looks par défaut »). Ils ont été choisis contre des références (AgentFlow, Mazima) et validés par le propriétaire ; la décision de les garder date du 15/12/2026. Une page ou une section ajoutée suit cette direction sans la rediscuter ; la changer reprend l'étape Direction entière. Si le site prend un jour son `DESIGN.md`, cette décision y entre sous `Do's and Don'ts`.
 - Le design system est celui de Maedow Arch, transposé en verts. Une couleur de texte ajoutée porte sa mesure de contraste en regard, et passe le seuil AA sur la surface la plus défavorable où elle s'affiche, pas seulement sur le fond.
 - Une animation se déclare par un rôle (`data-anime="carte"`…), jamais par des valeurs locales : durées et courbes vivent dans `src/lib/animation.ts`. Tout est en `from` et en `once`, sous `prefers-reduced-motion: no-preference` ; sans JavaScript, la page est entière. Un élément proche du bas du document se déclenche à son entrée dans l'écran (`top bottom`) : au seuil commun, il n'atteindrait jamais la ligne et resterait invisible.
+- Une fonction mise en production qui change ce que vit celui qui applique le workflow prend une entrée dans `src/lib/nouveautes.json`, datée du jour de sa mise en production : la section du corpus qui la décrit, et une `annonce` si elle mérite le haut de l'accueil. Le marqueur s'éteint seul au bout de 30 jours, au premier build qui suit ; `sync.mjs` refuse une section qui n'existe pas.
 - Les chiffres de l'accueil viennent de `src/lib/chiffres.json`, dénombré dans le dépôt par `scripts/sync.mjs` et non versionné.
 - Une page ajoutée au corpus s'inscrit dans `PAGES` ; le script refuse de tourner s'il trouve une page du corpus qui n'y figure pas.
 - Les versions de `fumadocs-core`, `fumadocs-mdx`, `fumadocs-ui` et `next` restent épinglées exactement, et se mettent à jour ensemble.
