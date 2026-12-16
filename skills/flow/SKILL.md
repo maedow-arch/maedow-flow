@@ -18,8 +18,9 @@ Le script : `node "${CLAUDE_SKILL_DIR}/../../scripts/flow.mjs" <mode>`. S'il est
 
 ## controler
 
-1. Lance le script en mode `controler`. Il ne modifie rien.
-2. Rends le rapport, puis pour chaque écart, ce qui le corrige (le script le suggère). Ne corrige rien sans accord.
+1. Lance le script en mode `controler`. Il ne modifie rien. Il fait aussi la veille du poste, à sa date : il lit en ligne le calendrier de maintenance de Node et le kit publié, et demande sa version à Claude Code.
+2. Rends le rapport. Chaque constat est conforme (✓), en écart (✗) ou à voir (?) : un point que la machine ne tranche pas, comme une lecture impossible hors ligne ou un skill tiers qui peut exécuter sans demander. Pour chaque écart, dis ce qui le corrige (le script le suggère) ; pour chaque point à voir, ce qu'il faut regarder. Ne corrige rien sans accord.
+3. Un garde-fou du projet qui diffère de son modèle (`garde.mjs`, `pre-push`, `commit-msg`, `garde-flux.yml`, `design.mjs`) : lis l'écart avec le modèle (`${CLAUDE_SKILL_DIR}/../../templates/`) et montre-le avant de proposer le remplacement. Le kit n'écrase rien de lui-même, et une modification voulue par le projet se discute.
 
 ## installer
 

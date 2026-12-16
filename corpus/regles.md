@@ -86,7 +86,7 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 
 **Pourquoi.** Un secret lu par l'agent finit dans une transcription, un journal ou un commit. Un secret poussé sur un distant est compromis, même sur un dépôt privé, même retiré au commit suivant.
 
-**Tenue par.** Les règles `deny` de `.claude/settings.json`, le `.gitignore`, et le scan de secrets de la CI.
+**Tenue par.** Les règles `deny` de `.claude/settings.json`, le `.gitignore`, et le scan de secrets de la CI. `/flow controler` signale en plus une valeur secrète écrite en clair dans `.mcp.json`.
 
 **Si ça arrive.** Révoquer et régénérer le secret d'abord, nettoyer l'historique ensuite. Dans cet ordre.
 
@@ -160,7 +160,7 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 
 **Pourquoi.** Tous les outils lisent `AGENTS.md`. Un contexte trop long dilue l'attention de l'agent ; un contexte périmé l'induit en erreur, ce qui est pire que pas de contexte.
 
-**Tenue par.** `/audit` le crée, `/sync` le maintient après chaque lot.
+**Tenue par.** `/audit` le crée, `/sync` le maintient après chaque lot. `/flow controler` signale un `AGENTS.md` de plus de 200 lignes, un fichier qu'il cite et qui n'existe plus, et une commande sans script dans `package.json`.
 
 ## MF-016 · L'irréversible se confirme
 
@@ -194,4 +194,4 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 
 **Pourquoi.** Ce que l'agent charge, il le suit avec tes droits. Les outils qu'un skill pré-autorise s'exécutent sans invite pendant le tour qui l'invoque ; ses commandes injectées s'exécutent avant même que le modèle le lise ; ses hooks restent actifs jusqu'à ce que tu quittes la conversation. Un plugin ou un serveur MCP exécute du code sur ton poste. Et un nom ne prouve rien : un paquet qui porte le nom d'un éditeur n'est pas le sien tant que l'éditeur ne le dit pas. Une version figée garantit que ce qui tourne est ce que tu as lu.
 
-**Tenue par.** `/architect`, `/audit` et `/sync` lisent un skill avant de te le proposer, te montrent ce qu'il peut exécuter, et te laissent lancer toi-même sa commande d'installation figée ; aucun skill du cycle n'installe un skill tiers lui-même. Le reste est à la revue, avec les dix contrôles de [Claude Code](claude-code.md#skills-plugins-et-serveurs-tiers). Rien ne refuse encore une installation non figée : la règle reste fragile.
+**Tenue par.** `/architect`, `/audit` et `/sync` lisent un skill avant de te le proposer, te montrent ce qu'il peut exécuter, et te laissent lancer toi-même sa commande d'installation figée ; aucun skill du cycle n'installe un skill tiers lui-même. `/flow controler` signale un skill du projet qui télécharge puis exécute, un skill tiers qui peut exécuter sans demander, un `skills-lock.json` non versionné et un serveur MCP archivé. Le reste est à la revue, avec les dix contrôles de [Claude Code](claude-code.md#skills-plugins-et-serveurs-tiers). Rien ne refuse encore une installation non figée : la règle reste fragile.

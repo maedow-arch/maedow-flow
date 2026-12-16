@@ -14,6 +14,8 @@ Trois situations : préparer une machine (une fois), lancer un projet neuf, ou f
 
 Le `#main` de la commande du plugin compte : sans lui, l'installation suit la branche par défaut du dépôt, `develop`, qui porte l'intégration en cours et non la version publiée. Pour recevoir la dernière version publiée : `claude plugin marketplace update maedow-flow`, puis `claude plugin update maedow-flow@maedow-flow`, et une nouvelle session.
 
+Une machine prête un jour ne le reste pas : Node sort de maintenance, Claude Code et le kit avancent. `/flow controler` en fait la veille, à ta date : il lit le calendrier de maintenance de Node, demande sa version à Claude Code et compare le kit de ton plugin à la dernière version publiée. Hors ligne, ces points restent « à voir », sans compter comme un écart.
+
 Une machine qui a installé l'ancien moteur avec `npx skills add JavaScript-Mastery-Pro/skills` le retire, une fois le plugin à jour : `npx skills remove -g JavaScript-Mastery-Pro/skills`. Sinon ses skills gardent les noms courts (`/develop`, `/check`…) et ceux du plugin ne répondent plus qu'à `/maedow-flow:develop`. `/flow controler` le signale.
 
 Aucun autre serveur MCP n'est à installer d'avance : chacun se branche quand un projet s'en sert, selon sa stack (voir [Claude Code](claude-code.md#mcp)).
@@ -53,7 +55,7 @@ La porte de sortie de cette phase : `verify` passe en local **et** en CI sur le 
 
 ## Projet existant
 
-1. **Mesurer l'écart.** `/flow controler` liste ce qui manque par rapport au kit, sans rien modifier.
+1. **Mesurer l'écart.** `/flow controler` liste, sans rien modifier, ce qui manque par rapport au kit, ce qui a vieilli (un garde-fou d'une version passée, une version de Node qui n'est plus maintenue) et ce qui se lit mal (un `AGENTS.md` trop long ou qui cite un fichier disparu, un skill dont le frontmatter ne se lit pas, un secret en clair dans `.mcp.json`).
 2. **Ouvrir une branche.** `git switch -c chore/maedow-flow`. L'adoption est un lot comme un autre ([MF-003](regles.md#mf-003--jamais-sur-main-ni-sur-develop)).
 3. **Installer ce qui manque.** `/flow installer` ajoute les fichiers absents et laisse les autres en place, en disant lesquels il a laissés.
 4. **Documenter l'existant.** `/audit` lit tout le code et écrit ou complète `AGENTS.md`, racine et zones.
