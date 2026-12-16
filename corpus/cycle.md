@@ -59,14 +59,14 @@ La boucle, une feature à la fois. Chaque étape a sa commande, et sa porte.
 | 3 | Construire | `/develop <feature>` | Le code existe sur une branche dédiée, le typage passe. |
 | 4 | Prouver | `/check verify <feature>` | Chaque critère d'acceptation constaté sur l'application qui tourne. |
 | 5 | Tester | `/test <feature>` | Les tests couvrent ce qui casserait un utilisateur, y compris les refus d'accès. |
-| 6 | Relire | `/check review` | Aucun constat critique ouvert. Les constats sont reproduits avant d'être corrigés. |
+| 6 | Relire | `/check review`, et `/check design` si le changement touche une interface | Aucun constat critique ouvert. Les constats sont reproduits avant d'être corrigés. |
 | 7 | Proposer | `verify`, puis `/document pr` | Pull request vers `develop`, décrite depuis le vrai diff. |
 | 8 | Fusionner | toi, sur GitHub | CI verte. |
 | 9 | Consigner | `/sync` | `AGENTS.md`, scope et statut des specs à jour. |
 
 Les étapes 4 à 6 suivent le palier de la feature (tableau ci-dessus). L'étape 7 et les suivantes ne se sautent jamais.
 
-Une feature qui ajoute un écran se construit avec les tokens de `DESIGN.md`, et écrit ses états (vide, chargement, erreur, hors ligne) dans ses critères d'acceptation : `/check verify` les constate comme les autres ([Design](design.md#les-états-dun-écran)). Sur le web, l'étape 4 se joue dans un vrai navigateur que l'agent conduit, et un bogue qu'elle trouve devient d'abord un test qui échoue ([Plateformes](plateformes.md#web)).
+Une feature qui ajoute un écran se construit avec les tokens de `DESIGN.md`, et écrit ses états (vide, chargement, erreur, hors ligne) dans ses critères d'acceptation : `/check verify` les constate comme les autres ([Design](design.md#les-états-dun-écran)). Sur le web, l'étape 4 se joue dans un vrai navigateur que l'agent conduit, et un bogue qu'elle trouve devient d'abord un test qui échoue ([Plateformes](plateformes.md#web)). À l'étape 6, `/check design` relit l'interface que le changement atteint : ce qu'il casse en retirant une ligne, les états qu'il annonce sans les livrer, les valeurs écrites hors des tokens ([Design](design.md#relire-un-changement)).
 
 **Si une étape échoue** : `/diagnose` pour un comportement faux, retour à `/architect` si l'échec révèle une mauvaise décision plutôt qu'une erreur de code. Corriger le code d'une mauvaise décision, c'est payer deux fois.
 

@@ -94,7 +94,7 @@ const COMMANDES_EXACTES = new Set([
   "git tag --sort=-creatordate",
   'node "${CLAUDE_SKILL_DIR}/../../scripts/flow.mjs" *',
 ]);
-const LECTURES = /^(git (status|diff|log|show|rev-parse|rev-list|merge-base|ls-files)|gh pr view) \*$/;
+const LECTURES = /^(git (status|diff|log|show|blame|rev-parse|rev-list|merge-base|ls-files)|gh pr view) \*$/;
 
 function jugerOutils(valeur) {
   const entrees = [];
@@ -138,7 +138,7 @@ test("le jugement des outils refuse les pré-autorisations larges, et laisse pas
   for (const refuse of ["Bash", "Write", "Edit", "PowerShell", "Bash(npm *)", "Bash(git push *)", "Bash(git commit *)", "Bash(git branch *)", "Bash(git fetch *)", "Edit(**)", "Edit(//etc/**)", "Edit(~/.ssh/**)", "Write(docs/**)", "WebFetch"]) {
     assert.equal(jugerOutils(`Read, ${refuse}`).length, 1, refuse);
   }
-  assert.deepEqual(jugerOutils("Read, Grep, Bash(git diff *), Bash(git fetch --quiet), Edit(docs/specs/**), Edit(**/AGENTS.md)"), []);
+  assert.deepEqual(jugerOutils("Read, Grep, Bash(git diff *), Bash(git blame *), Bash(git fetch --quiet), Edit(docs/specs/**), Edit(**/AGENTS.md)"), []);
 });
 
 /** Après une compaction, Claude Code ne restaure que les 5 000 premiers tokens d'un skill invoqué. */
@@ -292,4 +292,29 @@ test("la licence de l'amont accompagne les skills repris (MIT)", () => {
   const texte = readFileSync(licence, "utf8");
   assert.match(texte, /^MIT License/);
   assert.match(texte, /Copyright \(c\) 2026 JavaScript Mastery/);
+});
+
+/** Les fichiers qu'un skill lit à une étape : un renvoi cassé ne se voit qu'au moment de l'étape. */
+const RENVOI_INTERNE = /`((?:modes|agent-modes|internal|flow|ui|templates|patterns|approaches)\/[\w.-]+\.md)`/g;
+
+test("chaque fichier qu'un skill renvoie à lire existe dans son dossier", () => {
+  for (const nom of dossiers) {
+    for (const fichier of fichiers(join(SKILLS, nom))) {
+      for (const [, chemin] of readFileSync(fichier, "utf8").matchAll(RENVOI_INTERNE)) {
+        assert.ok(existsSync(join(SKILLS, nom, chemin)), `${fichier} renvoie à ${chemin}, absent de skills/${nom}/`);
+      }
+    }
+  }
+});
+
+test("/check design a ses règles, et la licence de la méthode qu'il reprend (MIT)", () => {
+  const mode = readFileSync(join(SKILLS, "check", "modes", "design.md"), "utf8");
+  const routage = readFileSync(join(SKILLS, "check", "SKILL.md"), "utf8");
+  assert.match(routage, /`modes\/design\.md`/);
+  assert.match(mode, /`design-rules\.md`/);
+  assert.ok(existsSync(join(SKILLS, "check", "design-rules.md")));
+  assert.match(mode, /`\.\.\/\.\.\/LICENCE-Interface-Review\.txt`/);
+  const licence = readFileSync(join(SKILLS, "LICENCE-Interface-Review.txt"), "utf8");
+  assert.match(licence, /^MIT License/);
+  assert.match(licence, /Copyright \(c\) 2026 Jakub Krehel/);
 });

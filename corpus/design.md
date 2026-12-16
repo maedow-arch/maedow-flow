@@ -185,6 +185,19 @@ Les skills de design et d'interface lisent `DESIGN.md` avant d'écrire un écran
 
 Les skills de design se choisissent comme les serveurs MCP, quand le projet les réclame ([Claude Code](claude-code.md)). Aucun n'est imposé ; un skill qui contredit `DESIGN.md` a tort.
 
+## Relire un changement
+
+Avant la pull request d'une feature qui touche une interface, `/check design` relit ce que le changement a fait à l'interface. Il ne relit pas un écran en entier : il répond à une seule question, « ce changement a-t-il abîmé l'interface, ou l'a-t-il laissée inachevée ? ».
+
+- **Il suit le changement jusqu'à ses écrans.** Un composant modifié se relit là où il s'affiche : chez ceux qui l'importent directement, et deux crans plus loin pour un token, une valeur du thème ou un composant partagé, dont une ligne atteint tout le produit. Cinq écrans au plus par fichier, et il dit combien il en a laissé de côté.
+- **Il lit aussi les lignes retirées.** Une régression ne se voit pas dans le code d'après : un nom accessible supprimé, un contour de focus retiré, une requête `prefers-reduced-motion` disparue, un token remplacé par une valeur en dur. Un retrait n'est une régression que si rien ne le remplace.
+- **Il cherche ce qui manque.** Les états que la feature annonce et ne livre pas (vide, chargement, erreur, hors ligne, largeur étroite), une nouvelle variante oubliée dans un état, un texte hors du catalogue de traduction.
+- **Il juge sur preuve, pas au goût.** Les règles sont celles de `DESIGN.md`, puis les repères chiffrés de cette page. Un écart que `Do's and Don'ts` assume n'est pas un constat, et chaque constat cite sa ligne de code.
+
+Chaque constat porte un statut : introduit par le changement, régression, ou préexistant. Seuls les deux premiers comptent pour le verdict. Le préexistant se signale, trois au plus, sans bloquer : toucher un vieux fichier ne doit pas transformer la revue en audit. Un constat grave (un contrôle sans nom accessible, un contraste qui échoue, une erreur sans issue, `DESIGN.md` absent à partir du palier `Alpha`…) bloque la fusion ; les autres restent à faire.
+
+La revue ne modifie rien : elle écrit ses constats dans `docs/reviews/`. Elle vérifie ce qui se calcule (le contraste des couleurs à partir des tokens, les espacements, les durées) et laisse « non vérifié » ce qui demande un écran, sauf si tu lui demandes de regarder dans le navigateur. Le code, les tests et la sécurité restent à `/check review` ; le fonctionnement, à `/check verify`.
+
 ## Pour apprendre
 
 Pour qui n'est pas designer, dans cet ordre :

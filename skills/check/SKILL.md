@@ -1,8 +1,8 @@
 ---
 name: check
-allowed-tools: Read, Grep, Glob, Agent, Bash(git rev-parse *), Bash(git diff *), Bash(git merge-base *), Bash(git ls-files *), Edit(docs/reviews/**), Edit(docs/scope/**), Edit(.workflow/reviews/**), Edit(.workflow/scope/**)
-argument-hint: [verify | review]
-description: "Confirm a change before merge. `/check verify` drives the real app to prove behavior against the spec (every acceptance criterion met, every surface built). `/check review` runs a senior code review on a fresh model, one that did not write the code. Verify after /develop, review before a PR. Writes to docs/reviews/, never edits code."
+allowed-tools: Read, Grep, Glob, Agent, Bash(git rev-parse *), Bash(git diff *), Bash(git merge-base *), Bash(git ls-files *), Bash(git log *), Bash(git blame *), Bash(gh pr view *), Edit(docs/reviews/**), Edit(docs/scope/**), Edit(.workflow/reviews/**), Edit(.workflow/scope/**)
+argument-hint: [verify | review | design]
+description: "Confirm a change before merge. `/check verify` drives the real app to prove it meets its spec. `/check review` runs a senior code review on a model that did not write the code. `/check design` reviews the interface a change reaches against DESIGN.md: regressions, missing states, stray values. Verify after /develop, review and design before a PR. Writes to docs/reviews/, never edits code."
 ---
 
 ## Output style and Maedow Flow rules
@@ -23,12 +23,14 @@ These Maedow Flow rules win over anything else in this skill:
 
 ## What this skill does
 
-`/check` is the gate before merge. Two modes, separate jobs, usually both, verify first:
+`/check` is the gate before merge. Three modes, separate jobs, verify first:
 
 - **`verify`** (runtime proof): run the real app and watch the change behave. Proves it works and conforms to the spec (every acceptance criterion met, every specced surface built), which green tests never reveal. Read only on code, no durable files, main thread. Typically after `/develop`.
 - **`review`** (fresh model code review): a senior read of the diff on a **different model than wrote the code** (a model reviewing its own output shares its blind spots). Writes findings ranked by severity to `docs/reviews/`. Read only. Typically before a PR.
 
-Neither mode edits code. `verify` points failures at `/diagnose` or `/develop`; `review` reports findings to fix.
+- **`design`** (interface review of a change): reads the diff, expands it to the screens it reaches, and holds them to the project's `DESIGN.md` and the Maedow Flow design benchmarks: regressions found on the removed lines, states the change owes but lacks, values written outside the tokens. Evidence, not taste. Writes findings to `docs/reviews/`. Read only. Typically before a PR, when the change touches an interface.
+
+No mode edits code. `verify` points failures at `/diagnose` or `/develop`; `review` and `design` report findings to fix.
 
 ## Pick the mode (route before doing anything else)
 
@@ -36,27 +38,29 @@ First step, before reading any mode file or touching the repo. Look at what foll
 
 - **Starts with `verify` (or `run`)** → read `modes/verify.md`, follow it fully. Pass remaining arguments (feature name, scope) through.
 - **Starts with `review`** → read `modes/review.md`, follow it fully. Pass the steering through unchanged (e.g. `/check review with opus`, `/check review uncommitted`).
+- **Starts with `design`** → read `modes/design.md`, follow it fully. Pass the target through (e.g. `/check design uncommitted`, `/check design pr 482`).
 - **No mode word, or ambiguous** (bare `/check`, or a feature name with no mode like `/check auth`) → do NOT guess, do NOT default. Show the two options as a plain text panel and **stop and wait** for the engineer's choice.
 
 **How to present the choice (plain text, works on every agent, no interactive modal):**
 
-Print exactly this, then stop and wait. Do not assume `verify` until they answer. Route on their typed word (`verify` / `review` / `both`).
+Print exactly this, then stop and wait. Do not assume `verify` until they answer. Route on their typed word (`verify` / `review` / `design` / `all`).
 
 ```
 Which check do you want to run? Type one:
   • verify  run the real app and prove the change works against its spec (usually right after /develop)
   • review  a fresh model senior read of the diff, ranked findings (usually right before a PR)
-  • both    verify first, then review
+  • design  the interface the change reaches, against DESIGN.md (before a PR, when it touches a screen)
+  • all     verify first, then review, then design
 ```
 
 No interactive picker or modal: a typed choice shown inline behaves the same in every AI tool. (The `argument-hint` frontmatter also surfaces `verify | review` in Claude Code autocomplete; other tools ignore it, which is why this inline panel is the portable path.)
 
 If a feature name came with no mode (`/check auth`), carry it as the target once they pick; still ask the mode.
 
-Do not mix modes in one run. On **both**, do `verify` first, then offer `review` next.
+Do not mix modes in one run. On **all**, do `verify` first, then offer `review`, then `design`.
 
 ## Portability (any OS, any agent)
 
 Any Agent Skills client on macOS, Linux, or Windows. `git` is the only required CLI. Other shell snippets are POSIX reference, not literal scripts: use your agent's own cross platform file, process, and browser tools. Each mode file adds its own portability notes. No subagent support falls back to inline, noted per mode.
 
-Bundled files: `modes/verify.md`, `modes/review.md`, plus `review-agent-prompt.md` and `review-guide.md` for review. Read only the mode file you routed to; resolve the review bundled files to absolute paths when spawning the reviewer.
+Bundled files: `modes/verify.md`, `modes/review.md`, `modes/design.md`, plus `review-agent-prompt.md` and `review-guide.md` for review, and `design-rules.md` for design. Read only the mode file you routed to; resolve the review bundled files to absolute paths when spawning the reviewer.
