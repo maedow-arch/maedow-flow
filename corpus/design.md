@@ -82,12 +82,12 @@ Les sections suivent l'ordre du format, et gardent leurs titres anglais : l'outi
 | Section | Ce qu'on y décide |
 | :--- | :--- |
 | `Overview` | la direction en quelques lignes : les mots du brief, la liste « ne doit pas ressembler à », les références retenues |
-| `Colors` | chaque couleur nommée par son **rôle** (fond, surface, texte, texte secondaire, bordure, action, succès, erreur), jamais par sa teinte ; en mode sombre, le même rôle suffixé `-dark` (`background-dark`), le format n'ayant pas de bloc sombre |
+| `Colors` | chaque couleur nommée par son **rôle** (fond, surface, texte, texte secondaire, bordure, action, succès, erreur), jamais par sa teinte ; avec un mode sombre, les rôles qui changent selon le mode passent dans deux groupes, `light` et `dark` (`colors.dark.background`), comme le format le recommande |
 | `Typography` | deux familles de police au plus, et une échelle nommée (titre, corps, légende) |
 | `Layout` | les espacements, tous multiples de 4, et la largeur utile du texte |
 | `Elevation & Depth` | une seule ombre, ou aucune ; la profondeur se fait d'abord par la couleur des surfaces |
 | `Shapes` | les rayons d'arrondi, deux ou trois valeurs |
-| `Motion & Micro-interaction` | les durées et les courbes, et ce qui se passe quand le système demande moins d'animation |
+| `Motion & Micro-interaction` | des tokens nommés par ce qu'ils animent (`state-change`, `surface-enter`, `surface-exit`), chacun avec sa durée et sa courbe, et ce qui se passe quand le système demande moins d'animation |
 | `Voice & Content Strategy` | le ton des textes d'interface : vouvoiement ou tutoiement, longueur, ce qu'on ne dit jamais |
 | `Components` | les composants clés, construits à partir des tokens |
 | `Do's and Don'ts` | ce qui est permis, ce qui est exclu, et chaque écart assumé aux conventions de la plateforme, avec sa raison |
@@ -95,10 +95,10 @@ Les sections suivent l'ordre du format, et gardent leurs titres anglais : l'outi
 ### Le contrôle du format
 
 ```bash
-npx @google/design.md lint DESIGN.md
+npx --yes @google/design.md@0.5.0 lint DESIGN.md
 ```
 
-Il signale les références de tokens cassées, les sections dans le désordre et les contrastes insuffisants entre le texte et le fond des composants. Sous Windows, la forme `npx -p @google/design.md designmd lint DESIGN.md` évite que le système ouvre le fichier au lieu de lancer l'outil.
+Il signale les références de tokens cassées, les sections dans le désordre et les contrastes insuffisants entre le texte et le fond des composants. La version est celle que fige la CI du kit. Sous Windows, la forme `npx --yes -p @google/design.md@0.5.0 designmd lint DESIGN.md` évite que le système ouvre le fichier au lieu de lancer l'outil.
 
 ### Le contrôle des couleurs
 

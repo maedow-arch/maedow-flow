@@ -16,7 +16,7 @@ The image was provided in chat (not a repo file); use the one in the conversatio
 If more than one image, identify what each represents before analysis:
 - **Same UI at different widths** → responsive breakpoints: extract layout changes per width, feed Phase 3
 - **Same UI in different states** → default/hover/active/error: extract the visual diff per state, feed Phase 4
-- **One light + one dark** → the color roles from the light image, the same roles with a `-dark` suffix from the dark one (all under `colors`)
+- **One light + one dark** → the color roles from the light image, the roles that change with the mode go in `colors.light` and `colors.dark`, from each image
 
 Then run A1 on the primary (default/light) image.
 
@@ -32,7 +32,7 @@ Extract exactly what is visible, never fabricate values.
 
 ### A2: Tokens to a provisional DESIGN.md (no DESIGN.md yet)
 
-Write the extracted values into `DESIGN.md`'s YAML header, the single source of truth, per `ui/generate.md` B2 steps 7 and 8: the template, the role names (`primary` for the accent), `-dark` roles if the design has or implies a dark mode, the prose sections, the provisional mark, the lint. Record `source: image` in `Overview`. Then declare the tokens in the styling/theme system (`ui/generate.md` B3).
+Write the extracted values into `DESIGN.md`'s YAML header, the single source of truth, per `ui/generate.md` B2 steps 7 and 8: the template, the role names (`primary` for the accent), the `light` and `dark` color groups if the design has or implies a dark mode, the `motion` tokens, the prose sections, the provisional mark, the lint. Record `source: image` in `Overview`. Then declare the tokens in the styling/theme system (`ui/generate.md` B3).
 
 ### A3: Conflict check
 

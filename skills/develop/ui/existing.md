@@ -10,7 +10,7 @@ Case 3: the project already has a design system. `DESIGN.md` (MF-018) is its sou
 
 ### DS1: Read the direction and the tokens
 
-Read `DESIGN.md` in full: the YAML tokens (dark mode values are the `-dark` roles under `colors`), then the prose, every rule in `Do's and Don'ts` included, with each look default it keeps on purpose. Then read how the styling/theme system declares those tokens, light and dark. Where the two disagree, `DESIGN.md` wins for new code; note the divergence in the report.
+Read `DESIGN.md` in full: the YAML tokens (dark mode values are the `colors.dark` group, or `-dark` suffixed roles in a file written before format 0.5.0; durations and easings are the `motion` tokens), then the prose, every rule in `Do's and Don'ts` included, with each look default it keeps on purpose. Then read how the styling/theme system declares those tokens, light and dark. Where the two disagree, `DESIGN.md` wins for new code; note the divergence in the report.
 
 ### DS2: Confirm token coverage
 
