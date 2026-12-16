@@ -57,7 +57,7 @@ La porte de sortie de cette phase : `verify` passe en local **et** en CI sur le 
 
 1. **Mesurer l'écart.** `/flow controler` liste, sans rien modifier, ce qui manque par rapport au kit, ce qui a vieilli (un garde-fou d'une version passée, une version de Node qui n'est plus maintenue) et ce qui se lit mal (un `AGENTS.md` trop long ou qui cite un fichier disparu, un skill dont le frontmatter ne se lit pas, un secret en clair dans `.mcp.json`).
 2. **Ouvrir une branche.** `git switch -c chore/maedow-flow`. L'adoption est un lot comme un autre ([MF-003](regles.md#mf-003--jamais-sur-main-ni-sur-develop)).
-3. **Installer ce qui manque.** `/flow installer` ajoute les fichiers absents et laisse les autres en place, en disant lesquels il a laissés.
+3. **Installer ce qui manque.** `/flow installer` ajoute les fichiers absents et laisse les autres en place, en disant lesquels il a laissés. Il signale deux cas où un fichier laissé défait le kit sans bruit, et `/flow controler` les garde en écart tant qu'ils durent. Un `CLAUDE.md` à toi sans la ligne `@AGENTS.md` : Claude Code ne lit que lui, et jamais `AGENTS.md` ; `/audit` propose d'y déplacer son contenu. Un projet sans lockfile à la racine, ses paquets dans `web/` ou `studio/` : la CI du kit installe à la racine et échoue avant tout contrôle, son étape Installation est à adapter.
 4. **Documenter l'existant.** `/audit` lit tout le code et écrit ou complète `AGENTS.md`, racine et zones.
 5. **Enrôler l'existant.** `/scope` inscrit les features déjà là (`existing`) ou à moitié faites (`in-progress`), puis propose la suite.
 6. **Chiffrer la dette d'architecture** (projets TypeScript) : `npx maedow-arch check`. Ne rien corriger dans ce lot : l'audit sert à décider, pas à réparer en série.
