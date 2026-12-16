@@ -23,7 +23,7 @@ Ask for a reference first; a real one beats anything you invent, and engineers o
 ```
 
 - **A screenshot or Figma after all?** Stop and route back through the guide's Step 0 (`ui/image.md` or `ui/mcp.md`). Replicating a real reference beats deriving one.
-- **A site or brand URL** → fetch it (no web capability on the main thread: spawn the read only `researcher` subagent on the cheapest model). Read its CSS custom properties and computed styles, not a screenshot of it. Take the accent, the neutral ladder, the fonts, the radius. Then run the B2 checks on what you took: real sites often fail contrast, and you fix it rather than copy the failure.
+- **A site or brand URL** → fetch it (no web capability on the main thread: spawn the read only `researcher` subagent on the cheapest model; Claude Code: the `maedow-flow:researcher` type). Read its CSS custom properties and computed styles, not a screenshot of it. Take the accent, the neutral ladder, the fonts, the radius. Then run the B2 checks on what you took: real sites often fail contrast, and you fix it rather than copy the failure.
 - **A DESIGN.md URL** (Refero and Inspo export one per style or per site) → fetch, validate it has colors and typography, adopt it as the starting point of the provisional `DESIGN.md`, then run the B2 checks.
 - **Describe a style** → their words plus the aesthetic guide below, into B2.
 - **Nothing** → ask the mood, then derive.

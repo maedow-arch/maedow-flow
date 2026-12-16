@@ -14,6 +14,7 @@ Un workflow de développement, son kit de projet, le plugin Claude Code qui l'in
 | `scripts/controle-corpus.mjs` | tirets d'incise et liens internes morts |
 | `scripts/veille/` | la veille centrale : chaque lundi (`.github/workflows/veille.yml`), les sources primaires de ce que le corpus cite et le kit fige ; une issue qu'un humain tranche, jamais d'écriture dans le dépôt ni dans le kit |
 | `skills/` | les neuf skills du cycle, repris de jsmastery-pro/skills, anciennement JavaScript-Mastery-Pro/skills (MIT, licence dans le dossier), et `/flow` |
+| `agents/` | les deux sous-agents des skills, `scout` (lire le code) et `researcher` (chercher sur le web), repris de jsmastery-pro/skills (MIT) ; sur `haiku`, sans outil qui écrit |
 | `.claude-plugin/` | manifeste du plugin et de la marketplace (le plugin est le dépôt entier) |
 | `global/CLAUDE.md` | les règles personnelles du propriétaire |
 | `site/` | Next.js et Fumadocs ; `site/scripts/sync.mjs` dérive tout ce que le site publie |
