@@ -65,6 +65,15 @@ La porte de sortie de cette phase : `verify` passe en local **et** en CI sur le 
 
 Un projet qui a déjà des écrans, au palier `Alpha` ou au-delà, écrit ensuite son `DESIGN.md` dans un lot à part, à partir de ce qui est livré ([Design](design.md#un-projet-qui-a-déjà-des-écrans)).
 
+## Suivre le kit
+
+Le kit avance après ton installation, et il n'écrase jamais un fichier. Deux cas, que `/flow controler` distingue :
+
+- **Un garde-fou** (`garde.mjs`, `pre-push`, `commit-msg`, `garde-flux.yml`, `design.mjs`) ne se personnalise pas : celui qui diffère de son modèle se remplace entier, après lecture de l'écart.
+- **Un fichier que tu personnalises**, comme `ci.yml`, garde tes changements. Quand le kit y fige une version plus récente d'une action ou d'un outil (`actions/checkout@v7`, `@google/design.md@0.5.0`), `/flow actualiser` te montre chaque remplacement, fichier et ligne, puis, avec ton accord, remplace ces numéros de version et rien d'autre. Une version plus récente que celle du kit, ou figée sur un commit, reste telle quelle.
+
+Le remplacement se fait sur une branche, comme tout lot ([MF-003](regles.md#mf-003--jamais-sur-main-ni-sur-develop)) ; la CI du projet prouve ensuite que les nouvelles versions passent. Sans le plugin : `node flow.mjs actualiser`, puis `node flow.mjs actualiser --appliquer`.
+
 ## Le dépôt distant
 
 Le flux est le même partout :

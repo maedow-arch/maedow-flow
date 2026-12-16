@@ -192,7 +192,7 @@ const index = [
   "## Kit",
   "",
   `- [Manifeste du kit](${SITE}/templates/manifest.json): chaque fichier du kit, sa source et sa destination dans le projet`,
-  `- [Script d'installation](${SITE}/flow.mjs): \`node flow.mjs installer | controler | proteger\`, sans dépendance, n'écrase rien`,
+  `- [Script d'installation](${SITE}/flow.mjs): \`node flow.mjs installer | controler | actualiser | proteger\`, sans dépendance, n'écrase rien (actualiser remplace, sur demande, une version figée qui a vieilli)`,
   "",
   "## Optional",
   "",

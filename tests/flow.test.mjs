@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { CLAUDE_CODE_MINIMUM, SITE, cheminPublie, composerVerify, controler, installer, resumer } from "../scripts/flow.mjs";
+import { CLAUDE_CODE_MINIMUM, SITE, actualiser, cheminPublie, composerVerify, controler, installer, resumer, versionsFigees } from "../scripts/flow.mjs";
 
 // controler lit le verrou global de `npx skills` dans le dossier personnel :
 // les tests ne doivent pas dépendre des skills installés sur la machine.
@@ -615,4 +615,123 @@ test("le plugin ne fige pas sa version : chaque commit de main est une mise à j
     assert.equal(manifeste.version, undefined, f);
     for (const p of manifeste.plugins ?? []) assert.equal(p.version, undefined, `${f} : ${p.name}`);
   }
+});
+
+/* --- actualiser ----------------------------------------------------------- */
+
+const CI_DU_KIT = readFileSync(new URL("../templates/.github/workflows/ci.yml", import.meta.url), "utf8");
+
+/** La version que le kit fige pour cet outil dans son ci.yml. */
+function figeeParLeKit(outil) {
+  const trouvee = versionsFigees(CI_DU_KIT).find((v) => v.outil === outil);
+  assert.ok(trouvee, `le ci.yml du kit fige ${outil}`);
+  return trouvee.version;
+}
+
+/** Une version plus ancienne, au même format : `v7` → `v6`, `0.5.0` → `0.4.0`, `v3.100.1` → `v3.100.0`. */
+function plusAncienne(version) {
+  const segments = version.replace(/^v/, "").split(".").map(Number);
+  const i = segments.findLastIndex((n) => n > 0);
+  segments[i] -= 1;
+  return `${version.startsWith("v") ? "v" : ""}${segments.join(".")}`;
+}
+
+test("versionsFigees trouve les actions et les paquets lancés par npx, à la position de leur numéro", () => {
+  const texte = [
+    "      - uses: actions/checkout@v6",
+    '      - uses: "github/codeql-action/init@v3.2"',
+    "      - uses: ./.github/actions/locale",
+    "          npx --yes @google/design.md@0.4.0 lint DESIGN.md",
+    "          npx --yes -p @google/design.md@0.4.0 designmd lint DESIGN.md",
+    "          npx skills add editeur/depot#abc123",
+    "          npx outil@latest",
+  ].join("\n");
+  const trouvees = versionsFigees(texte);
+  assert.deepEqual(
+    trouvees.map(({ outil, version }) => `${outil}@${version}`),
+    ["actions/checkout@v6", "github/codeql-action/init@v3.2", "@google/design.md@0.4.0", "@google/design.md@0.4.0", "outil@latest"],
+  );
+  for (const { version, debut } of trouvees) assert.equal(texte.slice(debut, debut + version.length), version);
+});
+
+test("le kit fige une seule version par outil, toujours comparable", () => {
+  // actualiser prend la version du kit pour référence : deux versions d'un même
+  // outil, une montée faite à moitié, laisseraient le projet entre les deux.
+  const vues = new Map();
+  for (const fichier of MANIFESTE.fichiers) {
+    const texte = readFileSync(new URL(`../templates/${fichier.source}`, import.meta.url), "utf8");
+    for (const { outil, version } of versionsFigees(texte)) {
+      assert.match(version, /^v?\d+(\.\d+)*$/, `${fichier.source} : ${outil}@${version}`);
+      assert.equal(vues.get(outil) ?? version, version, `${outil} figé en ${vues.get(outil)} et en ${version}`);
+      vues.set(outil, version);
+    }
+  }
+  assert.ok(vues.size > 0);
+});
+
+test("actualiser montre sans écrire, puis ne remplace que les numéros de version qui ont vieilli", async () => {
+  const dossier = projet();
+  await installer({ cible: dossier });
+
+  const checkout = figeeParLeKit("actions/checkout");
+  const design = figeeParLeKit("@google/design.md");
+  const node = figeeParLeKit("actions/setup-node");
+  const trufflehog = figeeParLeKit("trufflesecurity/trufflehog");
+  assert.ok(trufflehog.includes("."), "il faut une version précise pour essayer une étiquette flottante");
+  const flottante = trufflehog.split(".")[0];
+  const plusRecente = `v${Number(node.replace(/^v/, "").split(".")[0]) + 1}`;
+  const commit = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2";
+  // Plus longue que celle du kit : un remplacement mené dans le mauvais ordre décalerait les suivants.
+  const checkoutAncienne = `${plusAncienne(checkout)}.9`;
+
+  // Le ci.yml tel que le projet l'a voulu : une action figée sur un commit, une
+  // autre en avance sur le kit, une étiquette flottante, une étape à lui, des
+  // fins de ligne Windows. L'actualisation ne doit rien en défaire.
+  const voulu = CI_DU_KIT.replace(/pnpm\/action-setup@[\w.]+/, `pnpm/action-setup@${commit}`)
+    .replace(`actions/setup-node@${node}`, `actions/setup-node@${plusRecente}`)
+    .replace(`trufflesecurity/trufflehog@${trufflehog}`, `trufflesecurity/trufflehog@${flottante}`)
+    .concat("      - run: echo 'étape du projet'\n")
+    .replace(/\r?\n/g, "\r\n");
+  const vieilli = voulu
+    .replaceAll(`actions/checkout@${checkout}`, `actions/checkout@${checkoutAncienne}`)
+    .replace(`@google/design.md@${design}`, `@google/design.md@${plusAncienne(design)}`);
+  const ci = join(dossier, ".github/workflows/ci.yml");
+  writeFileSync(ci, vieilli);
+
+  // Un garde-fou suivi se remplace entier, et un fichier hors du kit appartient au projet.
+  const gardeFlux = join(dossier, ".github/workflows/garde-flux.yml");
+  const gardeFluxAvant = `${readFileSync(gardeFlux, "utf8")}      - uses: actions/checkout@v1\n`;
+  writeFileSync(gardeFlux, gardeFluxAvant);
+  const deploiement = join(dossier, ".github/workflows/deploiement.yml");
+  writeFileSync(deploiement, "      - uses: actions/checkout@v1\n");
+
+  const avant = (await controler({ cible: dossier })).find((c) => c.libelle === "les versions que fige le kit sont à jour");
+  assert.equal(avant.ok, false);
+  assert.match(avant.conseil, /\/flow actualiser/);
+
+  const apercu = await actualiser({ cible: dossier });
+  assert.equal(readFileSync(ci, "utf8"), vieilli, "sans --appliquer, rien ne s'écrit");
+  assert.equal(apercu.applique, false);
+  assert.deepEqual(
+    apercu.changements.map((c) => `${c.outil} ${c.version} → ${c.attendue}`),
+    [`actions/checkout ${checkoutAncienne} → ${checkout}`, `@google/design.md ${plusAncienne(design)} → ${design}`, `actions/checkout ${checkoutAncienne} → ${checkout}`],
+  );
+  assert.deepEqual(apercu.laissees.map((l) => `${l.outil}@${l.version}`), [`pnpm/action-setup@${commit}`, `actions/setup-node@${plusRecente}`]);
+
+  const fait = await actualiser({ cible: dossier, appliquer: true });
+  assert.equal(fait.applique, true);
+  assert.equal(readFileSync(ci, "utf8"), voulu, "les numéros de version changent, et rien d'autre");
+  assert.equal(readFileSync(gardeFlux, "utf8"), gardeFluxAvant);
+  assert.equal(readFileSync(deploiement, "utf8"), "      - uses: actions/checkout@v1\n");
+
+  const apres = (await controler({ cible: dossier })).find((c) => c.libelle === "les versions que fige le kit sont à jour");
+  assert.equal(apres.ok, true);
+  const encore = await actualiser({ cible: dossier, appliquer: true });
+  assert.deepEqual([encore.changements, encore.applique], [[], false]);
+});
+
+test("controler ne parle des versions du kit que si un fichier du kit en fige", async () => {
+  const dossier = projet();
+  const constats = await controler({ cible: dossier });
+  assert.equal(constats.some((c) => c.libelle.startsWith("les versions que fige le kit")), false);
 });
