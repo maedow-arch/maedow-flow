@@ -19,6 +19,7 @@ import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, w
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cheminPublie, SITE } from "../../scripts/flow.mjs";
+import { erreursDesNouveautes } from "./nouveautes.mjs";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const RACINE_SITE = join(ICI, "..");
@@ -163,6 +164,12 @@ if (orphelins.length) {
   throw new Error(`Pages du corpus absentes de PAGES dans site/scripts/sync.mjs : ${orphelins.join(", ")}`);
 }
 
+/* Les nouveautés que le site marque désignent des sections qui existent (scripts/nouveautes.mjs). */
+const erreursNouveautes = erreursDesNouveautes(JSON.parse(readFileSync(join(RACINE_SITE, "src", "lib", "nouveautes.json"), "utf8")), sources);
+if (erreursNouveautes.length) {
+  throw new Error(`Nouveautés à corriger dans src/lib/nouveautes.json :\n- ${erreursNouveautes.join("\n- ")}`);
+}
+
 /* Les pages du site. */
 for (const page of PAGES) {
   const entete = `---\ntitle: ${yaml(page.titre)}\ndescription: ${yaml(page.description)}\n---\n\n`;
@@ -197,7 +204,7 @@ const index = [
   "## Optional",
   "",
   "- [Maedow Arch](https://maedow-arch-docs.vercel.app/llms.txt): le standard d'architecture du code TypeScript auquel Maedow Flow renvoie",
-  "- [Skills moteur](https://github.com/maedow-arch/maedow-flow/tree/main/skills): /scope, /architect, /develop, /check, /test, /diagnose, /sync, /audit, /document, livrés par le plugin et repris de jsmastery-pro/skills (MIT)",
+  "- [Skills moteur](https://github.com/maedow-arch/maedow-flow/tree/main/skills): /scope, /architect, /develop, /check, /test, /diagnose, /sync, /audit, /document, livrés par le plugin",
   "",
 ].join("\n");
 writeFileSync(join(PUBLIC, "llms.txt"), index);
