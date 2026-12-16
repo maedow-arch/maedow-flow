@@ -51,13 +51,17 @@ export function SceneHero({ children }: { children: ReactNode }) {
         }
 
         /* Des décalages négatifs : une cascade où chacun attend la fin du précédent paraît laborieuse. */
-        gsap
+        const ouverture = gsap
           .timeline({ defaults: { ease: COURBE.sortie } })
           /* Les dalles de verre montent d'abord, dans le désordre : un décor qui se pose avant qu'on parle. */
           .from('[data-hero="dalle"]', { y: 32, autoAlpha: 0, duration: 0.6, stagger: { each: 0.02, from: "random" } }, 0)
           .from('[data-hero="promesse"]', { y: 16, autoAlpha: 0, duration: DUREE.bloc }, titre ? 0.5 : 0.15)
           .from('[data-hero="actions"]', { y: 12, autoAlpha: 0, duration: DUREE.fragment }, "-=0.45")
           .from('[data-hero="seance"]', { y: 18, autoAlpha: 0, duration: DUREE.bloc }, "-=0.4");
+        /* L'annonce d'une nouveauté se pose avec le décor, avant le titre ; elle n'existe que pendant sa durée de vie. */
+        if (scope.querySelector('[data-hero="annonce"]')) {
+          ouverture.from('[data-hero="annonce"]', { y: 12, autoAlpha: 0, duration: DUREE.fragment }, 0.05);
+        }
 
         /*
          * La séance se lit au défilement, comme une vidéo pilotée par le

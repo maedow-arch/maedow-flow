@@ -11,6 +11,7 @@ import { Logo, LogoContour, LogoMark } from "@/components/Logo";
 import { NavbarCondensee } from "@/components/NavbarCondensee";
 import { Scene } from "@/components/Scene";
 import { SceneHero } from "@/components/SceneHero";
+import { Nouveau } from "@/components/Nouveau";
 import { SectionBadge } from "@/components/SectionBadge";
 import { Briques } from "@/components/accueil/Briques";
 import { Conversation } from "@/components/accueil/Conversation";
@@ -23,7 +24,11 @@ import { Phases } from "@/components/accueil/Phases";
 import { Pixels } from "@/components/accueil/Pixels";
 import { Verre } from "@/components/accueil/Verre";
 import chiffres from "@/lib/chiffres.json";
+import { ancreDe, nouveautesActuelles, urlDePage } from "@/lib/nouveautes";
 import { ARCH_URL, PROMPT_AMORCAGE, REPO_URL, SKILLS_URL } from "@/lib/site";
+
+/* La nouveauté la plus récente qui a une annonce ; aucune passé leur durée de vie (src/lib/nouveautes.ts). */
+const ANNONCE = nouveautesActuelles().find((n) => n.annonce);
 
 /*
  * La page d'accueil, dans l'esprit des références retenues (AgentFlow, Mazima) :
@@ -106,30 +111,50 @@ const AGENTS = [
   { url: "/flow.mjs", role: "Le script d'installation, sans dépendance" },
 ];
 
-/* Des réponses réelles, reformulées en question : le manifeste et le README, jamais inventés. */
+/* Des réponses réelles, reformulées en question : le corpus et le README, jamais inventés. */
 const QUESTIONS = [
   {
-    question: "Maedow Flow choisit-il la stack à ma place ?",
+    question: "Maedow Flow choisit-il la stack à ma place ?",
     reponse:
       "Non. Ce n'est pas un générateur d'application : il fournit des défauts éprouvés que /architect discute projet par projet.",
   },
   {
-    question: "D'où viennent ses skills ?",
+    question: "Faut-il Claude Code ?",
     reponse:
-      "Du plugin lui-même. Les neuf skills du cycle, de /scope à /diagnose, sont repris de jsmastery-pro/skills sous licence MIT, puis tenus aux règles de Maedow Flow : une seule installation, et des skills qui se lisent, se testent et se corrigent dans le même dépôt que le workflow.",
+      "Non. Le corpus se lit en texte brut, les skills s'installent aussi pour Cursor, Codex et les autres clients compatibles (npx skills add), et le kit s'installe avec node flow.mjs. Seuls les garde-fous de l'agent (.claude/) sont propres à Claude Code ; les hooks git et la CI tiennent les mêmes règles pour tous les outils et tous les humains.",
   },
   {
-    question: "Les règles sont-elles figées ?",
+    question: "Puis-je l'adopter sur un projet déjà commencé ?",
+    reponse:
+      "Oui. /flow controler mesure l'écart sans rien modifier, /flow installer ajoute ce qui manque et laisse en place ce qui existe, puis /audit écrit AGENTS.md à partir du code. L'adoption se fait sur une branche, comme n'importe quel lot.",
+  },
+  {
+    question: "Qu'est-ce qui empêche l'agent de passer outre ?",
+    reponse:
+      "La machine, pour les règles critiques. Le garde de l'agent refuse un commit sur main ou develop, un hook git refuse le push direct, et le ruleset GitHub n'accepte une fusion que par pull request, CI verte, sans contournement possible, même pour toi. Chaque refus du garde et des hooks a son test.",
+  },
+  {
+    question: "D'où viennent ses skills ?",
+    reponse:
+      "Du plugin lui-même. Les neuf skills du cycle, de /scope à /diagnose, et leurs deux sous-agents vivent dans le même dépôt que le workflow : ils se lisent, se testent et se corrigent avec lui. Une seule installation, rien d'autre à suivre.",
+  },
+  {
+    question: "Comment rester à jour ?",
+    reponse:
+      "claude plugin marketplace update maedow-flow, puis claude plugin update maedow-flow@maedow-flow. Dans un projet, /flow controler signale ce qui a vieilli, et /flow actualiser reprend, avec ton accord, les versions que le kit a fait avancer, sans toucher au reste.",
+  },
+  {
+    question: "Les règles sont-elles figées ?",
     reponse:
       "Non. Une règle qui résiste à la réalité se corrige, et la correction prend une ligne au CHANGELOG.md qui dit pourquoi.",
   },
   {
-    question: "Qui décide, l'agent ou moi ?",
+    question: "Qui décide, l'agent ou moi ?",
     reponse:
       "Toi. Le product owner (l'humain) décide du produit, valide le scope et les specs, et fusionne les pull requests ; l'agent cadre ou construit, mais ne tranche pas à ta place.",
   },
   {
-    question: "Le site peut-il se périmer par rapport au corpus ?",
+    question: "Le site peut-il se périmer par rapport au corpus ?",
     reponse:
       "Non. Tout ce qu'il affiche est dérivé de corpus/*.md par site/scripts/sync.mjs à chaque publication ; rien n'est recopié à la main.",
   },
@@ -255,6 +280,19 @@ export default function Accueil() {
             />
             <Verre />
             <div className="relative mx-auto flex max-w-6xl flex-col items-center px-4 pt-20 pb-16 text-center sm:pt-28 sm:pb-20">
+              {ANNONCE ? (
+                <Link
+                  data-hero="annonce"
+                  href={`${urlDePage(ANNONCE.fichier)}#${ancreDe(ANNONCE.section)}`}
+                  className="group mb-8 inline-flex max-w-full items-center gap-2.5 rounded-[3px] border border-fd-border bg-fd-card/60 py-1 pr-3 pl-1 text-sm text-fd-muted-foreground backdrop-blur transition-colors hover:border-fd-primary/50 hover:text-fd-foreground"
+                >
+                  <Nouveau />
+                  <span className="text-left sm:truncate">{ANNONCE.annonce}</span>
+                  <span aria-hidden="true" className="text-fd-primary transition-transform group-hover:translate-x-0.5">
+                    →
+                  </span>
+                </Link>
+              ) : null}
               <h1
                 data-hero="titre"
                 className="font-heading max-w-4xl text-[clamp(2.6rem,6vw,4.75rem)] leading-[1.02] font-medium tracking-[-0.035em] text-balance"
@@ -499,7 +537,8 @@ export default function Accueil() {
                   <p className="mt-4 text-sm text-fd-muted-foreground">
                     Le skill <code>/flow</code> installe le kit,{" "}
                     <code>/flow controler</code> vérifie qu&apos;un projet le
-                    respecte encore.
+                    respecte encore, et <code>/flow actualiser</code> reprend
+                    les versions que le kit a fait avancer.
                   </p>
                 </div>
                 <div
