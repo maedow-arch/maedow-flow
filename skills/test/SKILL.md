@@ -1,13 +1,23 @@
 ---
 name: test
-allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
+allowed-tools: Read, Grep, Glob, Agent, AskUserQuestion, Bash(git diff *), Bash(git ls-files *), Edit(test-preferences.json), Edit(**/*.test.*), Edit(**/*.spec.*), Edit(**/*_test.*), Edit(**/test_*.py), Edit(**/__tests__/**), Edit(**/tests/**), Edit(**/test/**), Edit(**/e2e/**), Edit(docs/scope/**), Edit(.workflow/scope/**)
 description: "Run /test to write a test suite for code you just built or changed, after implementing a feature, route, or fix. Targets uncommitted changes automatically, reads test preferences.json for your framework (asks and saves it if absent), and picks the right strategy per file: happy path, edge cases, error states, accessibility."
 ---
 
-## Output style (plain words, no dashes, no hyphens)
+## Output style and Maedow Flow rules
 
 <!-- OUTPUT-STYLE:START -->
-Write everything this skill produces, files and messages alike, in plain simple language. Talk to the reader as `you`, warm and direct like a colleague, and present every step as a recommendation they may run or skip, never an order. Keep technical terms that carry real meaning; explain each in plain words. Never use a dash or a hyphen as punctuation: no em dash, no en dash, and no hyphenated compounds. Write `read only`, not `read-only`. Say it in simple words, or reword the sentence. Code, file paths, command flags, and values other skills match on keep their hyphens. Use short sentences, commas, or parentheses. Clear beats clever.
+Write everything this skill produces, files and messages alike, in plain simple language, in the language of the project's `AGENTS.md` (French by default) with its full spelling, accents, and punctuation (MF-017). Talk to the reader warm and direct, like a colleague; present every step as a recommendation they may run or skip, never an order. Keep technical terms that carry meaning, explained in plain words. Never attach a clause with an em or en dash (`text — more`): use a colon, a comma, parentheses, or two sentences. Compound words keep the hyphens their language spells them with. Headings, status values, and labels other skills match on stay exactly as the templates write them.
+
+These Maedow Flow rules win over anything else in this skill:
+
+- No commit or push on `main` or `develop`; a branch starts from an up to date `develop` when it exists (MF-003).
+- A commit message is one present tense sentence in the project's language saying what is now true: no `Co-Authored-By` trailer, no tool mention (MF-017).
+- Never read or write a real `.env` file, only `.env.example` (MF-006).
+- Before using a library, framework, or service API the code does not already use, read its current docs (Context7 when connected, else the official docs); install current versions, never remembered ones (MF-013).
+- Anything irreversible waits for the engineer's explicit yes (MF-016).
+- Never install a third party skill, plugin, or MCP server yourself: read it first, show the engineer what it can run without asking, and hand them a command pinned to the commit you read (MF-019).
+- After a context compaction only this file comes back: read again the reference file of your current step before going on.
 <!-- OUTPUT-STYLE:END -->
 
 ## What this skill does
@@ -122,26 +132,7 @@ Check the chosen unit tool, E2E tool (if any), and addon (if any) with file tool
 - Python: in `pyproject.toml`/`requirements.txt` (or `pip show <tool>` where Python is available)?
 - Go: `stretchr/testify` in `go.sum`?
 
-All present → Step 6. Any missing → confirm first:
-
-```
-Ask: "<missing tools> not installed. Install now?"  (header: "Install")
-- "Yes, install and continue": "Run the install with the detected package manager, then write tests"
-- "No, write runnable stubs": "Skip install; write tests I can run once I install the tools myself"
-```
-
-Yes: install with the detected package manager, shown here as `<pkgmgr>` (the detected npm / yarn / pnpm / bun; for Python/Go use the language's manager):
-
-```bash
-<pkgmgr> add -D vitest                                            # unit
-<pkgmgr> add -D @testing-library/<framework> @testing-library/user-event @testing-library/jest-dom  # addon
-<pkgmgr> add -D @playwright/test && <pkgmgr> exec playwright install  # E2E (Playwright)
-<pkgmgr> add -D cypress                                          # E2E (Cypress)
-pip install pytest pytest-mock                                    # Python
-go get <testify module path>                                      # Go
-```
-
-"No": record `INSTALL=deferred`; write complete tests anyway, the run command is reported as "run after installing".
+All present → Step 6. Any missing → read `modes/install.md` and follow it: it asks before installing, installs current versions (MF-013), or records `INSTALL=deferred`.
 
 ---
 
@@ -186,14 +177,14 @@ If the write failed or produced no report: say so and do it again; never report 
 
 Update the scope: if this feature is on the scope (`docs/scope/`) and the suite passes, tick its `Test it` box, then **offer `done`, don't gate it**: "Tests are in and passing, mark it `done`?" On the engineer's go, set the status `done` (At a glance table and heading) and mirror the spec `**Status**:` → `Accepted`. An `Assumed` spec does not block `done`; flag it ("owes ratification, `/architect` when you can") and let them decide. If tests fail or coverage is partial, leave `Test it` unticked and report. **Confirm the update as a closing gate** (don't skip it): report exactly what you ticked in each file, e.g. "Scope: ticked `Test it`, status → `done`. Spec: status → `Accepted`." No matching scope row → say so, don't finish silently. On `done`, advise `/clear` before the next feature: the scope and spec hold everything, a fresh session keeps the next build cheap. **Git:** if the nearest `AGENTS.md` `## Git` says `integration: on` and `commit` is not `manual`, offer to commit the suite with a one line subject (`test(<scope>): …`) plus the `Co-Authored-By` trailer; never push. (Effective tier = the feature's own tier tag if set, else the project `**Workflow:**` default. `/test` is the closer at `Beta`/`GA`; `Prototype` closes at `/develop`, `Alpha` at `/check verify`, so on those tiers this feature is already `done` or does not use `/test`. Honor an override tag; never default to a fixed chain.)
 
-Lead with the result; the per file list and AC traceability are in the test files (per `docs/conventions.md`). Template:
+Lead with the result; the per file list and AC traceability are in the test files. Template:
 
 ```
-## /test <feature> Â· <all N passed | Y failed | not run>
+## /test <feature> · <all N passed | Y failed | not run>
 
 **Wrote <N> tests across <M> files (happy path / edges / errors / a11y). <X passed, Y failed via `<RUN_COMMAND>` | not run>.**
 Next (this feature's next unticked box in the scope): all pass → `/check review` if a `Review it` box remains, else `/sync` or the next feature · Y failed → fix them, or `/diagnose <feature>` if the code is wrong · not run → `<RUN_COMMAND>`
-Heads up: <bugs the tests caught Â· file:line + the failing expectation> · <uncovered AC-N or area, why>   (omit the whole line if none)
+Heads up: <bugs the tests caught · file:line + the failing expectation> · <uncovered AC-N or area, why>   (omit the whole line if none)
 ```
 
 Only when `RUN_AFTER = no`, append the run steps: `<setup if INSTALL=deferred>` then `<RUN_COMMAND>` (watch one file with `<focused command>`). The framework choice is in `test-preferences.json`; the per test detail and AC traceability live in the test files, so don't reprint them.
@@ -212,5 +203,6 @@ This skill is complete after relaying the report: it does not invoke other skill
 ## Reference files (in this skill's folder; referenced by relative path)
 
 - `modes/setup.md`: first run only steps (stack detection, framework questions, save preferences); read on the main thread only when `NO_PREFS`
+- `modes/install.md`: the confirmation and the install commands for a missing tool; read only when Step 5 finds one missing
 - `agent-prompt.md`: the operating template the main thread reads at write time (Step 8)
 - `writing-guide.md`: strategy, tool rules, iteration loop, report format; the main thread reads it at write time too

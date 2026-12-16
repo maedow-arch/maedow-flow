@@ -68,7 +68,7 @@ The judgment: what did this slice promise to make real, and what is it still all
 
 ### Step 1: Scope the observable behaviors *(feature mode)*
 
-Base branch `BASE`: `git rev-parse --verify main`; on success use `main`, otherwise `master`. List changed files: `git diff --name-status "$BASE"...HEAD` and `git diff --name-status` (uncommitted too).
+Base branch `BASE`: `develop` if `git rev-parse --verify develop` succeeds (Maedow Flow branches start there), else `main` if `git rev-parse --verify main` succeeds, otherwise `master`. List changed files: `git diff --name-status "$BASE"...HEAD` and `git diff --name-status` (uncommitted too).
 
 Spec contract loaded (Step 0b)? The checklist is your scope: each `verify.md` step / `AC-N` is an observable behavior to exercise, each specced surface (page, route, table, migration) a thing to confirm was built. Don't narrow to only the changed files: an AC or surface with no implementation is exactly the miss this gate catches; keep it listed and let Step 4b flag it. Use the git diff to locate where each is (or isn't) implemented.
 
@@ -146,10 +146,10 @@ On FAIL or BLOCKED, tick nothing and report the gaps. Advise `/clear` before mov
 **Confirm the update as a closing gate** (don't skip it): state in the report exactly what you ticked in each file, e.g. "Scope: ticked `Verify it`. Spec: status → `Accepted`." No matching scope row → say so ("no scope row matched `<feature>`"), don't finish silently.
 
 ```
-Lead with the verdict; list only what failed or is owed; point to verify.md for the rest (per `docs/conventions.md`). Template:
+Lead with the verdict; list only what failed or is owed; point to verify.md for the rest. Template:
 
 ```
-## /check verify <feature> Â· <PASS | FAIL | BLOCKED>
+## /check verify <feature> · <PASS | FAIL | BLOCKED>
 
 **<PASS: all N behaviors met, every specced surface built · FAIL: M of N failed · BLOCKED: K couldn't be exercised>.**   (never PASS or ✅ if you did not actually run the app; say "not started")
 Next (this feature's next unticked box in the scope): PASS → `/test <feature>` if a `Test it` box remains, else the next feature · FAIL → `/diagnose <feature>` · missing surface → `/develop <feature>` · BLOCKED → what's needed to run it

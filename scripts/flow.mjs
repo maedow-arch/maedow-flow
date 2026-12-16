@@ -14,11 +14,16 @@
  * Ce script n'écrase jamais un fichier existant. Il installe ce qui manque et
  * dit ce qu'il a laissé en place : un projet existant a peut-être de bonnes
  * raisons d'avoir son propre fichier, et c'est à l'humain d'en juger.
+ *
+ * `controler` fait aussi la veille du poste, à sa date : il lit en ligne le
+ * calendrier de maintenance de Node et le kit publié, et demande sa version à
+ * Claude Code. Ce qu'il ne peut pas trancher, hors ligne par exemple, reste
+ * « à voir » et ne compte pas comme un écart.
  */
 import { execFileSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const SITE = "https://maedow-flow.vercel.app";
@@ -33,6 +38,51 @@ const IGNORES = [".env", ".env.local", ".env.*.local", ".env.production", ".clau
 const CONTROLES = ["lint", "typecheck", "test", "build"];
 
 const PREPARE = `node -e "try{require('child_process').execSync('git config core.hooksPath .githooks',{stdio:'ignore'})}catch{}"`;
+
+/** La première version de Claude Code qui applique tout le kit : son garde y juge aussi les commandes que lancent les skills. */
+export const CLAUDE_CODE_MINIMUM = "2.1.332";
+
+/** Le calendrier de maintenance de Node, tenu par le projet Node.js. */
+const CALENDRIER_NODE = "https://raw.githubusercontent.com/nodejs/Release/main/schedule.json";
+
+/** AGENTS.md se charge entier à chaque session, et Claude Code recommande moins de 200 lignes par fichier de mémoire (MF-015). */
+const LIGNES_AGENTS = 200;
+
+/**
+ * Après une compaction, Claude Code ne réinjecte que les 5 000 premiers tokens
+ * d'un skill, environ 20 000 octets ; il recommande aussi moins de 500 lignes.
+ */
+const OCTETS_SKILL = 20_000;
+const LIGNES_SKILL = 500;
+
+/** Où un projet range ses skills : celui de Claude Code, et le dossier commun aux autres agents. */
+const DOSSIERS_DE_SKILLS = [".claude/skills", ".agents/skills"];
+
+/** Pré-autoriser l'un de ces outils, c'est laisser passer sans invite n'importe quelle commande, ou un téléchargement. */
+const BLANC_SEING = /^(Bash|PowerShell)(\(\s*(\*|:\*|(curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^)]*)\s*\))?$/i;
+
+/** Télécharger un script puis l'exécuter, le schéma que les dix contrôles cherchent dans un skill (MF-019). */
+export const TELECHARGER_PUIS_EXECUTER = [
+  /\b(curl|wget)\b[^\n`]*\|\s*(sudo\s+)?(ba|z)?sh\b/,
+  /\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^\n`]*\|\s*iex\b/i,
+  /\b(curl|wget)\b[^\n]*\s-[oO]\s[^\n]*\b(node|bash|sh|python3?|pwsh)\s/,
+];
+
+/** Les serveurs de référence du protocole MCP que leurs auteurs ont archivés : plus personne ne les corrige. */
+const SERVEURS_ARCHIVES = new Set([
+  ...["aws-kb-retrieval", "brave-search", "everart", "gdrive", "github", "gitlab", "google-maps", "postgres", "puppeteer", "redis", "slack"].map(
+    (nom) => `@modelcontextprotocol/server-${nom}`,
+  ),
+  "mcp-server-sentry",
+  "mcp-server-sqlite",
+]);
+
+/** Des jetons que leur préfixe trahit, quel que soit le nom de la variable qui les porte. */
+const JETON = /\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|[rs]k_(live|test)_[A-Za-z0-9]{10,}|sbp_[A-Za-z0-9]{20,}|xox[abprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|glpat-[\w-]{20,}|sntrys_[\w+/=-]{20,}|npm_[A-Za-z0-9]{36}|sk-(ant|proj)-[\w-]{20,}|phx_[A-Za-z0-9]{20,})/;
+
+/** Un nom de variable, d'option ou d'en-tête qui annonce un secret ; sauf les clés publiques par nature. */
+const NOM_SECRET = /token|secret|passw|pwd|key|credential|authorization|cookie/i;
+const NOM_PUBLIC = /public|publishable|anon/i;
 
 /* ------------------------------------------------------------------------ */
 /* Modèles                                                                   */
@@ -67,6 +117,11 @@ async function lireModele(source, chemin) {
 async function lireManifeste(source) {
   return JSON.parse(await lireModele(source, "manifest.json"));
 }
+
+/** Deux textes identiques aux fins de ligne près : git en convertit parfois à l'extraction. */
+const memeTexte = (a, b) => a.replace(/\r\n/g, "\n") === b.replace(/\r\n/g, "\n");
+
+const compterLignes = (texte) => texte.replace(/\r?\n$/, "").split(/\r?\n/).length;
 
 /* ------------------------------------------------------------------------ */
 /* Projet                                                                    */
@@ -245,14 +300,39 @@ function completerPackage(cible, pm, rapport) {
 /* controler                                                                 */
 /* ------------------------------------------------------------------------ */
 
-export async function controler({ cible, depuis, maison = homedir() }) {
+/**
+ * Chaque constat vaut `true` (conforme), `false` (un écart, avec ce qui le
+ * corrige) ou `null` : un point que la machine ne tranche pas, comme un calcul
+ * impossible hors ligne ou un skill tiers qui peut exécuter sans demander.
+ * Seuls les écarts font échouer le contrôle.
+ *
+ * Les observations du poste (date, versions, ce qui se lit en ligne) viennent
+ * de `observer()` en ligne de commande ; sans elles, pas de veille du poste.
+ */
+export async function controler({ cible, depuis, maison = homedir(), observations = null }) {
   const source = sourceDesModeles(depuis);
   const manifeste = await lireManifeste(source);
+  const depot = estDepotGit(cible);
   const constats = [];
-  const constater = (ok, libelle, conseil) => constats.push({ ok, libelle, conseil });
+  const constater = (ok, libelle, conseil, poste = false) => constats.push(poste ? { ok, libelle, conseil, poste } : { ok, libelle, conseil });
 
   for (const fichier of manifeste.fichiers) {
-    constater(existsSync(join(cible, fichier.destination)), fichier.destination, "/flow installer le pose");
+    const chemin = join(cible, fichier.destination);
+    if (!existsSync(chemin) || !fichier.suivi) {
+      constater(existsSync(chemin), fichier.destination, "/flow installer le pose");
+      continue;
+    }
+    // Un garde-fou se corrige avec le kit, que l'installation n'écrase jamais :
+    // un projet installé avant la correction garde l'ancienne version.
+    const modele = await lireModele(source, fichier.source).catch(() => null);
+    if (modele === null) constater(null, fichier.destination, "modèle du kit injoignable : impossible de dire s'il est à jour");
+    else {
+      constater(
+        memeTexte(readFileSync(chemin, "utf8"), modele),
+        fichier.destination,
+        `diffère du modèle du kit : relis l'écart, puis remplace-le par ${SITE}/templates/${cheminPublie(fichier.source)} (le kit n'écrase jamais un fichier)`,
+      );
+    }
   }
 
   const paquet = lirePackage(cible);
@@ -271,6 +351,7 @@ export async function controler({ cible, depuis, maison = homedir() }) {
     const trous = (texte.match(/<(à compléter|to be filled|TBD|Nom du projet)[^>]*>/g) ?? []).length;
     constater(trous === 0, "AGENTS.md sans champ à compléter", `${trous} champ(s) à remplir : /audit, /scope, ou à la main`);
     constater(/integration:\s*on/.test(agents), "AGENTS.md active l'intégration git des skills", "## Git : - integration: on");
+    controlerAgents({ cible, agents, paquet, constater });
   }
 
   if (existsSync(join(cible, "DESIGN.md"))) {
@@ -286,13 +367,16 @@ export async function controler({ cible, depuis, maison = homedir() }) {
     // Le kit n'écrase jamais settings.json : un projet installé avant un
     // branchement du garde ne l'a pas, et seuls ces constats le lui disent.
     const hooks = lireJson(reglages)?.hooks ?? {};
-    constater(gardeBranche(hooks.PreToolUse), "le garde juge les commandes de l'agent (MF-003, MF-016)", "reprends le bloc PreToolUse du settings.json du kit");
+    constater(gardeBranche(hooks.PreToolUse), "le garde juge les commandes de l'agent (MF-003, MF-016, MF-019)", "reprends le bloc PreToolUse du settings.json du kit");
     constater(
       gardeBranche(hooks.PreSkillShellCommand),
-      "le garde juge les commandes que lancent les skills (MF-016)",
+      "le garde juge les commandes que lancent les skills (MF-016, MF-019)",
       "reprends le bloc PreSkillShellCommand du settings.json du kit (Claude Code 2.1.332 ou plus récent)",
     );
   }
+
+  controlerSkills({ cible, depot, constater });
+  controlerMcp(cible, constater);
 
   // Installés comme skills personnels, ils prennent les noms courts (/develop,
   // /check…) : ceux du plugin ne répondraient plus qu'à /maedow-flow:develop.
@@ -303,7 +387,10 @@ export async function controler({ cible, depuis, maison = homedir() }) {
     `${anciens.join(", ")} viennent de ${ANCIEN_MOTEUR} : npx skills remove -g ${ANCIEN_MOTEUR} (sans -g pour un projet)`,
   );
 
-  if (estDepotGit(cible)) {
+  const calendrier = observations ? await Promise.resolve(observations.calendrier()).catch(() => null) : null;
+  if (calendrier) controlerNodeDuProjet({ cible, calendrier, aujourdhui: observations.aujourdhui, constater });
+
+  if (depot) {
     constater(git(cible, "config", "core.hooksPath") === ".githooks", "hooks git actifs (core.hooksPath)", "git config core.hooksPath .githooks");
     const develop =
       git(cible, "rev-parse", "--verify", "--quiet", "refs/heads/develop") !== null ||
@@ -313,7 +400,553 @@ export async function controler({ cible, depuis, maison = homedir() }) {
     constater(false, "dépôt git", "git init");
   }
 
+  if (observations) await veiller({ cible, source, manifeste, observations, calendrier, constater });
+
   return constats;
+}
+
+/* --- AGENTS.md (MF-015) -------------------------------------------------- */
+
+/** Le corps d'une section `## Titre`, sans commentaires HTML, jusqu'au titre suivant hors bloc de code. */
+function section(texte, titre) {
+  const lignes = texte.replace(/<!--[\s\S]*?-->/g, "").split(/\r?\n/);
+  const debut = lignes.findIndex((l) => l.trim().toLowerCase() === `## ${titre}`.toLowerCase());
+  if (debut === -1) return "";
+  const corps = [];
+  let code = false;
+  for (const ligne of lignes.slice(debut + 1)) {
+    if (/^\s*(```|~~~)/.test(ligne)) code = !code;
+    else if (!code && /^#{1,2}\s/.test(ligne)) break;
+    corps.push(ligne);
+  }
+  return corps.join("\n");
+}
+
+/** Les fichiers du projet que des sections citent par un lien Markdown, relatifs à la racine. */
+function fichiersCites(texte, titres) {
+  const cites = new Set();
+  for (const titre of titres) {
+    for (const [, cible] of section(texte, titre).matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
+      // Une adresse web, une ancre ou un gabarit (<chemin>) ne désignent pas un fichier du projet.
+      if (/^[a-z][a-z0-9+.-]*:/i.test(cible) || cible.startsWith("#") || /[<>]/.test(cible)) continue;
+      let chemin = cible.split(/[?#]/)[0];
+      try {
+        chemin = decodeURIComponent(chemin);
+      } catch {
+        // Un % isolé reste tel quel.
+      }
+      chemin = chemin.replace(/^\.\//, "").replace(/\/+$/, "");
+      if (chemin) cites.add(chemin);
+    }
+  }
+  return [...cites];
+}
+
+/** Les scripts que `## Commands` fait lancer à npm, pnpm, yarn ou bun, dans le package.json de la racine. */
+function scriptsCites(agents) {
+  const cites = new Set();
+  for (const ligne of section(agents, "Commands").split("\n")) {
+    // Lancée ailleurs (cd, --prefix, un espace de travail), la commande vise un autre package.json.
+    if (/(^|[\s;&|(`])cd\s|--prefix|--workspace|--filter|--dir\b|\s-[wCF]\s/.test(ligne)) continue;
+    for (const [, nom] of ligne.matchAll(/\b(?:npm|pnpm|yarn|bun)\s+run(?:-script)?\s+([\w:.@/-]+)/g)) cites.add(nom);
+    for (const [, nom] of ligne.matchAll(/\b(?:npm|pnpm|yarn)\s+(test|start)\b/g)) cites.add(nom);
+  }
+  return [...cites];
+}
+
+function controlerAgents({ cible, agents, paquet, constater }) {
+  const cites = fichiersCites(agents, ["Agent skills", "Context files"]);
+
+  // Le budget vaut pour la racine et pour chaque AGENTS.md de zone qu'elle cite.
+  const longs = [["AGENTS.md", agents], ...cites.filter((c) => /(^|\/)AGENTS\.md$/.test(c) && existsSync(join(cible, c))).map((c) => [c, readFileSync(join(cible, c), "utf8")])]
+    .map(([nom, texte]) => [nom, compterLignes(texte)])
+    .filter(([, lignes]) => lignes > LIGNES_AGENTS);
+  constater(
+    longs.length === 0,
+    `AGENTS.md tient en ${LIGNES_AGENTS} lignes (MF-015)`,
+    `${longs.map(([nom, lignes]) => `${nom} : ${lignes} lignes`).join(", ")} : déplace le détail d'une zone dans son propre AGENTS.md, cité sous Context files`,
+  );
+
+  if (cites.length) {
+    const absents = cites.filter((c) => !existsSync(join(cible, c)));
+    constater(absents.length === 0, "les fichiers que cite AGENTS.md existent (MF-015)", `${absents.join(", ")} : introuvable(s) ; corrige ou retire la ligne (/sync, ou à la main)`);
+  }
+
+  if (paquet) {
+    // verify a déjà son constat (MF-005).
+    const scripts = paquet.donnees.scripts ?? {};
+    const commandes = scriptsCites(agents).filter((nom) => nom !== "verify");
+    const absents = commandes.filter((nom) => !Object.hasOwn(scripts, nom));
+    if (commandes.length) {
+      constater(absents.length === 0, "les commandes d'AGENTS.md existent dans package.json (MF-015)", `${absents.map((nom) => `« ${nom} »`).join(", ")} : aucun script de ce nom ; corrige la ligne, ou ajoute le script`);
+    }
+  }
+}
+
+/* --- Skills du projet (MF-019) ------------------------------------------- */
+
+/**
+ * Les skills du projet, chacun une fois : `npx skills` range un skill dans
+ * `.agents/skills` et le relie dans `.claude/skills`. Un skill relié se montre
+ * sous son vrai chemin quand il est dans le projet.
+ */
+function skillsDuProjet(cible) {
+  const base = realpathSync(cible);
+  const vus = new Map();
+  for (const racine of DOSSIERS_DE_SKILLS) {
+    let entrees = [];
+    try {
+      entrees = readdirSync(join(cible, racine), { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entree of entrees) {
+      const dossier = join(cible, racine, entree.name);
+      if (!existsSync(join(dossier, "SKILL.md"))) continue;
+      // Indexé par son chemin réel, un skill relié ne compte qu'une fois.
+      const reel = realpathSync(dossier);
+      const interne = relative(base, reel).replaceAll("\\", "/");
+      const relatif = interne && !isAbsolute(interne) && !/^\.\.($|\/)/.test(interne) ? interne : `${racine}/${entree.name}`;
+      vus.set(reel, { nom: entree.name, dossier: reel, relatif });
+    }
+  }
+  return [...vus.values()];
+}
+
+/** Les champs de premier niveau d'un frontmatter : leur valeur sur la ligne, et leurs lignes de suite. */
+function lireFrontmatter(texte) {
+  const bloc = texte.replace(/^﻿/, "").match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(\r?\n|$)/);
+  if (!bloc) return null;
+  const champs = {};
+  let courant = null;
+  for (const ligne of bloc[1].split(/\r?\n/)) {
+    const cle = ligne.match(/^([A-Za-z_][\w-]*):(?:\s(.*))?$/);
+    if (cle) champs[(courant = cle[1])] = { valeur: (cle[2] ?? "").trim(), suite: [] };
+    else if (courant && !/^\s*#/.test(ligne)) champs[courant].suite.push(ligne.trim());
+  }
+  return champs;
+}
+
+/** La valeur d'un champ, sans ses guillemets, ses commentaires ni ses retours à la ligne. */
+function valeurDe(champ) {
+  if (!champ) return "";
+  const suite = champ.suite.filter(Boolean);
+  if (/^[>|]/.test(champ.valeur)) return suite.join(" ");
+  const citee = champ.valeur.match(/^(["'])(.*)\1(\s+#.*)?$/);
+  if (citee) return citee[2];
+  return [champ.valeur.replace(/(^|\s)#.*$/, "").trim(), ...suite].filter(Boolean).join(" ");
+}
+
+/**
+ * Sans guillemets ni bloc `>-`, YAML lit « : » comme une nouvelle clé, « # »
+ * comme un commentaire, et certains premiers caractères comme autre chose
+ * qu'un texte : le frontmatter ne se lit plus, ou la description est tronquée.
+ */
+function descriptionNonProtegee(champ) {
+  if (/^["'>|]/.test(champ.valeur)) return false;
+  const texte = [champ.valeur, ...champ.suite].filter(Boolean).join(" ");
+  return /:(\s|$)/.test(texte) || /\s#/.test(texte) || /^[[\]{}*&!%@`,]/.test(texte);
+}
+
+/** Les outils qu'`allowed-tools` pré-autorise, qu'il les liste en ligne, séparés par des virgules ou des espaces, ou en liste YAML. */
+function outilsPreautorises(champ) {
+  if (!champ) return [];
+  const brut = (champ.valeur || champ.suite.map((l) => l.replace(/^-\s*/, "")).join(", ")).replace(/^\[|\]$/g, "");
+  const outils = [];
+  let courant = "";
+  let profondeur = 0;
+  for (const caractere of brut) {
+    if (caractere === "(") profondeur += 1;
+    else if (caractere === ")") profondeur = Math.max(0, profondeur - 1);
+    else if (profondeur === 0 && /[\s,]/.test(caractere)) {
+      if (courant) outils.push(courant);
+      courant = "";
+      continue;
+    }
+    courant += caractere;
+  }
+  if (courant) outils.push(courant);
+  return outils.map((outil) => outil.replace(/^["']|["']$/g, ""));
+}
+
+/** Les fichiers texte d'un dossier de skill, scripts compris. */
+function textesDuDossier(dossier, racine = dossier, profondeur = 0) {
+  const textes = [];
+  let entrees = [];
+  try {
+    entrees = readdirSync(dossier, { withFileTypes: true });
+  } catch {
+    return textes;
+  }
+  for (const entree of entrees) {
+    if (entree.name === "node_modules" || entree.name === ".git") continue;
+    const chemin = join(dossier, entree.name);
+    if (entree.isDirectory()) {
+      if (profondeur < 4) textes.push(...textesDuDossier(chemin, racine, profondeur + 1));
+    } else if (entree.isFile() && statSync(chemin).size <= 512 * 1024) {
+      const texte = readFileSync(chemin, "utf8");
+      if (!texte.includes("\u0000")) textes.push({ relatif: relative(racine, chemin).replaceAll("\\", "/"), texte });
+    }
+  }
+  return textes;
+}
+
+/**
+ * Ce qui empêche un skill de se charger ou de rester lisible, et, pour un
+ * skill tiers, ce qu'il peut exécuter sans demander. La taille n'est comptée
+ * qu'aux skills du projet : celle d'un skill tiers ne dépend pas de lui.
+ */
+function analyserSkill({ dossier, nom }, tiers) {
+  const texte = readFileSync(join(dossier, "SKILL.md"), "utf8");
+  const champs = lireFrontmatter(texte);
+  const problemes = [];
+  const pouvoirs = [];
+
+  if (!champs) problemes.push("sans frontmatter, donc sans description");
+  else {
+    if (!valeurDe(champs.description)) problemes.push("sans description : l'agent ne sait pas quand l'employer");
+    else if (descriptionNonProtegee(champs.description)) problemes.push("description à protéger, entre guillemets ou en bloc >- : telle quelle, le frontmatter ne se lit pas");
+    const declare = valeurDe(champs.name);
+    if (declare && declare !== nom) problemes.push(`name vaut « ${declare} » et le dossier « ${nom} » : le standard Agent Skills veut le même nom`);
+  }
+
+  if (!tiers) {
+    const octets = Buffer.byteLength(texte);
+    const lignes = compterLignes(texte);
+    if (octets >= OCTETS_SKILL || lignes > LIGNES_SKILL) {
+      problemes.push(`${lignes} lignes, ${octets.toLocaleString("fr-FR")} octets : moins de ${LIGNES_SKILL} lignes et de ${OCTETS_SKILL.toLocaleString("fr-FR")} octets, le détail dans des fichiers voisins`);
+    }
+  }
+
+  const larges = outilsPreautorises(champs?.["allowed-tools"]).filter((outil) => BLANC_SEING.test(outil));
+  if (larges.length) (tiers ? pouvoirs : problemes).push(`pré-autorise ${larges.join(", ")}`);
+
+  if (tiers) {
+    if (champs?.hooks) pouvoirs.push("déclare des hooks");
+    const injectees = (texte.match(/!`[^`\n]+`/g) ?? []).length + (texte.match(/^\s*```!/gm) ?? []).length;
+    if (injectees) pouvoirs.push(`${injectees} commande(s) lancée(s) au chargement`);
+  }
+
+  const telechargent = textesDuDossier(dossier)
+    .filter(({ texte }) => TELECHARGER_PUIS_EXECUTER.some((motif) => motif.test(texte)))
+    .map(({ relatif }) => relatif);
+  if (telechargent.length) problemes.push(`télécharge puis exécute (${telechargent.join(", ")})`);
+
+  return { problemes, pouvoirs };
+}
+
+function controlerSkills({ cible, depot, constater }) {
+  const verrou = lireJson(join(cible, "skills-lock.json"))?.skills ?? {};
+  const skills = skillsDuProjet(cible);
+  let sansEcart = 0;
+  for (const skill of skills) {
+    const tiers = Object.hasOwn(verrou, skill.nom) ? verrou[skill.nom] : null;
+    const origine = tiers ? `skill tiers, ${tiers.source ?? "source inconnue"}` : "";
+    const { problemes, pouvoirs } = analyserSkill(skill, tiers);
+    if (problemes.length) {
+      constater(
+        false,
+        `${skill.relatif}/SKILL.md`,
+        tiers ? `${problemes.join(" ; ")} (${origine}) : relis-le avant de le garder (MF-019)` : `${problemes.join(" ; ")} (Claude Code, Skills de projet)`,
+      );
+    } else sansEcart += 1;
+    if (pouvoirs.length) {
+      constater(null, `${skill.relatif} (${origine})`, `peut exécuter sans te demander : ${pouvoirs.join(", ")} ; relis-le à chaque mise à jour, npx skills check puis le diff (MF-019)`);
+    }
+  }
+  if (skills.length && sansEcart === skills.length) constater(true, `skills du projet sans écart (${skills.length})`);
+
+  if (depot && existsSync(join(cible, "skills-lock.json"))) {
+    constater(
+      git(cible, "ls-files", "--error-unmatch", "--", "skills-lock.json") !== null,
+      "skills-lock.json versionné (MF-019)",
+      "git add skills-lock.json : sans lui, un autre poste n'installe pas les commits que tu as lus (npx skills install)",
+    );
+  }
+}
+
+/* --- .mcp.json (MF-006, MF-019) ------------------------------------------ */
+
+/** Vrai si la valeur ne tient qu'à des variables d'environnement : `${NOM}`, `Bearer ${NOM}`. */
+const parReference = (valeur) =>
+  !String(valeur)
+    .replace(/\$\{[^}]*\}/g, "")
+    .replace(/^\s*(Bearer|Basic|Token)\b/i, "")
+    .trim();
+
+/** Une valeur qui ne peut pas être un secret : vide, un nombre, un booléen, un chemin de fichier. */
+const inoffensive = (valeur) => /^(\d+|true|false|yes|no|on|off)?$/i.test(String(valeur).trim()) || /^(\.{0,2}[\\/]|~[\\/]|[A-Za-z]:[\\/])/.test(String(valeur).trim());
+
+const secretNomme = (nom, valeur) => NOM_SECRET.test(nom) && !NOM_PUBLIC.test(nom) && !parReference(valeur) && !inoffensive(valeur);
+
+/** Où chaque serveur porte une valeur secrète en clair. Jamais la valeur elle-même : le rapport finit dans une transcription. */
+function secretsEnClair(serveurs) {
+  const trouves = [];
+  for (const [nom, serveur] of Object.entries(serveurs)) {
+    if (!serveur || typeof serveur !== "object") continue;
+    const ou = new Set();
+    for (const champ of ["env", "headers"]) {
+      for (const [cle, valeur] of Object.entries(serveur[champ] ?? {})) {
+        if (JETON.test(String(valeur)) || secretNomme(cle, valeur)) ou.add(`${champ}.${cle}`);
+      }
+    }
+    const args = Array.isArray(serveur.args) ? serveur.args.map(String) : [];
+    args.forEach((arg, i) => {
+      const option = arg.match(/^--?([\w-]+)=(.*)$/);
+      const entete = arg.match(/^([\w-]+)\s*:\s*(.+)$/);
+      const precedente = args[i - 1]?.match(/^--?([\w-]+)$/)?.[1];
+      if (
+        JETON.test(arg) ||
+        (option && secretNomme(option[1], option[2])) ||
+        (entete && secretNomme(entete[1], entete[2])) ||
+        (precedente && !arg.startsWith("-") && secretNomme(precedente, arg))
+      ) {
+        ou.add("args");
+      }
+    });
+    for (const champ of ["command", "url"]) {
+      const texte = String(serveur[champ] ?? "");
+      if (JETON.test(texte)) ou.add(champ);
+      for (const [, cle, valeur] of texte.matchAll(/[?&]([^=&#]+)=([^&#]*)/g)) if (secretNomme(cle, valeur)) ou.add(champ);
+    }
+    if (ou.size) trouves.push(`${nom} (${[...ou].join(", ")})`);
+  }
+  return trouves;
+}
+
+/** Le paquet que désigne un argument, sans sa version : `@scope/paquet@1.2.3`, `paquet==1.2.3`. */
+const paquetDe = (argument) => argument.replace(/(?<=.)@[^@/]*$/, "").replace(/==.*$/, "");
+
+function serveursArchives(serveurs) {
+  const trouves = [];
+  for (const [nom, serveur] of Object.entries(serveurs)) {
+    const mots = [serveur?.command, ...(Array.isArray(serveur?.args) ? serveur.args : [])].map((mot) => paquetDe(String(mot ?? "")));
+    const archive = mots.find((mot) => SERVEURS_ARCHIVES.has(mot));
+    if (archive) trouves.push(`${nom} lance ${archive}`);
+  }
+  return trouves;
+}
+
+function controlerMcp(cible, constater) {
+  const chemin = join(cible, ".mcp.json");
+  if (!existsSync(chemin)) return;
+  const config = lireJson(chemin);
+  if (!config || typeof config !== "object") {
+    constater(false, ".mcp.json se lit", "JSON invalide : aucun de ses serveurs ne se charge");
+    return;
+  }
+  const serveurs = config.mcpServers && typeof config.mcpServers === "object" ? config.mcpServers : {};
+  const secrets = secretsEnClair(serveurs);
+  constater(
+    secrets.length === 0,
+    ".mcp.json sans valeur secrète en clair (MF-006)",
+    `${secrets.join(", ")} : remplace chaque valeur par \${NOM}, lue dans l'environnement, et révoque-la si le fichier a été commité`,
+  );
+  const archives = serveursArchives(serveurs);
+  constater(
+    archives.length === 0,
+    ".mcp.json sans serveur archivé (MF-019)",
+    `${archives.join(", ")} : archivé, plus personne ne le corrige ; prends le serveur de son éditeur (Claude Code, MCP)`,
+  );
+}
+
+/* --- Veille : Node, Claude Code, kit publié ------------------------------- */
+
+/** La version majeure qu'écrit un fichier : `20`, `v20.11.0`, `20.x`, ou `lts/iron` d'après le calendrier. */
+function majeureDeNode(ecriture, calendrier = null) {
+  const texte = String(ecriture ?? "")
+    .trim()
+    .replace(/^["']|["']$/g, "");
+  const nombre = texte.match(/^v?(\d+)(?:\.|$)/);
+  if (nombre) return Number(nombre[1]);
+  const nom = texte.match(/^lts\/([a-z]+)$/i)?.[1]?.toLowerCase();
+  const trouvee = nom && Object.entries(calendrier ?? {}).find(([, entree]) => entree?.codename?.toLowerCase() === nom);
+  return trouvee ? Number(trouvee[0].slice(1)) : null;
+}
+
+/** La plus récente des LTS maintenues à cette date. */
+function ltsCourante(calendrier, aujourdhui) {
+  const maintenues = Object.entries(calendrier)
+    .filter(([, entree]) => entree?.lts && entree.lts <= aujourdhui && entree.end >= aujourdhui)
+    .map(([version, entree]) => ({ majeure: Number(version.slice(1)), fin: entree.end }));
+  return maintenues.sort((a, b) => b.majeure - a.majeure)[0] ?? null;
+}
+
+const conseilNode = (lts) => (lts ? `passe à Node ${lts.majeure} (LTS, maintenu jusqu'au ${lts.fin})` : "passe à une version LTS maintenue");
+
+/** Les versions de Node que le projet fixe : `.nvmrc`, `.node-version`, et `node-version` dans sa CI. */
+function nodeFixeParLeProjet(cible) {
+  const fixes = [];
+  for (const fichier of [".nvmrc", ".node-version"]) {
+    const chemin = join(cible, fichier);
+    if (existsSync(chemin)) fixes.push({ fichier, valeur: readFileSync(chemin, "utf8").trim().split(/\s+/)[0] });
+  }
+  const dossier = join(cible, ".github", "workflows");
+  const flux = existsSync(dossier) ? readdirSync(dossier).filter((nom) => /\.ya?ml$/.test(nom)) : [];
+  for (const nom of flux) {
+    for (const [, brut] of readFileSync(join(dossier, nom), "utf8").matchAll(/^[ \t-]*node-version:[ \t]*(\S[^\n#]*)/gm)) {
+      const valeur = brut.trim();
+      for (const v of valeur.startsWith("[") ? valeur.replace(/^\[|\]$/g, "").split(",") : [valeur]) {
+        fixes.push({ fichier: `.github/workflows/${nom}`, valeur: v.trim() });
+      }
+    }
+  }
+  return fixes;
+}
+
+function controlerNodeDuProjet({ cible, calendrier, aujourdhui, constater }) {
+  const perimees = new Set();
+  let datees = 0;
+  for (const { fichier, valeur } of nodeFixeParLeProjet(cible)) {
+    const majeure = majeureDeNode(valeur, calendrier);
+    const fin = majeure === null ? null : calendrier[`v${majeure}`]?.end;
+    if (!fin) continue;
+    datees += 1;
+    if (fin < aujourdhui) perimees.add(`${fichier} fixe Node ${majeure}, plus maintenu depuis le ${fin}`);
+  }
+  if (datees) {
+    constater(perimees.size === 0, "le projet fixe une version de Node maintenue", `${[...perimees].join(" ; ")} : ${conseilNode(ltsCourante(calendrier, aujourdhui))}`);
+  }
+}
+
+/** -1, 0 ou 1 : `2.1.40` précède `2.1.332`, ce qu'une comparaison de textes ne voit pas. */
+function comparerVersions(a, b) {
+  const [x, y] = [a, b].map((version) => version.split(".").map(Number));
+  for (let i = 0; i < Math.max(x.length, y.length); i += 1) {
+    const ecart = (x[i] ?? 0) - (y[i] ?? 0);
+    if (ecart) return Math.sign(ecart);
+  }
+  return 0;
+}
+
+/** Les fichiers du kit local qui diffèrent de la version publiée, ou `null` si elle ne se lit pas. */
+async function ecartsAuKitPublie(source, manifeste, lirePublie) {
+  const lire = (chemin) => Promise.resolve(lirePublie(chemin)).catch(() => null);
+  let publie;
+  try {
+    publie = JSON.parse((await lire("manifest.json")) ?? "");
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(publie?.fichiers)) return null;
+  const chemins = [...publie.fichiers.map((f) => f.source), ...(publie.ruleset ? [publie.ruleset] : [])];
+  const contenus = await Promise.all(chemins.map(lire));
+  if (contenus.includes(null)) return null;
+  const ecarts = JSON.stringify(publie) === JSON.stringify(manifeste) ? [] : ["manifest.json"];
+  chemins.forEach((chemin, i) => {
+    const local = join(source.locale, chemin);
+    if (!existsSync(local) || !memeTexte(readFileSync(local, "utf8"), contenus[i])) ecarts.push(chemin);
+  });
+  return ecarts;
+}
+
+/** La veille du poste : ce qui vieillit sur la machine, pas dans le projet. */
+async function veiller({ cible, source, manifeste, observations, calendrier, constater }) {
+  const majeure = majeureDeNode(observations.node);
+  const fin = calendrier?.[`v${majeure}`]?.end;
+  if (!fin) {
+    constater(null, `Node ${majeure}`, calendrier ? "absent du calendrier de maintenance de Node.js" : "calendrier de maintenance injoignable : relance le contrôle en ligne", true);
+  } else {
+    const maintenu = fin >= observations.aujourdhui;
+    constater(
+      maintenu,
+      maintenu ? `Node ${majeure} maintenu jusqu'au ${fin}` : `Node ${majeure} maintenu`,
+      `plus maintenu depuis le ${fin} : ${conseilNode(ltsCourante(calendrier, observations.aujourdhui))}`,
+      true,
+    );
+  }
+
+  // Sans garde-fous Claude Code dans le projet, sa version ne change rien au kit.
+  if (existsSync(join(cible, ".claude/settings.json"))) {
+    const version = await Promise.resolve(observations.claude()).catch(() => null);
+    if (!version) {
+      constater(null, "version de Claude Code", `introuvable sur ce poste (claude --version) : le kit demande ${CLAUDE_CODE_MINIMUM} ou plus récent`, true);
+    } else {
+      constater(
+        comparerVersions(version, CLAUDE_CODE_MINIMUM) >= 0,
+        `Claude Code ${version} (${CLAUDE_CODE_MINIMUM} ou plus récent)`,
+        `claude update : avant ${CLAUDE_CODE_MINIMUM}, les commandes que lancent les skills échappent au garde (MF-016)`,
+        true,
+      );
+    }
+  }
+
+  // Téléchargé seul, le script lit déjà le kit publié : seule une copie locale peut vieillir.
+  if (source.locale) {
+    const ecarts = await ecartsAuKitPublie(source, manifeste, observations.publie);
+    if (ecarts === null) constater(null, "kit du plugin", "kit publié injoignable : relance le contrôle en ligne pour savoir s'il est à jour", true);
+    else {
+      constater(
+        ecarts.length === 0,
+        "kit du plugin à jour",
+        `${ecarts.length} fichier(s) diffèrent de la version publiée (${ecarts.join(", ")}) : claude plugin marketplace update maedow-flow, puis claude plugin update maedow-flow@maedow-flow, puis /reload-plugins ou une nouvelle session`,
+        true,
+      );
+    }
+  }
+}
+
+/** Le rapport tel qu'il s'affiche, et le code de sortie : seuls les écarts le font échouer. */
+export function resumer(constats) {
+  const signe = (ok) => (ok === true ? "✓" : ok === false ? "✗" : "?");
+  const ligne = (c) => `  ${signe(c.ok)} ${c.libelle}${c.ok === true ? "" : `  →  ${c.conseil}`}`;
+  const lignes = ["", "Maedow Flow · contrôle", "", ...constats.filter((c) => !c.poste).map(ligne)];
+  const poste = constats.filter((c) => c.poste);
+  if (poste.length) lignes.push("", "  Ce poste", "", ...poste.map(ligne));
+  const ecarts = constats.filter((c) => c.ok === false).length;
+  const aVoir = constats.filter((c) => c.ok === null).length;
+  const bilan = ecarts ? `${ecarts} écart(s)` : aVoir ? "Aucun écart" : "Conforme";
+  lignes.push("", `${bilan}${aVoir ? `, ${aVoir} point(s) à voir` : ""}.`, "");
+  return { texte: lignes.join("\n"), code: ecarts ? 1 : 0 };
+}
+
+/* --- Observations du poste ------------------------------------------------ */
+
+/** La date du jour sur ce poste, AAAA-MM-JJ : la veille se fait à la date de celui qui la lance. */
+function dateLocale(maintenant = new Date()) {
+  return new Date(maintenant.getTime() - maintenant.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
+async function lireEnLigne(url) {
+  try {
+    const reponse = await fetch(url, { signal: AbortSignal.timeout(8_000) });
+    return reponse.ok ? await reponse.text() : null;
+  } catch {
+    return null;
+  }
+}
+
+function versionDeClaude() {
+  const essais = [["claude", ["--version"]]];
+  // Installé par npm sous Windows, claude est un script .cmd, que seul cmd.exe sait lancer.
+  if (process.platform === "win32") essais.push(["cmd.exe", ["/d", "/s", "/c", "claude --version"]]);
+  for (const [programme, args] of essais) {
+    try {
+      const sortie = execFileSync(programme, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 15_000, windowsHide: true });
+      const version = sortie.match(/\d+\.\d+\.\d+/)?.[0];
+      if (version) return version;
+    } catch {
+      // Essai suivant.
+    }
+  }
+  return null;
+}
+
+/** Ce que la veille observe sur ce poste. Chaque lecture ne se fait que si un constat en a besoin. */
+export function observer() {
+  return {
+    aujourdhui: dateLocale(),
+    node: process.version,
+    claude: async () => versionDeClaude(),
+    calendrier: async () => {
+      try {
+        return JSON.parse((await lireEnLigne(CALENDRIER_NODE)) ?? "null");
+      } catch {
+        return null;
+      }
+    },
+    publie: (chemin) => lireEnLigne(`${SITE}/templates/${cheminPublie(chemin)}`),
+  };
 }
 
 /* ------------------------------------------------------------------------ */
@@ -401,12 +1034,9 @@ async function principal() {
   }
 
   if (commande === "controler") {
-    const constats = await controler(options);
-    console.log("\nMaedow Flow · contrôle\n");
-    for (const c of constats) console.log(`  ${c.ok ? "✓" : "✗"} ${c.libelle}${c.ok ? "" : `  →  ${c.conseil}`}`);
-    const ecarts = constats.filter((c) => !c.ok).length;
-    console.log(`\n${ecarts ? `${ecarts} écart(s).` : "Conforme."}\n`);
-    process.exitCode = ecarts ? 1 : 0;
+    const { texte, code } = resumer(await controler({ ...options, observations: observer() }));
+    console.log(texte);
+    process.exitCode = code;
     return;
   }
 

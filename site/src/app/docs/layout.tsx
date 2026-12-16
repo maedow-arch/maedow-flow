@@ -13,7 +13,7 @@ const ONGLETS = [
   { title: "Manifeste", url: "/docs", description: "Le problème, les six principes, les rôles" },
   { title: "Démarrer", url: "/docs/demarrer", description: "Préparer une machine, lancer ou adopter un projet" },
   { title: "Cycle", url: "/docs/cycle", description: "Cinq phases, cinq portes, quatre paliers" },
-  { title: "Règles", url: "/docs/regles", description: "MF-001 à MF-018, et ce qui les fait respecter" },
+  { title: "Règles", url: "/docs/regles", description: "MF-001 à MF-019, et ce qui les fait respecter" },
   { title: "Claude Code", url: "/docs/claude-code", description: "Où vit chaque consigne, le moteur de skills" },
   { title: "Plateformes", url: "/docs/plateformes", description: "Web, mobile, desktop" },
   { title: "Design", url: "/docs/design", description: "La direction visuelle, avant le premier écran" },

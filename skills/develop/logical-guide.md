@@ -75,7 +75,7 @@ Not a final checklist, built into every phase, enforced here:
 
 ## Report
 
-Lead with the headline, then Next, then a Heads up only if there is one (per `docs/conventions.md`). The built files, data model, endpoints, and config are in the code and the spec; don't reprint them. Template:
+Lead with the headline, then Next, then a Heads up only if there is one. The built files, data model, endpoints, and config are in the code and the spec; don't reprint them. Template:
 
 ```
 **Built <feature>: <one line, e.g. "votes API + one-vote invariant, migration applied and schema live">.**
