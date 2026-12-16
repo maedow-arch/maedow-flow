@@ -8,8 +8,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-/** Le dépôt d'où viennent les neuf skills du cycle (MIT) : un signal, plus une dépendance. */
-export const AMONT = "JavaScript-Mastery-Pro/skills";
+/** Le dépôt d'où viennent les neuf skills du cycle (MIT) : un signal, plus une dépendance. Anciennement JavaScript-Mastery-Pro/skills. */
+export const AMONT = "jsmastery-pro/skills";
 
 /** Suivis pour leurs versions, même quand rien ne les fige : leur comportement porte le kit. */
 export const SUIVIS = ["skills"];
