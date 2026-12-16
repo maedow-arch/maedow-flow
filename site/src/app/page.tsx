@@ -114,6 +114,11 @@ const AGENTS = [
 /* Des réponses réelles, reformulées en question : le corpus et le README, jamais inventés. */
 const QUESTIONS = [
   {
+    question: "Que fait Maedow Flow ?",
+    reponse:
+      "Il ne rend pas l'agent plus intelligent : il lui donne un ordre de travail. Les choix coûteux à défaire s'écrivent avant la première ligne, l'application grandit par lots vérifiés sur ce qui tourne, et les règles sans exception deviennent des hooks et des contrôles de CI plutôt que des consignes qu'un agent peut oublier. Concrètement : un workflow écrit, neuf skills qui le suivent, et un kit installé dans ton projet sans rien écraser.",
+  },
+  {
     question: "Maedow Flow choisit-il la stack à ma place ?",
     reponse:
       "Non. Ce n'est pas un générateur d'application : il fournit des défauts éprouvés que /architect discute projet par projet.",
