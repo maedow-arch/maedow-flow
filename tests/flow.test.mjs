@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { CLAUDE_CODE_MINIMUM, SITE, actualiser, cheminPublie, composerVerify, controler, installer, resumer, versionsFigees } from "../scripts/flow.mjs";
+import { CLAUDE_CODE_MINIMUM, SITE, actualiser, cheminPublie, composerVerify, controler, installer, proteger, resumer, versionsFigees } from "../scripts/flow.mjs";
 
 // controler lit le verrou global de `npx skills` dans le dossier personnel :
 // les tests ne doivent pas dépendre des skills installés sur la machine.
@@ -734,4 +734,76 @@ test("controler ne parle des versions du kit que si un fichier du kit en fige", 
   const dossier = projet();
   const constats = await controler({ cible: dossier });
   assert.equal(constats.some((c) => c.libelle.startsWith("les versions que fige le kit")), false);
+});
+
+/** Un faux `gh` : il note chaque appel et rejoue la réponse prévue pour son chemin. */
+function faussesApi(reponses = {}) {
+  const appels = [];
+  const executer = (_cible, args) => {
+    const chemin = args.find((a) => a.startsWith("repos/"));
+    const methode = args.includes("--method") ? args[args.indexOf("--method") + 1] : "GET";
+    appels.push(`${methode} ${chemin}`);
+    const reponse = reponses[`${methode} ${chemin}`];
+    if (reponse instanceof Error) throw reponse;
+    return reponse ?? "";
+  };
+  return { appels, executer };
+}
+
+function refusGitHub(code) {
+  return Object.assign(new Error("Command failed: gh api"), { stderr: `gh: HTTP ${code}\n` });
+}
+
+test("proteger pose le ruleset, puis allume les alertes et les correctifs de sécurité de Dependabot, dans cet ordre", async () => {
+  const api = faussesApi({ "GET repos/{owner}/{repo}/rulesets": "[]" });
+  const resultat = await proteger({ cible: projet(), executer: api.executer });
+
+  assert.equal(resultat.ok, true);
+  assert.deepEqual(api.appels, [
+    "GET repos/{owner}/{repo}/rulesets",
+    "POST repos/{owner}/{repo}/rulesets",
+    "PUT repos/{owner}/{repo}/vulnerability-alerts",
+    "PUT repos/{owner}/{repo}/automated-security-fixes",
+  ]);
+  assert.match(resultat.message, /Ruleset « Maedow Flow » créé/);
+  assert.match(resultat.message, /Dependabot signale les failles/);
+});
+
+test("proteger met à jour le ruleset existant au lieu d'en créer un second", async () => {
+  const api = faussesApi({ "GET repos/{owner}/{repo}/rulesets": JSON.stringify([{ id: 42, name: "Maedow Flow" }]) });
+  const resultat = await proteger({ cible: projet(), executer: api.executer });
+
+  assert.equal(resultat.ok, true);
+  assert.ok(api.appels.includes("PUT repos/{owner}/{repo}/rulesets/42"));
+  assert.ok(!api.appels.includes("POST repos/{owner}/{repo}/rulesets"));
+});
+
+test("proteger allume la sécurité de Dependabot même quand GitHub refuse le ruleset (dépôt privé, compte gratuit)", async () => {
+  const api = faussesApi({ "GET repos/{owner}/{repo}/rulesets": "[]", "POST repos/{owner}/{repo}/rulesets": refusGitHub(403) });
+  const resultat = await proteger({ cible: projet(), executer: api.executer });
+
+  assert.equal(resultat.ok, false);
+  assert.match(resultat.message, /refuse les rulesets/);
+  assert.match(resultat.message, /Dependabot signale les failles/);
+  assert.ok(api.appels.includes("PUT repos/{owner}/{repo}/automated-security-fixes"));
+});
+
+test("proteger dit quand les alertes de Dependabot sont refusées, et ne tente pas les correctifs qui en dépendent", async () => {
+  const api = faussesApi({ "GET repos/{owner}/{repo}/rulesets": "[]", "PUT repos/{owner}/{repo}/vulnerability-alerts": refusGitHub(404) });
+  const resultat = await proteger({ cible: projet(), executer: api.executer });
+
+  assert.equal(resultat.ok, false);
+  assert.match(resultat.message, /Ruleset « Maedow Flow » créé/);
+  assert.match(resultat.message, /refusé vulnerability-alerts \(gh: HTTP 404\)/);
+  assert.ok(!api.appels.includes("PUT repos/{owner}/{repo}/automated-security-fixes"));
+});
+
+test("proteger s'arrête net quand gh est introuvable", async () => {
+  const absent = Object.assign(new Error("spawnSync gh ENOENT"), { code: "ENOENT" });
+  const api = faussesApi({ "GET repos/{owner}/{repo}/rulesets": absent });
+  const resultat = await proteger({ cible: projet(), executer: api.executer });
+
+  assert.equal(resultat.ok, false);
+  assert.match(resultat.message, /gh\) est introuvable/);
+  assert.deepEqual(api.appels, ["GET repos/{owner}/{repo}/rulesets"]);
 });
