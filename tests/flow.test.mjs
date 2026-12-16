@@ -180,15 +180,15 @@ test("controler signale une CI du kit sans lockfile à la racine, et dit où son
   }
 
   const rapport = await installer({ cible: dossier });
-  assert.ok(rapport.notes.some((n) => n.startsWith("CI : ") && n.includes("studio/package-lock.json")));
+  assert.ok(rapport.notes.some((n) => n.startsWith("ci.yml : ") && n.includes("studio/package-lock.json")));
   const constat = (await controler({ cible: dossier })).find((c) => c.libelle === libelle);
   assert.equal(constat.ok, false);
-  assert.match(constat.conseil, /^studio\/package-lock\.json, web\/package-lock\.json, mais aucun à la racine/);
+  assert.match(constat.conseil, /^studio\/package-lock\.json, web\/package-lock\.json existent, mais aucun lockfile à la racine/);
   assert.doesNotMatch(constat.conseil, /node_modules|\.cache/);
 
   // Un lockfile d'un gestionnaire que la CI du kit ignore n'y suffit pas.
   writeFileSync(join(dossier, "yarn.lock"), "\n");
-  assert.match((await controler({ cible: dossier })).find((c) => c.libelle === libelle).conseil, /^yarn\.lock : la CI du kit n'installe qu'avec npm ou pnpm/);
+  assert.match((await controler({ cible: dossier })).find((c) => c.libelle === libelle).conseil, /^la CI du kit n'installe qu'avec npm ou pnpm, pas avec yarn\.lock/);
 });
 
 test("controler admet une CI du kit qui a son lockfile, ou une CI que le projet a adaptée", async () => {
@@ -197,7 +197,7 @@ test("controler admet une CI du kit qui a son lockfile, ou une CI que le projet 
     const dossier = projet();
     writeFileSync(join(dossier, lockfile), "{}\n");
     const rapport = await installer({ cible: dossier });
-    assert.ok(!rapport.notes.some((n) => n.startsWith("CI : ")), lockfile);
+    assert.ok(!rapport.notes.some((n) => n.startsWith("ci.yml : ")), lockfile);
     assert.equal((await controler({ cible: dossier })).find((c) => c.libelle === libelle).ok, true, lockfile);
   }
 

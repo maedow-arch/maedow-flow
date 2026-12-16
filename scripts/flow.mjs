@@ -165,7 +165,7 @@ function lockfileDeLaCi(cible) {
   if (LOCKFILES_DE_LA_CI.some((f) => existsSync(join(cible, f)))) return null;
   const etrangers = LOCKFILES.filter((f) => existsSync(join(cible, f)));
   if (etrangers.length) {
-    return `${etrangers.join(", ")} : la CI du kit n'installe qu'avec npm ou pnpm ; adapte son étape Installation à ce gestionnaire`;
+    return `la CI du kit n'installe qu'avec npm ou pnpm, pas avec ${etrangers.join(", ")} ; adapte son étape Installation à ce gestionnaire`;
   }
   let dossiers = [];
   try {
@@ -175,15 +175,15 @@ function lockfileDeLaCi(cible) {
   }
   const enDessous = dossiers.flatMap((d) => LOCKFILES.filter((f) => existsSync(join(cible, d.name, f))).map((f) => `${d.name}/${f}`)).sort();
   if (enDessous.length) {
-    return `${enDessous.join(", ")}, mais aucun à la racine : adapte l'étape Installation de ci.yml (npm ci --prefix <dossier>, cache-dependency-path) et lance les contrôles de chaque dossier`;
+    return `${enDessous.join(", ")} existent, mais aucun lockfile à la racine ; adapte l'étape Installation de ci.yml (npm ci --prefix <dossier>, cache-dependency-path) et lance les contrôles de chaque dossier`;
   }
-  return "aucun lockfile à la racine : npm install crée package-lock.json, à versionner, sans quoi npm ci et le cache de setup-node échouent";
+  return "aucun lockfile à la racine ; npm install crée package-lock.json, à versionner, sans quoi npm ci et le cache de setup-node échouent";
 }
 
 /** CLAUDE.md doit importer AGENTS.md : Claude Code ne lit que lui. */
 const importeAgents = (texte) => /^[ \t]*@(\.\/)?AGENTS\.md[ \t]*$/m.test(texte);
 const CONSEIL_CLAUDE =
-  "Claude Code ne lit que CLAUDE.md, et celui-ci n'importe pas AGENTS.md : déplace son contenu dans AGENTS.md, puis remplace-le par le pointeur du kit (/audit propose ce déplacement)";
+  "il n'importe pas AGENTS.md, que Claude Code ne lit donc jamais ; déplace son contenu dans AGENTS.md, puis remplace-le par le pointeur du kit (/audit propose ce déplacement)";
 
 const lancer = (pm, script) => (pm === "yarn" ? `yarn ${script}` : `${pm} run ${script}`);
 
@@ -278,10 +278,10 @@ export async function installer({ cible, depuis }) {
   // Laissés en place, ces deux fichiers peuvent défaire le kit sans bruit.
   const claude = join(cible, "CLAUDE.md");
   if (rapport.laisses.includes("CLAUDE.md") && !importeAgents(readFileSync(claude, "utf8"))) {
-    rapport.notes.push(`CLAUDE.md existait : ${CONSEIL_CLAUDE}.`);
+    rapport.notes.push(`CLAUDE.md existait déjà, et ${CONSEIL_CLAUDE}.`);
   }
   const lockfile = lockfileDeLaCi(cible);
-  if (lockfile) rapport.notes.push(`CI : ${lockfile}.`);
+  if (lockfile) rapport.notes.push(`ci.yml : ${lockfile}.`);
 
   if (estDepotGit(cible)) {
     git(cible, "config", "core.hooksPath", ".githooks");
