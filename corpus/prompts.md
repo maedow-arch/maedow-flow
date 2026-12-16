@@ -28,9 +28,15 @@ L'étape Direction de [Design](design.md#létape-direction), une fois le brief �
 Voici le brief du projet : <pour qui, plateforme, trois à cinq mots, « ne doit
 pas ressembler à »>. Et les références retenues, chacune avec ce qu'on lui prend :
 <références>. Propose deux ou trois directions visuelles distinctes. Pour
-chacune : une ligne qui dit le raisonnement, la palette par rôle, les polices et
-leur échelle, les rayons et la profondeur, montrées sur les deux écrans clés du
-produit. Ne copie ni les textes, ni les images, ni la marque des références.
+chacune, d'abord un plan court : quatre à six couleurs nommées par leur rôle,
+en hexadécimal ; les polices et ce qu'elles portent ; un croquis ASCII de la
+mise en page ; deux ou trois principes. Relis ensuite chaque plan contre les
+looks par défaut de la page Design de Maedow Flow
+(https://maedow-flow.vercel.app/docs/design) : dis lesquels la direction évite,
+lesquels elle assume et pourquoi, et reprends ce que tu aurais proposé pour
+n'importe quel projet voisin. Puis montre chaque direction sur les deux écrans
+clés du produit, avec ses rayons et sa profondeur, et une ligne qui dit le
+raisonnement. Ne copie ni les textes, ni les images, ni la marque des références.
 N'écris aucun code d'écran : je choisis d'abord.
 ```
 
@@ -39,9 +45,10 @@ Puis, une fois la direction choisie :
 ```text
 Écris DESIGN.md à la racine avec la direction <choisie>, à partir du modèle
 https://maedow-flow.vercel.app/templates/DESIGN.md : les tokens en en-tête, la
-prose dans les sections du format. Lance le lint du format et corrige chaque
-erreur. Puis déclare ces tokens dans les fichiers de style du projet, et rien
-d'autre : aucun écran dans ce lot.
+prose dans les sections du format. Inscris chaque look par défaut que la
+direction assume sous Do's and Don'ts, avec sa raison. Lance le lint du format
+et corrige chaque erreur. Puis déclare ces tokens dans les fichiers de style du
+projet, et rien d'autre : aucun écran dans ce lot.
 ```
 
 Le point important : l'agent **propose** et l'humain **choisit**. Avec une seule proposition, on valide par défaut au lieu de choisir ([MF-018](regles.md#mf-018--le-design-se-décide-avant-lécran)).

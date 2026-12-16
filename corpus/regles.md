@@ -1,6 +1,6 @@
 # Règles
 
-Dix-huit règles, chacune avec un code stable. Une revue, un commit ou un message d'erreur cite le code (`MF-007`), jamais le titre : un titre se réécrit, un code ne bouge pas.
+Dix-neuf règles, chacune avec un code stable. Une revue, un commit ou un message d'erreur cite le code (`MF-007`), jamais le titre : un titre se réécrit, un code ne bouge pas.
 
 Chaque règle dit ce qui la fait respecter, et la distinction compte :
 
@@ -22,12 +22,13 @@ Chaque règle dit ce qui la fait respecter, et la distinction compte :
 | MF-010 | Fini veut dire prouvé | skill |
 | MF-011 | Un regard neuf avant de fusionner | skill |
 | MF-012 | Un bug se reproduit avant de se corriger | skill |
-| MF-013 | La documentation se consulte, elle ne se suppose pas | revue |
+| MF-013 | La documentation se consulte, elle ne se suppose pas | skill, revue |
 | MF-014 | Pas de brique sans goulot mesuré | revue |
 | MF-015 | Le contexte durable vit dans `AGENTS.md` | skill |
 | MF-016 | L'irréversible se confirme | machine |
 | MF-017 | Écrire juste | machine, revue |
-| MF-018 | Le design se décide avant l'écran | machine, revue |
+| MF-018 | Le design se décide avant l'écran | machine, skill, revue |
+| MF-019 | Ce qui entre dans l'agent se lit d'abord | machine, skill, revue |
 
 ## MF-001 · Décider avant de construire
 
@@ -85,7 +86,7 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 
 **Pourquoi.** Un secret lu par l'agent finit dans une transcription, un journal ou un commit. Un secret poussé sur un distant est compromis, même sur un dépôt privé, même retiré au commit suivant.
 
-**Tenue par.** Les règles `deny` de `.claude/settings.json`, le `.gitignore`, et le scan de secrets de la CI.
+**Tenue par.** Les règles `deny` de `.claude/settings.json`, le `.gitignore`, et le scan de secrets de la CI. `/flow controler` signale en plus une valeur secrète écrite en clair dans `.mcp.json`.
 
 **Si ça arrive.** Révoquer et régénérer le secret d'abord, nettoyer l'historique ensuite. Dans cet ordre.
 
@@ -135,7 +136,7 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 
 **Pourquoi.** Une correction qu'on ne sait pas expliquer est un bug qu'on n'a pas encore trouvé.
 
-**Tenue par.** `/debug`, puis `/test`.
+**Tenue par.** `/diagnose`, puis `/test`.
 
 ## MF-013 · La documentation se consulte, elle ne se suppose pas
 
@@ -143,7 +144,7 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 
 **Pourquoi.** La connaissance d'un modèle a une date. Les bibliothèques, non : une API renommée ou dépréciée produit un code qui compile parfois, et qui échoue en silence.
 
-**Tenue par.** La revue. C'est une règle de discipline, et elle est fragile.
+**Tenue par.** `/develop` consulte la documentation avant d'employer une API que le code n'utilise pas encore, `/test` avant d'écrire la configuration d'un outil, `/diagnose` avant de bâtir une hypothèse sur l'erreur d'une bibliothèque. Ailleurs, la revue. Rien ne refuse un code écrit de mémoire : la règle reste fragile.
 
 ## MF-014 · Pas de brique sans goulot mesuré
 
@@ -159,7 +160,7 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 
 **Pourquoi.** Tous les outils lisent `AGENTS.md`. Un contexte trop long dilue l'attention de l'agent ; un contexte périmé l'induit en erreur, ce qui est pire que pas de contexte.
 
-**Tenue par.** `/audit` le crée, `/sync` le maintient après chaque lot.
+**Tenue par.** `/audit` le crée, `/sync` le maintient après chaque lot. `/flow controler` signale un `AGENTS.md` de plus de 200 lignes, un fichier qu'il cite et qui n'existe plus, et une commande sans script dans `package.json`.
 
 ## MF-016 · L'irréversible se confirme
 
@@ -167,7 +168,7 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 
 **Pourquoi.** Une confirmation coûte trois secondes. Une perte de données, une réécriture d'historique partagé ou un garde-fou désactivé coûtent des heures, parfois tout.
 
-**Tenue par.** Le hook `.claude/hooks/garde.mjs`, qui répond « demander » ou « refuser » avant l'exécution.
+**Tenue par.** Le hook `.claude/hooks/garde.mjs`, qui répond « demander » ou « refuser » avant l'exécution d'une commande de l'agent, et bloque les mêmes commandes quand un skill les lance en se chargeant.
 
 ## MF-017 · Écrire juste
 
@@ -183,6 +184,14 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 
 **Pourquoi.** Un agent sans direction en invente une à chaque écran : le produit finit par ressembler à tous les autres, et à aucun de ses propres écrans. Choisir entre deux directions écrites coûte une heure ; harmoniser trente écrans construits sans elles coûte une refonte.
 
-**Tenue par.** La CI du kit, dès que `DESIGN.md` existe : le lint de son format, puis `.github/scripts/design.mjs`, qui refuse toute couleur du code absente de sa palette ([Design](design.md#le-contrôle-des-couleurs)). Le reste est à la revue : que `DESIGN.md` existe à partir du palier `Alpha`, et qu'aucune taille, aucun espacement ni aucune durée ne soient écrits en dur hors de ses tokens.
+**Tenue par.** La CI du kit, dès que `DESIGN.md` existe : le lint de son format, puis `.github/scripts/design.mjs`, qui refuse toute couleur du code absente de sa palette ([Design](design.md#le-contrôle-des-couleurs)). `/develop` s'arrête avant un écran quand le fichier manque à partir du palier `Alpha`, et ne le modifie jamais au détour d'une feature. Le reste est à la revue : que `DESIGN.md` existe à partir du palier `Alpha`, et qu'aucune taille, aucun espacement ni aucune durée ne soient écrits en dur hors de ses tokens.
 
 **Exception.** Le palier `Prototype`, et les projets sans interface.
+
+## MF-019 · Ce qui entre dans l'agent se lit d'abord
+
+**Règle.** Un skill, un plugin ou un serveur MCP tiers vient de son éditeur, se lit avant d'entrer dans le projet, s'installe à une version figée et se relit à chaque mise à jour. Le lire, c'est y chercher ce qu'il peut exécuter sans te demander : les outils que son `allowed-tools` pré-autorise, ses commandes injectées, ses hooks, ses scripts, et tout ce qui télécharge puis exécute.
+
+**Pourquoi.** Ce que l'agent charge, il le suit avec tes droits. Les outils qu'un skill pré-autorise s'exécutent sans invite pendant le tour qui l'invoque ; ses commandes injectées s'exécutent avant même que le modèle le lise ; ses hooks restent actifs jusqu'à ce que tu quittes la conversation. Un plugin ou un serveur MCP exécute du code sur ton poste. Et un nom ne prouve rien : un paquet qui porte le nom d'un éditeur n'est pas le sien tant que l'éditeur ne le dit pas. Une version figée garantit que ce qui tourne est ce que tu as lu.
+
+**Tenue par.** `/architect`, `/audit` et `/sync` lisent un skill avant de te le proposer, te montrent ce qu'il peut exécuter, et te laissent lancer toi-même sa commande d'installation figée ; aucun skill du cycle n'installe un skill tiers lui-même. `/flow controler` signale un skill du projet qui télécharge puis exécute, un skill tiers qui peut exécuter sans demander, un `skills-lock.json` non versionné et un serveur MCP archivé. Le hook `.claude/hooks/garde.mjs` demande ta confirmation avant que l'agent lance `npx skills add` sans commit figé, avec `-y` ou `--all`, ou `npx skills update` : rien n'entre sans toi. Le reste est à la revue, avec les dix contrôles de [Claude Code](claude-code.md#skills-plugins-et-serveurs-tiers) ; un plugin ou un serveur MCP n'a pas encore de garde.

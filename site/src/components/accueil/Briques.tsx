@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
  * colonnes, les largeurs remplissent quatre lignes pleines.
  */
 
-const SKILLS = ["/scope", "/architect", "/develop", "/check", "/test", "/debug", "/sync", "/audit", "/document", "/flow"];
+const SKILLS = ["/scope", "/architect", "/develop", "/check", "/test", "/diagnose", "/sync", "/audit", "/document", "/flow"];
 const REGLES = Array.from({ length: 18 }, (_, i) => `MF-${String(i + 1).padStart(3, "0")}`);
 
 /** Un extrait de DESIGN.md : chaque couleur nommée par son rôle, la pastille tirée des jetons du site. */
@@ -78,7 +78,7 @@ export function Briques() {
       <Carte
         nom="Les règles"
         url="/docs/regles"
-        texte="Dix-huit règles codées, chacune avec ce qui la fait respecter."
+        texte="Dix-neuf règles codées, chacune avec ce qui la fait respecter."
         visuel={
           <ul className="grid grid-cols-3 gap-1.5">
             {REGLES.slice(0, 9).map((r) => (

@@ -114,9 +114,9 @@ const QUESTIONS = [
       "Non. Ce n'est pas un générateur d'application : il fournit des défauts éprouvés que /architect discute projet par projet.",
   },
   {
-    question: "Remplace-t-il les skills de Claude Code ?",
+    question: "D'où viennent ses skills ?",
     reponse:
-      "Non. Les skills de JavaScript-Mastery-Pro sont le moteur ; Maedow Flow les ordonne et comble ce qu'ils ne couvrent pas : les règles non négociables, les garde-fous mécaniques, les défauts de plateforme.",
+      "Du plugin lui-même. Les neuf skills du cycle, de /scope à /diagnose, sont repris de jsmastery-pro/skills sous licence MIT, puis tenus aux règles de Maedow Flow : une seule installation, et des skills qui se lisent, se testent et se corrigent dans le même dépôt que le workflow.",
   },
   {
     question: "Les règles sont-elles figées ?",
@@ -494,8 +494,7 @@ export default function Accueil() {
                     className="mt-5"
                     titre="Une fois par machine"
                     texte={`/plugin marketplace add maedow-arch/maedow-flow#main
-/plugin install maedow-flow@maedow-flow
-npx skills add JavaScript-Mastery-Pro/skills`}
+/plugin install maedow-flow@maedow-flow`}
                   />
                   <p className="mt-4 text-sm text-fd-muted-foreground">
                     Le skill <code>/flow</code> installe le kit,{" "}

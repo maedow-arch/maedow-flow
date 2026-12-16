@@ -3,7 +3,7 @@
 # Il se remplit à la fin de l'étape Direction, une fois la direction choisie
 # par l'humain : https://maedow-flow.vercel.app/docs/design
 # Les tokens font foi. Toute valeur ci-dessous est un exemple neutre à remplacer.
-# Contrôles : npx @google/design.md lint DESIGN.md, puis
+# Contrôles : npx @google/design.md@0.5.0 lint DESIGN.md, puis
 # node .github/scripts/design.mjs (aucune couleur du code hors de cette palette).
 version: alpha
 name: <Nom du projet>
@@ -11,6 +11,9 @@ description: <La direction en une phrase.>
 colors:
   # Chaque couleur porte un rôle, jamais une teinte. `primary` est exigée
   # par le format : c'est la couleur de l'action principale.
+  # Avec un mode sombre, les rôles qui changent selon le mode (fond, surface,
+  # texte, bordure) passent dans deux groupes, `light:` et `dark:`
+  # (`{colors.dark.background}`) ; ceux qui ne changent pas restent ici.
   primary: "#1F5FD1"
   on-primary: "#FFFFFF"
   background: "#FBFBFA"
@@ -49,6 +52,21 @@ rounded:
   sm: 6px
   md: 12px
   full: 9999px
+motion:
+  # Nommés par ce qu'ils animent, jamais par leur vitesse. La réduction des
+  # animations demandée par le système se décrit dans la prose.
+  state-change:
+    duration: 100ms
+    delay: 0ms
+    timingFunction: ease-out
+  surface-enter:
+    duration: 250ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.2, 0, 0, 1)
+  surface-exit:
+    duration: 150ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.3, 0, 1, 1)
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
@@ -76,7 +94,7 @@ components:
 
 ## Colors
 
-<Pour chaque rôle, quand l'employer. Préciser le mode sombre s'il existe.>
+<Pour chaque rôle, quand l'employer. Le mode sombre, s'il existe : les rôles qui changent selon le mode, groupés sous `light` et `dark` dans l'en-tête, et les contrastes vérifiés dans les deux.>
 
 ## Typography
 
@@ -96,7 +114,7 @@ components:
 
 ## Motion & Micro-interaction
 
-<Ce qui bouge, pourquoi, et ce qui se passe quand le système demande moins d'animation.>
+<Ce qui bouge et pourquoi, avec les tokens `motion` de l'en-tête ; ce qui se passe quand le système demande moins d'animation.>
 
 - **Rapide** : <120 ms, ease-out>, pour une réponse à un geste.
 - **Standard** : <220 ms, ease-in-out>, pour une transition d'écran ou de panneau.
