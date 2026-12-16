@@ -66,7 +66,7 @@ Spec 0002 · code (filled by /develop)
 
 ### 4. Design system & UI foundation · needs a decision
 Visual language, layout primitives, and base components so the flows feel cohesive and accessible.
-**Done when:** `design.md` covers type/color/spacing/components, and base components handle focus and keyboard.
+**Done when:** `DESIGN.md` is validated by the engineer, lint clean, and covers type/color/spacing/components, and base components handle focus and keyboard.
 - [ ] Design it (spec): `/architect design system & UI foundation`
 
 ## Slice 1: Core standup loop
