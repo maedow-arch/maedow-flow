@@ -384,7 +384,7 @@ export async function controler({ cible, depuis, maison = homedir(), observation
   constater(
     anciens.length === 0,
     "les skills du cycle viennent du plugin, pas de l'ancien moteur",
-    `${anciens.join(", ")} viennent de ${ANCIEN_MOTEUR} : npx skills remove -g ${ANCIEN_MOTEUR} (sans -g pour un projet)`,
+    `${anciens.join(", ")} viennent de ${ANCIEN_MOTEUR} : npx skills remove -g ${anciens.join(" ")} (sans -g pour un projet ; la commande prend des noms de skills, pas une source)`,
   );
 
   const calendrier = observations ? await Promise.resolve(observations.calendrier()).catch(() => null) : null;
