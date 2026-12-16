@@ -81,7 +81,7 @@ Monorepo: run the specific affected app, not the repo root. Find the workspace t
 In order:
 1. A project run skill / documented command: a project specific "run/start" skill, then `AGENTS.md`, then `package.json` scripts (`dev`, `start`), `Makefile`, `Procfile`, `docker-compose`. Prefer what the project already uses.
 2. Built in patterns by project type if nothing is documented:
-   - Web app → start the dev server, then drive the route: prefer a connected browser automation MCP (real navigation, clicks, form submits, screenshots); else your agent's own browser tool; else, headless, request the route over HTTP and check the returned HTML plus a boot check (server starts, health route responds).
+   - Web app → start the dev server, then drive the route: prefer a connected browser automation MCP (Playwright MCP: real navigation, clicks, form submits, the page read as accessibility snapshots; Chrome DevTools MCP for the console, network and performance traces; pinned, isolated, telemetry free setup at https://maedow-flow.vercel.app/docs/plateformes#web); else your agent's own browser tool; else, headless, request the route over HTTP and check the returned HTML plus a boot check (server starts, health route responds).
    - API / backend → start the server, hit the endpoint (curl/HTTP client).
    - CLI → run the command with representative arguments.
    - Library → exercise the public API via a tiny scratch script or the REPL.

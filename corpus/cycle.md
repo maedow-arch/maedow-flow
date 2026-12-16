@@ -66,7 +66,7 @@ La boucle, une feature à la fois. Chaque étape a sa commande, et sa porte.
 
 Les étapes 4 à 6 suivent le palier de la feature (tableau ci-dessus). L'étape 7 et les suivantes ne se sautent jamais.
 
-Une feature qui ajoute un écran se construit avec les tokens de `DESIGN.md`, et écrit ses états (vide, chargement, erreur, hors ligne) dans ses critères d'acceptation : `/check verify` les constate comme les autres ([Design](design.md#les-états-dun-écran)).
+Une feature qui ajoute un écran se construit avec les tokens de `DESIGN.md`, et écrit ses états (vide, chargement, erreur, hors ligne) dans ses critères d'acceptation : `/check verify` les constate comme les autres ([Design](design.md#les-états-dun-écran)). Sur le web, l'étape 4 se joue dans un vrai navigateur que l'agent conduit, et un bogue qu'elle trouve devient d'abord un test qui échoue ([Plateformes](plateformes.md#web)).
 
 **Si une étape échoue** : `/diagnose` pour un comportement faux, retour à `/architect` si l'échec révèle une mauvaise décision plutôt qu'une erreur de code. Corriger le code d'une mauvaise décision, c'est payer deux fois.
 
