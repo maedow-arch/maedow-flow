@@ -61,7 +61,7 @@ Le kit pose `.claude/settings.json` :
 
 ## Hooks
 
-Le kit en installe un, `.claude/hooks/garde.mjs`, qui s'exécute avant chaque commande shell de l'agent :
+Le kit en installe un, `.claude/hooks/garde.mjs`, qui s'exécute avant chaque commande shell de l'agent, et avant chaque commande qu'un skill lance en se chargeant (une ligne `` !`commande` `` de son `SKILL.md`) :
 
 | Commande | Décision | Règle |
 | :--- | :--- | :--- |
@@ -72,6 +72,8 @@ Le kit en installe un, `.claude/hooks/garde.mjs`, qui s'exécute avant chaque co
 | `git push --force-with-lease`, `git reset --hard`, `git clean -f` | demande | MF-016 |
 | `rm -rf`, `Remove-Item -Recurse` | demande | MF-016 |
 | `DROP`, `TRUNCATE`, suppression de branche distante | demande | MF-016 |
+
+Sur une commande lancée par un skill, « demande » vaut refus : un skill n'a pas à lancer un `git reset --hard` au moment où il se charge. Ce second branchement (l'événement `PreSkillShellCommand`) demande Claude Code 2.1.332 ou plus récent ; une version antérieure l'ignore et affiche un avertissement. Si le garde tombe en panne, la commande passe, sur les deux branchements : les hooks git et le ruleset tiennent derrière lui.
 
 Un formatage automatique après chaque modification est un bon ajout par projet, à condition de ne formater **que** le fichier modifié : formater tout le dépôt à chaque édition noie le diff et ralentit tout.
 

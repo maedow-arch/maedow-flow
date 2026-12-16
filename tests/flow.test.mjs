@@ -148,6 +148,38 @@ test("controler signale une CI qui ne contrôle pas un DESIGN.md présent, et se
   assert.equal((await controler({ cible: dossier })).find((c) => c.libelle === libelle).ok, true);
 });
 
+test("controler signale un settings.json d'avant le garde des skills, sans l'écraser", async () => {
+  const agent = "le garde juge les commandes de l'agent (MF-003, MF-016)";
+  const skills = "le garde juge les commandes que lancent les skills (MF-016)";
+  const dossier = projet();
+  const reglages = join(dossier, ".claude", "settings.json");
+  const kit = JSON.parse(readFileSync(new URL("../templates/.claude/settings.json", import.meta.url), "utf8"));
+  const verdict = async (libelle) => (await controler({ cible: dossier })).find((c) => c.libelle === libelle)?.ok;
+
+  // Sans settings.json, c'est le constat du fichier manquant qui parle.
+  assert.equal(await verdict(skills), undefined);
+
+  // Un settings.json posé avant ce branchement : installer le laisse en place.
+  mkdirSync(join(dossier, ".claude"), { recursive: true });
+  const ancien = { ...kit, hooks: { PreToolUse: kit.hooks.PreToolUse } };
+  writeFileSync(reglages, `${JSON.stringify(ancien, null, 2)}\n`);
+  await installer({ cible: dossier });
+  assert.deepEqual(JSON.parse(readFileSync(reglages, "utf8")), ancien);
+  assert.equal(await verdict(agent), true);
+  assert.equal(await verdict(skills), false);
+
+  // Un settings.json sans aucun garde, ou illisible.
+  writeFileSync(reglages, '{ "permissions": {} }\n');
+  assert.equal(await verdict(agent), false);
+  writeFileSync(reglages, "{ pas du json");
+  assert.equal(await verdict(skills), false);
+
+  // Le bloc du kit recopié : les deux constats passent.
+  writeFileSync(reglages, `${JSON.stringify(kit, null, 2)}\n`);
+  assert.equal(await verdict(agent), true);
+  assert.equal(await verdict(skills), true);
+});
+
 test("le plugin ne fige pas sa version : chaque commit de main est une mise à jour", () => {
   // Claude Code garde l'utilisateur sur sa copie en cache tant que la version
   // déclarée ne change pas. Figée, elle bloque toutes les mises à jour.

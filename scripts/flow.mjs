@@ -101,6 +101,24 @@ function lirePackage(cible) {
   return { chemin, donnees: JSON.parse(brut), indentation };
 }
 
+/** Un JSON illisible vaut absent : le constat qui en dépend le signalera. */
+function lireJson(chemin) {
+  try {
+    return JSON.parse(readFileSync(chemin, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/** Vrai si l'une des entrées d'un événement de hook lance le garde du kit. */
+function gardeBranche(entrees) {
+  return (Array.isArray(entrees) ? entrees : []).some(
+    (entree) =>
+      /\bBash\b/.test(entree?.matcher ?? "") &&
+      (entree.hooks ?? []).some((h) => h?.type === "command" && JSON.stringify([h.command, h.args]).includes("garde.mjs")),
+  );
+}
+
 /** Compose `verify` depuis les contrôles que le projet déclare vraiment. */
 export function composerVerify(scripts, pm) {
   const presents = CONTROLES.filter((nom) => scripts[nom] && !(nom === "test" && estFauxTest(scripts[nom])));
@@ -246,6 +264,19 @@ export async function controler({ cible, depuis }) {
     const ci = join(cible, ".github/workflows/ci.yml");
     const lance = existsSync(ci) && readFileSync(ci, "utf8").includes(".github/scripts/design.mjs");
     constater(lance, "la CI contrôle DESIGN.md et les couleurs (MF-018)", "reprends l'étape « Design » du ci.yml du kit");
+  }
+
+  const reglages = join(cible, ".claude/settings.json");
+  if (existsSync(reglages)) {
+    // Le kit n'écrase jamais settings.json : un projet installé avant un
+    // branchement du garde ne l'a pas, et seuls ces constats le lui disent.
+    const hooks = lireJson(reglages)?.hooks ?? {};
+    constater(gardeBranche(hooks.PreToolUse), "le garde juge les commandes de l'agent (MF-003, MF-016)", "reprends le bloc PreToolUse du settings.json du kit");
+    constater(
+      gardeBranche(hooks.PreSkillShellCommand),
+      "le garde juge les commandes que lancent les skills (MF-016)",
+      "reprends le bloc PreSkillShellCommand du settings.json du kit (Claude Code 2.1.332 ou plus récent)",
+    );
   }
 
   if (estDepotGit(cible)) {

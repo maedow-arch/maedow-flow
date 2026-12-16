@@ -167,7 +167,7 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 
 **Pourquoi.** Une confirmation coûte trois secondes. Une perte de données, une réécriture d'historique partagé ou un garde-fou désactivé coûtent des heures, parfois tout.
 
-**Tenue par.** Le hook `.claude/hooks/garde.mjs`, qui répond « demander » ou « refuser » avant l'exécution.
+**Tenue par.** Le hook `.claude/hooks/garde.mjs`, qui répond « demander » ou « refuser » avant l'exécution d'une commande de l'agent, et bloque les mêmes commandes quand un skill les lance en se chargeant.
 
 ## MF-017 · Écrire juste
 

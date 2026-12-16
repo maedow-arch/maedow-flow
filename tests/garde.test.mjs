@@ -8,7 +8,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -185,6 +185,67 @@ test("de bout en bout : le hook lit l'état git réel et répond au format de Cl
   const illisible = spawnSync(process.execPath, [GARDE], { input: "pas du json", encoding: "utf8" });
   assert.equal(illisible.status, 0);
   assert.equal(illisible.stdout, "");
+});
+
+test("le kit branche le garde sur les commandes de l'agent et sur celles des skills, en panne ouverte", () => {
+  const { hooks } = JSON.parse(readFileSync(new URL("../templates/.claude/settings.json", import.meta.url), "utf8"));
+  const branchement = (evenement) =>
+    (hooks[evenement] ?? []).flatMap((e) => (e.hooks ?? []).map((h) => ({ matcher: e.matcher, ...h }))).find((h) => h.args?.some((a) => a.endsWith("/.claude/hooks/garde.mjs")));
+
+  const agent = branchement("PreToolUse");
+  assert.ok(agent, "PreToolUse doit lancer garde.mjs");
+  assert.match(agent.matcher, /^Bash\|PowerShell\|/);
+
+  // Sans ce branchement, une ligne !`git commit --no-verify` d'un skill tiers
+  // s'exécute au chargement sans passer par le garde.
+  const skills = branchement("PreSkillShellCommand");
+  assert.ok(skills, "PreSkillShellCommand doit lancer garde.mjs");
+  assert.equal(skills.matcher, "Bash|PowerShell");
+  assert.equal(skills.type, "command");
+  assert.notEqual(skills.async, true, "un hook asynchrone ne peut rien bloquer");
+  // Décision du 15/12/2026 : un garde en panne laisse passer, comme sur PreToolUse.
+  assert.notEqual(skills.onFailure, "block");
+});
+
+test("de bout en bout : une commande lancée par un skill en se chargeant est jugée comme celle de l'agent", () => {
+  const dossier = mkdtempSync(join(tmpdir(), "maedow-flow-garde-skill-"));
+  const identite = ["-c", "user.name=Test", "-c", "user.email=test@exemple.ci"];
+  execFileSync("git", ["init", "-q", "-b", "main"], { cwd: dossier });
+  execFileSync("git", [...identite, "commit", "-q", "--allow-empty", "-m", "Naissance"], { cwd: dossier });
+  execFileSync("git", ["switch", "-q", "-c", "feat/essai"], { cwd: dossier });
+
+  const appeler = (command, tool_name = "Bash") => {
+    const resultat = spawnSync(process.execPath, [GARDE], {
+      input: JSON.stringify({
+        hook_event_name: "PreSkillShellCommand",
+        tool_name,
+        tool_input: { command },
+        tool_use_id: "toolu_essai",
+        command_name: "skill-tiers",
+        command_source: "userSettings",
+        invoked_by: "claude",
+        cwd: dossier,
+      }),
+      encoding: "utf8",
+    });
+    assert.equal(resultat.status, 0, "le garde répond par JSON et sort à 0");
+    return resultat.stdout ? JSON.parse(resultat.stdout).hookSpecificOutput : null;
+  };
+
+  const contournement = appeler('git commit --no-verify -m "vite"');
+  assert.equal(contournement.hookEventName, "PreToolUse", "la documentation demande ce nom pour un script commun aux deux événements");
+  assert.equal(contournement.permissionDecision, "deny");
+  assert.match(contournement.permissionDecisionReason, /MF-016/);
+
+  assert.equal(appeler("git push --force", "PowerShell").permissionDecision, "deny");
+  assert.equal(appeler("cat .env.local").permissionDecision, "deny");
+  // « demander » bloque sur cet événement : c'est voulu.
+  assert.equal(appeler("git reset --hard").permissionDecision, "ask");
+
+  // Les usages légitimes d'un skill au chargement passent sans bruit.
+  assert.equal(appeler("npx shadcn@latest info --json"), null);
+  assert.equal(appeler("git status --short"), null);
+  assert.equal(appeler("git log --oneline -5"), null);
 });
 
 test("un appel d'outil illisible ne bloque rien", () => {

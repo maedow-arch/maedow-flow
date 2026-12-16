@@ -3,8 +3,14 @@
  * Garde Maedow Flow.
  *
  * Claude Code le lance avant chaque commande shell (Bash, PowerShell) et avant
- * chaque requête SQL passée par un serveur MCP. Il répond « refuser »,
- * « demander », ou se tait, et laisse alors les permissions décider.
+ * chaque requête SQL passée par un serveur MCP (`PreToolUse`). Il répond
+ * « refuser », « demander », ou se tait, et laisse alors les permissions décider.
+ *
+ * Il juge aussi les commandes qu'un skill lance en se chargeant, les lignes
+ * !`commande` de son SKILL.md (`PreSkillShellCommand`, Claude Code 2.1.332 ou
+ * plus récent). L'entrée a la même forme, et la sortie au format `PreToolUse`
+ * vaut pour les deux événements. Sur celui-ci, « demander » bloque comme
+ * « refuser » : un skill n'a pas à lancer un `git reset --hard` en se chargeant.
  *
  * Il ne remplace ni les permissions ni les hooks git : il les double là où une
  * consigne oubliée coûterait cher. Les règles citées sont celles de Maedow Flow :
@@ -13,7 +19,9 @@
  *
  * Il échoue ouvert : une entrée illisible le rend muet plutôt que bloquant. Un
  * garde qui bloquerait tout au moindre imprévu serait désactivé dans l'heure, et
- * ne protégerait plus rien.
+ * ne protégerait plus rien. Sur les deux événements, un garde qui plante laisse
+ * passer la commande (aucun `onFailure: "block"` dans settings.json) : les hooks
+ * git et le ruleset GitHub tiennent derrière lui.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
