@@ -12,6 +12,7 @@ Un workflow de développement, son kit de projet, le plugin Claude Code qui l'in
 | `templates/` | le kit, décrit par `templates/manifest.json` |
 | `scripts/flow.mjs` | installer, contrôler, protéger ; Node pur, sans dépendance |
 | `scripts/controle-corpus.mjs` | tirets d'incise et liens internes morts |
+| `scripts/veille/` | la veille centrale : chaque lundi (`.github/workflows/veille.yml`), les sources primaires de ce que le corpus cite et le kit fige ; une issue qu'un humain tranche, jamais d'écriture dans le dépôt ni dans le kit |
 | `skills/` | les neuf skills du cycle, repris de JavaScript-Mastery-Pro/skills (MIT, licence dans le dossier), et `/flow` |
 | `.claude-plugin/` | manifeste du plugin et de la marketplace (le plugin est le dépôt entier) |
 | `global/CLAUDE.md` | les règles personnelles du propriétaire |
@@ -49,6 +50,7 @@ npm test               # les garde-fous refusent ce qu'ils doivent, et seulement
 npm run corpus         # typographie et liens internes
 npm run site:dev       # le site en local, corpus synchronisé
 npm run verify         # tout ce qui précède, plus le build du site : avant chaque pull request
+node scripts/veille/veille.mjs --essai   # la veille de la semaine, lue et comparée, sans rien écrire
 ```
 
 ## Git
