@@ -36,7 +36,7 @@ Un workflow de développement, son kit de projet, le plugin Claude Code qui l'in
 
 **Les skills se tiennent aux règles du workflow.** Les neuf skills du cycle partagent un bloc de règles Maedow Flow identique, chaque `SKILL.md` reste sous 20 000 octets (ce que Claude Code restaure entier après une compaction ; le détail d'une étape va dans un fichier voisin, lu à cette étape), et `allowed-tools` ne pré-autorise que la lecture, les commandes git qui ne modifient rien et l'écriture dans les fichiers du skill. `tests/skills.test.mjs` le vérifie.
 
-**Ce dépôt applique son propre kit.** Les règles `MF-003`, `MF-016` et `MF-017` s'y appliquent comme ailleurs.
+**Ce dépôt applique son propre kit.** Les règles `MF-003`, `MF-016` et `MF-017` s'y appliquent comme ailleurs, et `MF-018` au site, qui a son `DESIGN.md`.
 
 ## Stack
 
@@ -50,6 +50,7 @@ Un workflow de développement, son kit de projet, le plugin Claude Code qui l'in
 npm test               # les garde-fous refusent ce qu'ils doivent, et seulement ça
 npm run corpus         # typographie et liens internes
 npm run site:dev       # le site en local, corpus synchronisé
+npm run design         # le DESIGN.md du site et les couleurs de son code (MF-018)
 npm run verify         # tout ce qui précède, plus le build du site : avant chaque pull request
 node scripts/veille/veille.mjs --essai   # la veille de la semaine, lue et comparée, sans rien écrire
 ```
