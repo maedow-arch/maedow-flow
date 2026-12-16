@@ -1,19 +1,19 @@
 ---
 name: flow
-description: Installe, contrôle ou protège Maedow Flow dans le projet courant (AGENTS.md, garde-fous Claude Code, hooks git, CI GitHub, ruleset de branches). À utiliser juste après l'échafaudage d'un nouveau projet, pour faire entrer un projet existant dans le workflow, pour vérifier qu'un projet respecte encore le workflow, ou pour protéger main et develop sur GitHub.
-argument-hint: "[installer | controler | proteger]"
+description: Installe, contrôle, actualise ou protège Maedow Flow dans le projet courant (AGENTS.md, garde-fous Claude Code, hooks git, CI GitHub, ruleset de branches). À utiliser après l'échafaudage d'un nouveau projet, pour faire entrer un projet existant dans le workflow, vérifier qu'il le respecte encore, reprendre les versions d'outils que le kit a fait avancer, ou protéger main et develop sur GitHub.
+argument-hint: "[installer | controler | actualiser | proteger]"
 allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../scripts/flow.mjs" *), Read, Grep, Glob, Edit(AGENTS.md)
 ---
 
 # /flow
 
-Tu installes, contrôles ou protèges le kit [Maedow Flow](https://maedow-flow.vercel.app) dans le projet courant. Le script fait le travail mécanique (copier, composer, configurer) ; toi, tu fais ce qu'un script ne sait pas faire : adapter `AGENTS.md` au projet, juger ce qui a été laissé en place, et l'expliquer.
+Tu installes, contrôles, actualises ou protèges le kit [Maedow Flow](https://maedow-flow.vercel.app) dans le projet courant. Le script fait le travail mécanique (copier, composer, configurer) ; toi, tu fais ce qu'un script ne sait pas faire : adapter `AGENTS.md` au projet, juger ce qui a été laissé en place, et l'expliquer.
 
 Le script : `node "${CLAUDE_SKILL_DIR}/../../scripts/flow.mjs" <mode>`. S'il est introuvable, le skill a été copié hors du plugin : ne télécharge rien et n'exécute aucun autre script (MF-019). Dis-le, et recommande d'installer le plugin, qui apporte le script avec le skill : `/plugin marketplace add maedow-arch/maedow-flow#main`, puis `/plugin install maedow-flow@maedow-flow`.
 
 ## Choisir le mode
 
-- `installer`, `controler` ou `proteger` en argument : ce mode.
+- `installer`, `controler`, `actualiser` ou `proteger` en argument : ce mode.
 - Sans argument : lance `controler`. S'il manque des fichiers du kit, propose `installer` ; si tout est là, dis-le et arrête-toi.
 
 ## controler
@@ -21,6 +21,7 @@ Le script : `node "${CLAUDE_SKILL_DIR}/../../scripts/flow.mjs" <mode>`. S'il est
 1. Lance le script en mode `controler`. Il ne modifie rien. Il fait aussi la veille du poste, à sa date : il lit en ligne le calendrier de maintenance de Node et le kit publié, et demande sa version à Claude Code.
 2. Rends le rapport. Chaque constat est conforme (✓), en écart (✗) ou à voir (?) : un point que la machine ne tranche pas, comme une lecture impossible hors ligne ou un skill tiers qui peut exécuter sans demander. Pour chaque écart, dis ce qui le corrige (le script le suggère) ; pour chaque point à voir, ce qu'il faut regarder. Ne corrige rien sans accord.
 3. Un garde-fou du projet qui diffère de son modèle (`garde.mjs`, `pre-push`, `commit-msg`, `garde-flux.yml`, `design.mjs`) : lis l'écart avec le modèle (`${CLAUDE_SKILL_DIR}/../../templates/`) et montre-le avant de proposer le remplacement. Le kit n'écrase rien de lui-même, et une modification voulue par le projet se discute.
+4. Des versions que fige le kit plus récentes que celles du projet (`ci.yml`…) : propose `actualiser`.
 
 ## installer
 
@@ -35,6 +36,15 @@ Le script : `node "${CLAUDE_SKILL_DIR}/../../scripts/flow.mjs" <mode>`. S'il est
 5. **`AGENTS.md`, s'il existait déjà :** n'y touche pas. Compare-le au modèle (`${CLAUDE_SKILL_DIR}/../../templates/AGENTS.md`) et propose, sous forme de diff, ce qui manque d'essentiel : le bloc `## Git` avec `integration: on`, la règle des messages de commit (MF-017), la commande `verify`.
 6. **Les autres fichiers laissés en place :** signale seulement ce qui compte. Une CI existante sans jobs nommés `verify` et `secrets` ne satisfera pas le ruleset de `proteger` ; un `.claude/settings.json` existant sans le hook `garde.mjs` laisse MF-003, MF-016 et MF-019 sans garde côté agent, et sans son bloc `PreSkillShellCommand`, les commandes que lancent les skills passent sans garde. Le constat de `controler` dit lequel manque.
 7. **La suite**, présentée comme des recommandations : `/audit` pour compléter `AGENTS.md`, relire le diff, commiter sur la branche (phrase française au présent, sans trailer), pull request vers `develop`, puis `/flow proteger` une fois le dépôt distant en place.
+
+## actualiser
+
+Le kit avance après l'installation : une action GitHub ou un outil qu'il fige (`actions/checkout@v7`, `npx --yes @google/design.md@0.5.0`) passe à une version plus récente. Dans les fichiers que le projet personnalise, comme `ci.yml`, ce mode remplace chaque version plus ancienne que celle du kit, ce numéro et rien d'autre. Les garde-fous suivis n'y passent pas : ils se remplacent entiers (voir `controler`).
+
+1. **La branche.** Sur `main` ou `develop`, propose `git switch -c chore/versions-du-kit` avant d'écrire (MF-003).
+2. **L'aperçu.** Lance le script en mode `actualiser`, sans option : il n'écrit rien. Il liste chaque version à remplacer (`→`, avec le fichier et la ligne) et celles qu'il laisse (`=`) : plus récentes que le kit, ou figées sur un commit, qu'il ne compare pas.
+3. **Rends-le.** Pour chaque montée, dis ce qu'en dit le journal du kit (`${CLAUDE_SKILL_DIR}/../../CHANGELOG.md`, section « Non publié » puis les suivantes) : une version majeure peut demander un autre réglage. Une version laissée reste telle quelle ; signale seulement celle figée sur un commit, à comparer à la main.
+4. **Demande l'accord**, puis relance avec `--appliquer`. Montre ensuite `git diff` : seuls des numéros de version doivent changer. Propose le commit (phrase au présent, sans trailer) et la pull request : la CI du projet prouve que les nouvelles versions passent.
 
 ## proteger
 
@@ -51,7 +61,7 @@ Pour vérifier la protection ensuite, lis sa configuration : `gh api repos/{owne
 
 ## Ce que ce skill ne fait jamais
 
-- Écraser un fichier existant. Il propose, l'humain décide.
+- Écraser un fichier existant. Il propose, l'humain décide ; `actualiser` ne remplace que des numéros de version, et après accord.
 - Lire un fichier `.env` réel (MF-006).
 - Télécharger un script pour l'exécuter, même le sien (MF-019).
 - Commiter sur `main` ou `develop`, ou ajouter un trailer d'attribution à un commit (MF-003, MF-017).

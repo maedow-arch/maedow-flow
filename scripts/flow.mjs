@@ -4,6 +4,7 @@
  *
  *   node flow.mjs installer  [--cible <dossier>] [--depuis <url>]
  *   node flow.mjs controler  [--cible <dossier>] [--depuis <url>]
+ *   node flow.mjs actualiser [--appliquer] [--cible <dossier>] [--depuis <url>]
  *   node flow.mjs proteger   [--cible <dossier>] [--depuis <url>]
  *
  * Les modèles sont lus dans `templates/` à côté du script (dépôt ou plugin
@@ -14,6 +15,9 @@
  * Ce script n'écrase jamais un fichier existant. Il installe ce qui manque et
  * dit ce qu'il a laissé en place : un projet existant a peut-être de bonnes
  * raisons d'avoir son propre fichier, et c'est à l'humain d'en juger.
+ * `actualiser` est la seule exception, et elle est étroite : dans un fichier
+ * que le projet personnalise, il remplace une version que le kit fige et qui a
+ * vieilli, ce numéro et rien d'autre, quand on le lui demande (`--appliquer`).
  *
  * `controler` fait aussi la veille du poste, à sa date : il lit en ligne le
  * calendrier de maintenance de Node et le kit publié, et demande sa version à
@@ -301,6 +305,108 @@ function completerPackage(cible, pm, rapport) {
 }
 
 /* ------------------------------------------------------------------------ */
+/* actualiser                                                                */
+/* ------------------------------------------------------------------------ */
+
+/** Une action GitHub figée : `uses: actions/checkout@v7`. */
+const ACTION_FIGEE = /^([ \t]*-?[ \t]*uses:[ \t]*["']?)([\w.-]+\/[\w.-]+(?:\/[\w./-]*)?)@([\w.+-]+)/gm;
+
+/** Un paquet que lance npx : `npx --yes @google/design.md@0.5.0`, ou `npx --yes -p <paquet>@<version> <commande>`. */
+const PAQUET_FIGE = /\bnpx[ \t]+(?:(?:--yes|-y|--quiet|-q)[ \t]+)*(?:(?:-p|--package)[ \t=]+)?((?:@[\w.-]+\/)?[\w.-]+)@([\w.+-]+)/g;
+
+/**
+ * Les versions qu'un fichier fige, chacune avec la position de son numéro :
+ * l'actualisation remplace ce numéro, et rien d'autre.
+ */
+export function versionsFigees(texte) {
+  const trouvees = [];
+  for (const m of texte.matchAll(ACTION_FIGEE)) {
+    trouvees.push({ outil: m[2].toLowerCase(), version: m[3], debut: m.index + m[1].length + m[2].length + 1 });
+  }
+  for (const m of texte.matchAll(PAQUET_FIGE)) {
+    trouvees.push({ outil: m[1].toLowerCase(), version: m[2], debut: m.index + m[0].length - m[2].length });
+  }
+  return trouvees.sort((a, b) => a.debut - b.debut);
+}
+
+/** Un numéro qui se compare : `v7`, `v3.100.1`, `0.5.0`. Un commit, une branche ou `latest` ne se comparent pas. */
+const comparable = (version) => /^v?\d+(\.\d+){0,3}$/.test(version);
+
+/**
+ * Vrai si `a` précède `b`, compté à la précision de `a` : une étiquette
+ * flottante comme `v7` suit déjà `v7.2.0`, elle n'est pas en retard.
+ */
+function precede(a, b) {
+  const [x, y] = [a, b].map((version) => version.replace(/^v/, "").split(".").map(Number));
+  for (let i = 0; i < x.length; i += 1) {
+    const ecart = x[i] - (y[i] ?? 0);
+    if (ecart) return ecart < 0;
+  }
+  return false;
+}
+
+/** Les versions que fige le kit, par outil. Il n'en fige qu'une par outil, un test le vérifie. */
+async function versionsDuKit(source, manifeste) {
+  const kit = new Map();
+  for (const fichier of manifeste.fichiers) {
+    for (const { outil, version } of versionsFigees(await lireModele(source, fichier.source))) {
+      if (comparable(version)) kit.set(outil, version);
+    }
+  }
+  return kit;
+}
+
+/**
+ * Dans les fichiers du kit que le projet personnalise (`ci.yml`…), les versions
+ * plus anciennes que celles du kit, et celles qui ne se comparent pas. Les
+ * garde-fous suivis n'y passent pas : ils se remplacent entiers.
+ */
+async function ecartsDeVersions(cible, source, manifeste) {
+  const kit = await versionsDuKit(source, manifeste);
+  const ecarts = { anciennes: [], laissees: [], comparees: 0 };
+  for (const fichier of manifeste.fichiers.filter((f) => !f.suivi)) {
+    const chemin = join(cible, fichier.destination);
+    if (!existsSync(chemin)) continue;
+    const texte = readFileSync(chemin, "utf8");
+    for (const { outil, version, debut } of versionsFigees(texte)) {
+      const attendue = kit.get(outil);
+      if (!attendue) continue;
+      const ecart = { fichier: fichier.destination, chemin, ligne: texte.slice(0, debut).split("\n").length, outil, version, attendue, debut };
+      if (!comparable(version)) {
+        ecarts.laissees.push({ ...ecart, raison: `ne se compare pas (un commit, une branche) : compare-la toi-même à ${attendue}` });
+        continue;
+      }
+      ecarts.comparees += 1;
+      if (precede(version, attendue)) ecarts.anciennes.push(ecart);
+      else if (precede(attendue, version)) ecarts.laissees.push({ ...ecart, raison: `plus récente que celle du kit (${attendue})` });
+    }
+  }
+  return ecarts;
+}
+
+/**
+ * Remplace chaque version plus ancienne que celle du kit par la sienne, et
+ * rien d'autre : le reste du fichier, personnalisé ou non, ne bouge pas.
+ * Sans `appliquer`, il ne fait que dire ce qu'il changerait.
+ */
+export async function actualiser({ cible, depuis, appliquer = false }) {
+  const source = sourceDesModeles(depuis);
+  const { anciennes, laissees } = await ecartsDeVersions(cible, source, await lireManifeste(source));
+  if (appliquer) {
+    for (const chemin of new Set(anciennes.map((a) => a.chemin))) {
+      let texte = readFileSync(chemin, "utf8");
+      // De la fin vers le début : un remplacement ne décale pas les positions qui restent à traiter.
+      for (const { version, attendue, debut } of anciennes.filter((a) => a.chemin === chemin).sort((a, b) => b.debut - a.debut)) {
+        texte = texte.slice(0, debut) + attendue + texte.slice(debut + version.length);
+      }
+      writeFileSync(chemin, texte);
+    }
+  }
+  const sansChemin = ({ chemin, debut, ...reste }) => reste;
+  return { changements: anciennes.map(sansChemin), laissees: laissees.map(sansChemin), applique: appliquer && anciennes.length > 0 };
+}
+
+/* ------------------------------------------------------------------------ */
 /* controler                                                                 */
 /* ------------------------------------------------------------------------ */
 
@@ -364,6 +470,18 @@ export async function controler({ cible, depuis, maison = homedir(), observation
     const ci = join(cible, ".github/workflows/ci.yml");
     const lance = existsSync(ci) && readFileSync(ci, "utf8").includes(".github/scripts/design.mjs");
     constater(lance, "la CI contrôle DESIGN.md et les couleurs (MF-018)", "reprends l'étape « Design » du ci.yml du kit");
+  }
+
+  // Le kit n'écrase jamais ci.yml : un projet installé avant une montée de
+  // version garde l'ancienne, et seul ce constat le lui dit.
+  const versions = await ecartsDeVersions(cible, source, manifeste).catch(() => null);
+  if (versions === null) constater(null, "les versions que fige le kit", "modèle du kit injoignable : impossible de dire si elles sont à jour");
+  else if (versions.comparees) {
+    constater(
+      versions.anciennes.length === 0,
+      "les versions que fige le kit sont à jour",
+      `${[...new Set(versions.anciennes.map((a) => `${a.outil} ${a.version} → ${a.attendue} (${a.fichier})`))].join(", ")} : /flow actualiser remplace ces numéros de version, et rien d'autre`,
+    );
   }
 
   const reglages = join(cible, ".claude/settings.json");
@@ -1019,6 +1137,7 @@ function lireArguments(argv) {
   for (let i = 0; i < reste.length; i += 1) {
     if (reste[i] === "--cible") options.cible = resolve(reste[++i]);
     else if (reste[i] === "--depuis") options.depuis = reste[++i];
+    else if (reste[i] === "--appliquer") options.appliquer = true;
   }
   return { commande, options };
 }
@@ -1037,6 +1156,17 @@ async function principal() {
     return;
   }
 
+  if (commande === "actualiser") {
+    const { changements, laissees, applique } = await actualiser(options);
+    console.log("\nMaedow Flow · actualisation\n");
+    for (const c of changements) console.log(`  ${applique ? "~" : "→"} ${c.fichier}, ligne ${c.ligne} : ${c.outil} ${c.version} → ${c.attendue}`);
+    for (const l of laissees) console.log(`  = ${l.fichier}, ligne ${l.ligne} : ${l.outil}@${l.version}, ${l.raison}`);
+    if (!changements.length) console.log(`${laissees.length ? "\n" : ""}  Les versions que fige le kit sont à jour.\n`);
+    else if (applique) console.log(`\n${changements.length} version(s) remplacée(s), rien d'autre. Relis le diff (git diff), puis commite sur une branche : la CI du projet prouve que les nouvelles versions passent.\n`);
+    else console.log("\nRien n'est écrit. Relance avec --appliquer pour remplacer ces numéros de version, et rien d'autre.\n");
+    return;
+  }
+
   if (commande === "controler") {
     const { texte, code } = resumer(await controler({ ...options, observations: observer() }));
     console.log(texte);
@@ -1051,7 +1181,7 @@ async function principal() {
     return;
   }
 
-  console.log("Usage : node flow.mjs <installer | controler | proteger> [--cible <dossier>] [--depuis <url>]");
+  console.log("Usage : node flow.mjs <installer | controler | actualiser [--appliquer] | proteger> [--cible <dossier>] [--depuis <url>]");
   process.exitCode = 2;
 }
 
