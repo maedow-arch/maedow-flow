@@ -29,6 +29,7 @@ Le plugin Maedow Flow les livre tous, avec `/flow`. Les neuf skills du cycle viv
 | `/check verify` | fait tourner l'application et constate | rien | étape 4 |
 | `/test` | les tests des fichiers modifiés | `*.test.*` | étape 5 |
 | `/check review` | relecture par un autre modèle | `docs/reviews/` | étape 6 |
+| `/check design` | relit l'interface qu'un changement atteint, contre `DESIGN.md` | `docs/reviews/` | étape 6 |
 | `/document` | description de PR, changelog, notes de version, postmortem | selon le type | étape 7, phases 3 et 4 |
 | `/sync` | remet le contexte à jour après un lot | `AGENTS.md`, scope | étape 9 |
 | `/audit` | écrit le contexte initial d'un projet | `AGENTS.md` | phase 1, projet existant |

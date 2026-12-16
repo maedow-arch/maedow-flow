@@ -23,7 +23,7 @@ Hors périmètre, sauf demande explicite : <à compléter>.
 1. Lis ce fichier en entier au début de chaque session, puis `docs/scope/` pour savoir où en est le projet.
 2. Aucun code applicatif sans décision écrite quand un choix structurant est en jeu (MF-001) : une spec dans `docs/specs/`, ou un plan approuvé en mode Plan.
 3. Un lot, une intention (MF-002). Une idée hors du lot se propose avec `/scope`, elle ne se code pas.
-4. Le cycle d'une feature : `/scope`, `/architect` si une décision manque, `/develop`, puis selon le palier `/check verify`, `/test` et `/check review`, enfin `verify`, `/document pr` et `/sync`.
+4. Le cycle d'une feature : `/scope`, `/architect` si une décision manque, `/develop`, puis selon le palier `/check verify`, `/test` et `/check review`, avec `/check design` quand la feature touche une interface, enfin `verify`, `/document pr` et `/sync`.
 5. Fini veut dire constaté sur l'application qui tourne (MF-010). Ce qui n'a pas pu être vérifié se dit.
 6. Si le projet a un `DESIGN.md`, lis-le avant tout écran : aucune couleur, taille ni durée hors de ses tokens, et tu ne le modifies pas au détour d'une feature (MF-018).
 7. Avant d'utiliser une bibliothèque, consulte sa documentation actuelle avec Context7 (MF-013).
