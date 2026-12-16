@@ -28,7 +28,7 @@ Chaque règle dit ce qui la fait respecter, et la distinction compte :
 | MF-016 | L'irréversible se confirme | machine |
 | MF-017 | Écrire juste | machine, revue |
 | MF-018 | Le design se décide avant l'écran | machine, skill, revue |
-| MF-019 | Ce qui entre dans l'agent se lit d'abord | skill, revue |
+| MF-019 | Ce qui entre dans l'agent se lit d'abord | machine, skill, revue |
 
 ## MF-001 · Décider avant de construire
 
@@ -194,4 +194,4 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 
 **Pourquoi.** Ce que l'agent charge, il le suit avec tes droits. Les outils qu'un skill pré-autorise s'exécutent sans invite pendant le tour qui l'invoque ; ses commandes injectées s'exécutent avant même que le modèle le lise ; ses hooks restent actifs jusqu'à ce que tu quittes la conversation. Un plugin ou un serveur MCP exécute du code sur ton poste. Et un nom ne prouve rien : un paquet qui porte le nom d'un éditeur n'est pas le sien tant que l'éditeur ne le dit pas. Une version figée garantit que ce qui tourne est ce que tu as lu.
 
-**Tenue par.** `/architect`, `/audit` et `/sync` lisent un skill avant de te le proposer, te montrent ce qu'il peut exécuter, et te laissent lancer toi-même sa commande d'installation figée ; aucun skill du cycle n'installe un skill tiers lui-même. `/flow controler` signale un skill du projet qui télécharge puis exécute, un skill tiers qui peut exécuter sans demander, un `skills-lock.json` non versionné et un serveur MCP archivé. Le reste est à la revue, avec les dix contrôles de [Claude Code](claude-code.md#skills-plugins-et-serveurs-tiers). Rien ne refuse encore une installation non figée : la règle reste fragile.
+**Tenue par.** `/architect`, `/audit` et `/sync` lisent un skill avant de te le proposer, te montrent ce qu'il peut exécuter, et te laissent lancer toi-même sa commande d'installation figée ; aucun skill du cycle n'installe un skill tiers lui-même. `/flow controler` signale un skill du projet qui télécharge puis exécute, un skill tiers qui peut exécuter sans demander, un `skills-lock.json` non versionné et un serveur MCP archivé. Le hook `.claude/hooks/garde.mjs` demande ta confirmation avant que l'agent lance `npx skills add` sans commit figé, avec `-y` ou `--all`, ou `npx skills update` : rien n'entre sans toi. Le reste est à la revue, avec les dix contrôles de [Claude Code](claude-code.md#skills-plugins-et-serveurs-tiers) ; un plugin ou un serveur MCP n'a pas encore de garde.
