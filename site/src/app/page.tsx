@@ -119,9 +119,9 @@ const QUESTIONS = [
       "Non. Ce n'est pas un générateur d'application : il fournit des défauts éprouvés que /architect discute projet par projet.",
   },
   {
-    question: "Faut-il Claude Code ?",
+    question: "Puis-je l'utiliser avec n'importe quelle IA, ou seulement Claude ?",
     reponse:
-      "Non. Le corpus se lit en texte brut, les skills s'installent aussi pour Cursor, Codex et les autres clients compatibles (npx skills add), et le kit s'installe avec node flow.mjs. Seuls les garde-fous de l'agent (.claude/) sont propres à Claude Code ; les hooks git et la CI tiennent les mêmes règles pour tous les outils et tous les humains.",
+      "Avec n'importe quel agent qui dispose d'un terminal : Claude Code, Cursor, Codex ou un autre. Le corpus se lit en texte brut, les skills s'installent pour les clients compatibles (npx skills add), et le kit avec node flow.mjs. Seuls les garde-fous de l'agent (.claude/) sont propres à Claude Code ; les hooks git et la CI tiennent les mêmes règles quel que soit l'outil.",
   },
   {
     question: "Puis-je l'adopter sur un projet déjà commencé ?",
@@ -134,29 +134,9 @@ const QUESTIONS = [
       "La machine, pour les règles critiques. Le garde de l'agent refuse un commit sur main ou develop, un hook git refuse le push direct, et le ruleset GitHub n'accepte une fusion que par pull request, CI verte, sans contournement possible, même pour toi. Chaque refus du garde et des hooks a son test.",
   },
   {
-    question: "D'où viennent ses skills ?",
-    reponse:
-      "Du plugin lui-même. Les neuf skills du cycle, de /scope à /diagnose, et leurs deux sous-agents vivent dans le même dépôt que le workflow : ils se lisent, se testent et se corrigent avec lui. Une seule installation, rien d'autre à suivre.",
-  },
-  {
-    question: "Comment rester à jour ?",
-    reponse:
-      "claude plugin marketplace update maedow-flow, puis claude plugin update maedow-flow@maedow-flow. Dans un projet, /flow controler signale ce qui a vieilli, et /flow actualiser reprend, avec ton accord, les versions que le kit a fait avancer, sans toucher au reste.",
-  },
-  {
-    question: "Les règles sont-elles figées ?",
-    reponse:
-      "Non. Une règle qui résiste à la réalité se corrige, et la correction prend une ligne au CHANGELOG.md qui dit pourquoi.",
-  },
-  {
     question: "Qui décide, l'agent ou moi ?",
     reponse:
       "Toi. Le product owner (l'humain) décide du produit, valide le scope et les specs, et fusionne les pull requests ; l'agent cadre ou construit, mais ne tranche pas à ta place.",
-  },
-  {
-    question: "Le site peut-il se périmer par rapport au corpus ?",
-    reponse:
-      "Non. Tout ce qu'il affiche est dérivé de corpus/*.md par site/scripts/sync.mjs à chaque publication ; rien n'est recopié à la main.",
   },
 ];
 
@@ -287,8 +267,13 @@ export default function Accueil() {
                   className="group mb-8 inline-flex max-w-full items-center gap-2.5 rounded-[3px] border border-fd-border bg-fd-card/60 py-1 pr-3 pl-1 text-sm text-fd-muted-foreground backdrop-blur transition-colors hover:border-fd-primary/50 hover:text-fd-foreground"
                 >
                   <Nouveau />
-                  <span className="text-left sm:truncate">{ANNONCE.annonce}</span>
-                  <span aria-hidden="true" className="text-fd-primary transition-transform group-hover:translate-x-0.5">
+                  <span className="text-left sm:truncate">
+                    {ANNONCE.annonce}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="text-fd-primary transition-transform group-hover:translate-x-0.5"
+                  >
                     →
                   </span>
                 </Link>
@@ -594,7 +579,7 @@ rm flow.mjs`}
                         </span>
                         <span
                           aria-hidden="true"
-                          className="flex size-8 shrink-0 items-center justify-center rounded-[2px] bg-fd-foreground text-fd-background transition-colors group-hover:bg-fd-primary group-hover:text-fd-primary-foreground"
+                          className="flex size-8 shrink-0 items-center justify-center rounded-xs bg-fd-foreground text-fd-background transition-colors group-hover:bg-fd-primary group-hover:text-fd-primary-foreground"
                         >
                           <LogoMark className="size-3.5" />
                         </span>
@@ -682,7 +667,12 @@ rm flow.mjs`}
             <div className="mx-auto max-w-6xl px-4">
               <div className="grid gap-10 pt-16 pb-12 sm:grid-cols-[1.3fr_1fr_1fr_1fr]">
                 <div data-anime="colonne">
-                  <Link href="/" data-remonter aria-label="Maedow Flow, accueil" className="inline-flex text-fd-foreground">
+                  <Link
+                    href="/"
+                    data-remonter
+                    aria-label="Maedow Flow, accueil"
+                    className="inline-flex text-fd-foreground"
+                  >
                     <Logo />
                   </Link>
                   <p className="mt-3 max-w-xs text-sm text-fd-muted-foreground">
@@ -808,7 +798,7 @@ rm flow.mjs`}
             {/* La signature : le logo en contour, marque et nom, à peine visible, qui déborde du bas de la page. */}
             <p
               aria-hidden="true"
-              className="flow-signature font-heading -mb-[0.22em] text-center text-[11.2vw] leading-none font-medium tracking-[-0.04em] whitespace-nowrap select-none"
+              className="flow-signature font-heading mb-[-0.22em] text-center text-[11.2vw] leading-none font-medium tracking-[-0.04em] whitespace-nowrap select-none"
             >
               <LogoContour className="mr-[0.26em] inline-block h-[0.73em] w-auto align-baseline" />
               Maedow Flow
