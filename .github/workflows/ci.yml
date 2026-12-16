@@ -37,6 +37,11 @@ jobs:
       - name: Typographie et liens du corpus
         run: npm run corpus
 
+      # MF-018, comme dans la CI du kit : le format du DESIGN.md du site, puis
+      # aucune couleur de son code hors de sa palette.
+      - name: Design du site
+        run: npm run design
+
       # prebuild dérive les pages et les fichiers pour agents depuis corpus/ :
       # ce job vérifie donc aussi que le corpus reste convertible.
       - name: Build du site

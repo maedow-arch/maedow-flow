@@ -14,7 +14,8 @@
     "corpus": "node scripts/controle-corpus.mjs",
     "site:dev": "npm --prefix site run dev",
     "site:build": "npm --prefix site run build",
-    "verify": "npm run test && npm run corpus && npm run site:build",
+    "design": "npx --yes @google/design.md@0.5.0 lint site/DESIGN.md && node .github/scripts/design.mjs --racine site",
+    "verify": "npm run test && npm run corpus && npm run design && npm run site:build",
     "prepare": "node -e \"try{require('child_process').execSync('git config core.hooksPath .githooks',{stdio:'ignore'})}catch{}\""
   }
 }
