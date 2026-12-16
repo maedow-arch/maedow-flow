@@ -159,6 +159,68 @@ test("MF-006 : .env.example et le chargement d'un fichier d'environnement resten
   assert.equal(decision("ls -la"), "silence");
 });
 
+const COMMIT = "43b69e44c9ca905fe3a3418ccdf4102255e20d40";
+
+test("MF-019 : un skill tiers non figé à un commit, ou installé sans question, se confirme", () => {
+  for (const commande of [
+    "npx skills add vercel-labs/agent-skills",
+    "npx skills add vercel-labs/agent-skills#main",
+    "npx skills add owner/repo@v1.2.3 --skill my-skill",
+    "npx skills add https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines",
+    "npx skills add git@github.com:vercel-labs/agent-skills.git",
+    "npx skills add 'https://vercel.com#@deploy-to-vercel'",
+    "npx skills add 'owner/repo'",
+    "npx skills add --skill frontend-design",
+    "npx skills install owner/repo",
+    "pnpm dlx skills add owner/repo",
+    "yarn dlx skills a owner/repo",
+    "bunx skills@latest add owner/repo",
+    "npm exec -- skills add owner/repo",
+    "npx -y skills add owner/repo",
+    "skills add owner/repo",
+    "cd apps/web && npx skills add owner/repo",
+    `npx skills add owner/repo#${COMMIT} -y`,
+    `npx skills add owner/repo#${COMMIT} --yes`,
+    `npx skills add owner/repo#${COMMIT} -gy`,
+    `npx skills add owner/repo#${COMMIT} -g -a claude-code -y`,
+    `npx skills add owner/repo#${COMMIT} --all`,
+    "npx skills add ./my-local-skills -y",
+    "npx skills update",
+    "npx skills update frontend-design -y",
+  ]) {
+    assert.equal(decision(commande), "ask", commande);
+  }
+  assert.match(jugerCommande("npx skills add owner/repo", contexte()).raison, /MF-019 : owner\/repo n'est pas figée à un commit/);
+  assert.match(jugerCommande(`npx skills add owner/repo#${COMMIT} -y`, contexte()).raison, /MF-019 : -y/);
+});
+
+test("MF-019 : un skill figé au commit lu, un dossier local, une liste ou une restauration passent", () => {
+  for (const commande of [
+    `npx skills add owner/repo#${COMMIT}`,
+    "npx skills add owner/repo#43b69e4 --skill frontend-design",
+    `npx skills add 'owner/repo#${COMMIT}' --skill "Convex Best Practices"`,
+    `npx skills add -g owner/repo#${COMMIT}`,
+    `npx skills add -a claude-code owner/repo#${COMMIT}`,
+    "echo skills add owner/repo",
+    `npx skills add https://github.com/vercel-labs/agent-skills/tree/${COMMIT}/skills/web-design-guidelines`,
+    `npx -y skills add owner/repo#${COMMIT}`,
+    "npx skills add ./my-local-skills",
+    "npx skills add vercel-labs/agent-skills --list",
+    "npx skills add vercel-labs/agent-skills --dry-run",
+    "npx skills install",
+    "npx skills i --frozen-lockfile",
+    "npx skills check",
+    "npx skills remove frontend-design",
+    "npx skills list",
+    "ls .claude/skills",
+    "npm install skills-parser",
+    'git commit -m "Retire npx skills add owner/repo -y du README"',
+    'echo "npx skills update"',
+  ]) {
+    assert.equal(decision(commande), "silence", commande);
+  }
+});
+
 test("de bout en bout : le hook lit l'état git réel et répond au format de Claude Code", () => {
   const dossier = mkdtempSync(join(tmpdir(), "maedow-flow-garde-"));
   const identite = ["-c", "user.name=Test", "-c", "user.email=test@exemple.ci"];

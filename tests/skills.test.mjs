@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { TELECHARGER_PUIS_EXECUTER } from "../scripts/flow.mjs";
 
 const SKILLS = fileURLToPath(new URL("../skills/", import.meta.url));
 const CYCLE = ["architect", "audit", "check", "develop", "diagnose", "document", "scope", "sync", "test"];
@@ -208,12 +209,7 @@ test("un skill ne fait installer un skill tiers qu'à un commit lu, et sans saut
   }
 });
 
-/** Télécharger un script puis l'exécuter, le schéma que les dix contrôles cherchent dans un skill tiers. */
-const TELECHARGER_PUIS_EXECUTER = [
-  /\b(curl|wget)\b[^\n`]*\|\s*(sudo\s+)?(ba|z)?sh\b/,
-  /\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^\n`]*\|\s*iex\b/i,
-  /\b(curl|wget)\b[^\n]*\s-[oO]\s[^\n]*\b(node|bash|sh|python3?|pwsh)\s/,
-];
+// Télécharger un script puis l'exécuter : le schéma que /flow controler cherche aussi dans les skills d'un projet.
 const telechargeEtExecute = (texte) => TELECHARGER_PUIS_EXECUTER.some((motif) => motif.test(texte));
 
 test("aucun skill ne télécharge un script pour l'exécuter, pas même /flow le sien (MF-019)", () => {

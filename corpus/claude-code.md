@@ -70,6 +70,7 @@ Le kit en installe un, `.claude/hooks/garde.mjs`, qui s'exécute avant chaque co
 | `git push --force-with-lease`, `git reset --hard`, `git clean -f` | demande | MF-016 |
 | `rm -rf`, `Remove-Item -Recurse` | demande | MF-016 |
 | `DROP`, `TRUNCATE`, suppression de branche distante | demande | MF-016 |
+| `npx skills add` sans `#<commit>`, avec `-y` ou `--all` ; `npx skills update` | demande | MF-019 |
 
 Sur une commande lancée par un skill, « demande » vaut refus : un skill n'a pas à lancer un `git reset --hard` au moment où il se charge. Ce second branchement (l'événement `PreSkillShellCommand`) demande Claude Code 2.1.332 ou plus récent ; une version antérieure l'ignore et affiche un avertissement. Si le garde tombe en panne, la commande passe, sur les deux branchements : les hooks git et le ruleset tiennent derrière lui.
 
@@ -159,6 +160,8 @@ Ce qui fait qu'un skill se charge, et qu'il fait ce qu'il dit :
 - **Une ligne `` !`commande` `` s'exécute au chargement**, avant que le modèle lise le skill : réserve-la à une lecture, comme `git status`.
 - **Pour servir aussi hors de Claude Code**, un skill s'en tient aux six champs du standard Agent Skills : `name`, `description`, `license`, `compatibility`, `metadata` et `allowed-tools`. Les autres (`disable-model-invocation`, `argument-hint`, `hooks`…) sont propres à Claude Code.
 
+`/flow controler` vérifie les trois premiers points sur chaque skill du projet, et signale aussi une description absente ou un `allowed-tools` qui pré-autorise `Bash` sans portée.
+
 ## Skills, plugins et serveurs tiers
 
 Un skill, un plugin ou un serveur MCP écrit par un autre entre dans l'agent avec tes droits ([MF-019](regles.md#mf-019--ce-qui-entre-dans-lagent-se-lit-dabord)). Trois mécanismes permettent à un skill d'agir sans te demander :
@@ -182,9 +185,9 @@ Un plugin va plus loin : il peut livrer des hooks, des serveurs MCP et des exéc
 9. Pour un skill à effets de bord, préférer qu'il ne parte que sur appel explicite (`disable-model-invocation: true`).
 10. Recommencer à chaque mise à jour.
 
-**Installer à une version figée.** `npx skills add <éditeur>/<dépôt>#<commit>` installe le skill tel qu'il était au commit que tu as lu. Installé dans le projet (le défaut), il est inscrit dans `skills-lock.json` avec ce commit et une empreinte de ses fichiers : versionne ce verrou, `npx skills install` le restaure à l'identique sur un autre poste. Évite `-g`, qui installe pour tous tes projets, et `--all`, qui accepte tout sans poser de question.
+**Installer à une version figée.** `npx skills add <éditeur>/<dépôt>#<commit>` installe le skill tel qu'il était au commit que tu as lu. Installé dans le projet (le défaut), il est inscrit dans `skills-lock.json` avec ce commit et une empreinte de ses fichiers : versionne ce verrou, `npx skills install` le restaure à l'identique sur un autre poste. Évite `-g`, qui installe pour tous tes projets, et `--all`, qui accepte tout sans poser de question. Si l'agent lance lui-même une installation qui n'est pas figée, ou qui saute la question, le garde du kit te demande de confirmer.
 
-**Relire à chaque mise à jour.** `npx skills check` ne modifie rien : il signale les mises à jour, avec un lien vers leur diff, et les fichiers modifiés sur place. Lis ce diff avant `npx skills update`, qui avance le commit du verrou. Côté plugins, ceux des marketplaces officielles d'Anthropic se mettent à jour d'eux-mêmes au démarrage ; ceux des autres marketplaces, Maedow Flow compris, quand tu le demandes (`/plugin marketplace update <nom>`).
+**Relire à chaque mise à jour.** `npx skills check` ne modifie rien : il signale les mises à jour, avec un lien vers leur diff, et les fichiers modifiés sur place. Lis ce diff avant `npx skills update`, qui avance le commit du verrou. `/flow controler` liste les skills tiers du projet qui peuvent exécuter sans demander : ce sont eux à relire en premier. Côté plugins, ceux des marketplaces officielles d'Anthropic se mettent à jour d'eux-mêmes au démarrage ; ceux des autres marketplaces, Maedow Flow compris, quand tu le demandes (`/plugin marketplace update <nom>`).
 
 **Un contre-exemple.** `find-skills`, le skill de Vercel qui cherche des skills pour toi, fait préférer ceux qui dépassent 1 000 installations, puis installe avec `-g -y` : pour tous tes projets, et sans la question que la CLI pose après son évaluation de risque. La popularité ne remplace pas la lecture. Les skills du cycle font l'inverse : `/architect`, `/audit` et `/sync` lisent un skill au commit qu'ils proposent, te montrent ce qu'il peut exécuter, et te laissent lancer toi-même la commande figée.
 
@@ -213,7 +216,7 @@ Un serveur branché élargit ce que l'agent peut faire. N'en branche pas un « a
 5. **Couper la télémétrie** quand le serveur en envoie. Chrome DevTools MCP envoie par défaut des statistiques d'usage à Google (`--no-usage-statistics` les coupe) et les adresses des pages qu'il analyse à l'API CrUX (`--no-performance-crux`).
 6. **Ne pas réunir sans nécessité** des données privées, un contenu non fiable et un canal de sortie : un agent qui a les trois peut faire fuir les premières. Pour Supabase, un seul projet et la lecture seule : `https://mcp.supabase.com/mcp?project_ref=<ref>&read_only=true`.
 7. **Un serveur peut livrer des skills**, et en mode automatique ils se chargent sans invite. Une règle `ask` sur `Skill(mcp__<serveur>__*)` te les fait confirmer un par un, quel que soit le mode (Claude Code 2.1.331 ou plus récent).
-8. **Aucune valeur secrète dans un `.mcp.json` versionné** ([MF-006](regles.md#mf-006--les-secrets-restent-hors-de-portée)) : une référence `${NOM}` à une variable d'environnement, jamais la valeur.
+8. **Aucune valeur secrète dans un `.mcp.json` versionné** ([MF-006](regles.md#mf-006--les-secrets-restent-hors-de-portée)) : une référence `${NOM}` à une variable d'environnement, jamais la valeur. `/flow controler` le vérifie, et signale aussi un serveur archivé (point 2).
 
 ## Au quotidien
 
