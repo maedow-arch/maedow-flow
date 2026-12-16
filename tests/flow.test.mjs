@@ -105,6 +105,7 @@ test("installer respecte un .gitignore qui couvre déjà .env*", async () => {
 
 test("controler voit les écarts, puis la conformité", async () => {
   const dossier = projet({ paquet: { name: "c", scripts: { lint: "eslint ." } } });
+  writeFileSync(join(dossier, "package-lock.json"), "{}\n");
 
   const avant = await controler({ cible: dossier });
   assert.ok(avant.some((c) => c.ok === false && c.libelle === "AGENTS.md"));
@@ -133,6 +134,81 @@ test("controler voit les écarts, puis la conformité", async () => {
   );
   const rempli = await controler({ cible: dossier });
   assert.deepEqual(rempli.filter((c) => c.ok !== true).map((c) => c.libelle), []);
+});
+
+test("un CLAUDE.md qui n'importe pas AGENTS.md est signalé à l'installation et au contrôle, jamais réécrit", async () => {
+  const libelle = "CLAUDE.md importe AGENTS.md (@AGENTS.md)";
+  const dossier = projet();
+  const maison = "# Mon projet\n\nToujours répondre en français.\n";
+  writeFileSync(join(dossier, "CLAUDE.md"), maison);
+
+  const rapport = await installer({ cible: dossier });
+  assert.equal(readFileSync(join(dossier, "CLAUDE.md"), "utf8"), maison);
+  assert.ok(rapport.notes.some((n) => n.startsWith("CLAUDE.md existait") && n.includes("n'importe pas AGENTS.md")));
+  assert.equal((await controler({ cible: dossier })).find((c) => c.libelle === libelle).ok, false);
+
+  // Le même contexte, avec l'import : Claude Code lit AGENTS.md.
+  for (const avecImport of [`${maison}\n@AGENTS.md\n`, "@./AGENTS.md\n"]) {
+    writeFileSync(join(dossier, "CLAUDE.md"), avecImport);
+    assert.equal((await controler({ cible: dossier })).find((c) => c.libelle === libelle).ok, true, avecImport);
+  }
+  // Un lien ou une mention en passant ne sont pas un import.
+  writeFileSync(join(dossier, "CLAUDE.md"), "Voir [AGENTS.md](./AGENTS.md), et `@AGENTS.md` plus haut.\n");
+  assert.equal((await controler({ cible: dossier })).find((c) => c.libelle === libelle).ok, false);
+});
+
+test("installer se tait sur un CLAUDE.md qu'il pose, ou qui importe déjà AGENTS.md", async () => {
+  const neuf = projet();
+  assert.ok(!(await installer({ cible: neuf })).notes.some((n) => n.startsWith("CLAUDE.md")));
+  const importe = projet();
+  writeFileSync(join(importe, "CLAUDE.md"), "# Contexte\n\n@AGENTS.md\n");
+  assert.ok(!(await installer({ cible: importe })).notes.some((n) => n.startsWith("CLAUDE.md")));
+});
+
+test("controler signale une CI du kit sans lockfile à la racine, et dit où sont ceux du projet (MF-004)", async () => {
+  const libelle = "la CI trouve de quoi installer les dépendances (MF-004)";
+  const dossier = projet();
+  for (const sous of ["web", "studio"]) {
+    mkdirSync(join(dossier, sous));
+    writeFileSync(join(dossier, sous, "package.json"), "{}\n");
+    writeFileSync(join(dossier, sous, "package-lock.json"), "{}\n");
+  }
+  // Les dépendances et les dossiers cachés ne sont pas des sous-projets.
+  for (const autre of ["node_modules", ".cache"]) {
+    mkdirSync(join(dossier, autre));
+    writeFileSync(join(dossier, autre, "package-lock.json"), "{}\n");
+  }
+
+  const rapport = await installer({ cible: dossier });
+  assert.ok(rapport.notes.some((n) => n.startsWith("ci.yml : ") && n.includes("studio/package-lock.json")));
+  const constat = (await controler({ cible: dossier })).find((c) => c.libelle === libelle);
+  assert.equal(constat.ok, false);
+  assert.match(constat.conseil, /^studio\/package-lock\.json, web\/package-lock\.json existent, mais aucun lockfile à la racine/);
+  assert.doesNotMatch(constat.conseil, /node_modules|\.cache/);
+
+  // Un lockfile d'un gestionnaire que la CI du kit ignore n'y suffit pas.
+  writeFileSync(join(dossier, "yarn.lock"), "\n");
+  assert.match((await controler({ cible: dossier })).find((c) => c.libelle === libelle).conseil, /^la CI du kit n'installe qu'avec npm ou pnpm, pas avec yarn\.lock/);
+});
+
+test("controler admet une CI du kit qui a son lockfile, ou une CI que le projet a adaptée", async () => {
+  const libelle = "la CI trouve de quoi installer les dépendances (MF-004)";
+  for (const lockfile of ["package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml"]) {
+    const dossier = projet();
+    writeFileSync(join(dossier, lockfile), "{}\n");
+    const rapport = await installer({ cible: dossier });
+    assert.ok(!rapport.notes.some((n) => n.startsWith("ci.yml : ")), lockfile);
+    assert.equal((await controler({ cible: dossier })).find((c) => c.libelle === libelle).ok, true, lockfile);
+  }
+
+  // Installation adaptée aux sous-dossiers : ce n'est plus la CI du kit, le constat se tait.
+  const adapte = projet();
+  mkdirSync(join(adapte, ".github", "workflows"), { recursive: true });
+  writeFileSync(join(adapte, ".github", "workflows", "ci.yml"), "jobs:\n  verify:\n    steps:\n      - run: npm ci --prefix web\n");
+  assert.equal((await controler({ cible: adapte })).find((c) => c.libelle === libelle).ok, true);
+
+  // Sans ci.yml, il n'y a rien à juger.
+  assert.equal((await controler({ cible: projet() })).find((c) => c.libelle === libelle), undefined);
 });
 
 test("controler signale une CI qui ne contrôle pas un DESIGN.md présent, et se tait sans DESIGN.md", async () => {
