@@ -1084,15 +1084,29 @@ function gh(cible, args, entree) {
   });
 }
 
-export async function proteger({ cible, depuis }) {
+/**
+ * Ce que `dependabot.yml` ne peut pas allumer : sans ces deux réglages du dépôt,
+ * Dependabot monte les versions mais ne dit rien d'une faille publiée. Les
+ * correctifs exigent les alertes : l'ordre compte.
+ */
+const SECURITE_DEPENDABOT = ["repos/{owner}/{repo}/vulnerability-alerts", "repos/{owner}/{repo}/automated-security-fixes"];
+
+export async function proteger({ cible, depuis, executer = gh }) {
   const source = sourceDesModeles(depuis);
   const manifeste = await lireManifeste(source);
   const regles = await lireModele(source, manifeste.ruleset);
-  const nom = JSON.parse(regles).name;
 
+  const ruleset = poserRuleset(cible, regles, executer);
+  if (ruleset.sansGh) return { ok: false, message: ruleset.message };
+  const securite = activerSecuriteDependabot(cible, executer);
+  return { ok: ruleset.ok && securite.ok, message: `${ruleset.message}\n  ${securite.message}` };
+}
+
+function poserRuleset(cible, regles, executer) {
+  const nom = JSON.parse(regles).name;
   let existants;
   try {
-    existants = JSON.parse(gh(cible, ["api", "repos/{owner}/{repo}/rulesets"]));
+    existants = JSON.parse(executer(cible, ["api", "repos/{owner}/{repo}/rulesets"]));
   } catch (erreur) {
     return expliquerEchec(erreur);
   }
@@ -1102,13 +1116,33 @@ export async function proteger({ cible, depuis }) {
     : ["POST", "repos/{owner}/{repo}/rulesets"];
 
   try {
-    gh(cible, ["api", "--method", methode, chemin, "--input", "-"], regles);
+    executer(cible, ["api", "--method", methode, chemin, "--input", "-"], regles);
   } catch (erreur) {
     return expliquerEchec(erreur);
   }
   return {
     ok: true,
     message: `Ruleset « ${nom} » ${existant ? "mis à jour" : "créé"} : main et develop exigent une pull request et les statuts verify et secrets, sans contournement possible.`,
+  };
+}
+
+function activerSecuriteDependabot(cible, executer) {
+  for (const chemin of SECURITE_DEPENDABOT) {
+    try {
+      executer(cible, ["api", "--method", "PUT", chemin]);
+    } catch (erreur) {
+      const detail = `${erreur.stderr ?? ""}${erreur.message ?? ""}`.trim().split("\n")[0];
+      return {
+        ok: false,
+        message:
+          `Dependabot : GitHub a refusé ${chemin.split("/").pop()} (${detail}). ` +
+          "Sans les alertes et les correctifs de sécurité, une faille publiée dans une dépendance passe inaperçue : active-les dans les réglages de sécurité du dépôt.",
+      };
+    }
+  }
+  return {
+    ok: true,
+    message: "Dependabot signale les failles publiées dans les dépendances et ouvre de lui-même la pull request qui les corrige.",
   };
 }
 
@@ -1123,7 +1157,7 @@ function expliquerEchec(erreur) {
         "`git config core.hooksPath .githooks`.",
     };
   }
-  if (/ENOENT/.test(detail)) return { ok: false, message: "La CLI GitHub (gh) est introuvable. Installe-la puis lance `gh auth login`." };
+  if (/ENOENT/.test(detail)) return { ok: false, sansGh: true, message: "La CLI GitHub (gh) est introuvable. Installe-la puis lance `gh auth login`." };
   return { ok: false, message: `Échec de l'appel à GitHub : ${detail.trim().split("\n")[0]}` };
 }
 

@@ -65,6 +65,7 @@ La limitation de débit protège aussi la disponibilité. Le reste de ce qui emp
 
 - [ ] Le fichier de verrouillage est versionné.
 - [ ] Dependabot ouvre les mises à jour ; la CI les juge.
+- [ ] Les alertes et les correctifs de sécurité de Dependabot sont allumés sur le dépôt (`/flow proteger` le fait).
 - [ ] `npm audit` (ou l'équivalent) ne remonte aucune vulnérabilité haute ou critique sans décision écrite.
 - [ ] Chaque skill, plugin ou serveur MCP tiers vient de son éditeur et a été lu avant d'entrer ; les skills sont figés par un `skills-lock.json` versionné, et chaque mise à jour se relit avant de s'installer ([MF-019](regles.md#mf-019--ce-qui-entre-dans-lagent-se-lit-dabord)).
 
