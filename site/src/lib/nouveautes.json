@@ -1,0 +1,15 @@
+[
+  {
+    "date": "2026-12-16",
+    "fichier": "claude-code.md",
+    "section": "Le moteur : les skills",
+    "annonce": "Les neuf skills du cycle arrivent avec le plugin, en une seule installation"
+  },
+  { "date": "2026-12-16", "fichier": "claude-code.md", "section": "Sous-agents" },
+  { "date": "2026-12-16", "fichier": "demarrer.md", "section": "Suivre le kit" },
+  { "date": "2026-12-16", "fichier": "demarrer.md", "section": "Le dépôt distant" },
+  { "date": "2026-12-16", "fichier": "regles.md", "section": "MF-019 · Ce qui entre dans l'agent se lit d'abord" },
+  { "date": "2026-12-16", "fichier": "design.md", "section": "Les looks par défaut" },
+  { "date": "2026-12-08", "fichier": "design.md", "section": "Le contrôle des couleurs" },
+  { "date": "2026-12-08", "fichier": "regles.md", "section": "MF-018 · Le design se décide avant l'écran" }
+]

@@ -19,7 +19,7 @@ Mettre une règle au mauvais endroit est l'erreur la plus fréquente : une inter
 
 ## Le moteur : les skills
 
-Le plugin Maedow Flow les livre tous, avec `/flow`. Les neuf skills du cycle sont repris de [jsmastery-pro/skills](https://github.com/jsmastery-pro/skills) (anciennement `JavaScript-Mastery-Pro/skills`), sous licence MIT, et Maedow Flow les tient à ses règles.
+Le plugin Maedow Flow les livre tous, avec `/flow`. Les neuf skills du cycle vivent dans le même dépôt que le workflow, sous ses tests et ses règles.
 
 | Skill | Ce qu'il fait | Ce qu'il écrit | Moment du [cycle](cycle.md) |
 | :--- | :--- | :--- | :--- |
