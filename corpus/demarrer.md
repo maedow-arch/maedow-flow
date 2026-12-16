@@ -111,7 +111,7 @@ Tout ce qui précède reste valable. Seuls les raccourcis changent.
 
 ```bash
 curl -fsSL https://maedow-flow.vercel.app/flow.mjs -o flow.mjs
-node flow.mjs installer --profil web     # ou mobile, desktop
+node flow.mjs installer
 node flow.mjs controler
 rm flow.mjs
 ```
