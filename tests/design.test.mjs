@@ -81,6 +81,25 @@ test("MF-018 : une couleur fonctionnelle de la palette, ou faite de tokens, pass
   assert.deepEqual(refus("color: rgb(var(--texte) / 0.6);"), []);
 });
 
+test("MF-018 : une transparence d'une couleur de la palette passe, sous toutes ses notations", () => {
+  assert.deepEqual(refus("box-shadow: 0 0 0 4px rgba(31, 95, 209, 0.25);"), []);
+  assert.deepEqual(refus("background: rgb(31 95 209 / 12%);"), []);
+  assert.deepEqual(refus("border-color: #1F5FD133;"), []);
+  assert.deepEqual(refus("color: rgba(255,255,255,.6);"), []);
+  assert.deepEqual(refus("outline-color: hsla(0, 0%, 100%, 0.4);"), []);
+  // Une palette écrite en rgb() admet aussi l'hexadécimal de la même couleur.
+  const rgb = paletteDe('---\ncolors:\n  primary: "rgb(0, 245, 138)"\n---\n');
+  assert.deepEqual(constater("color: #00f58a80;", rgb), []);
+});
+
+test("MF-018 : une transparence d'une couleur hors palette reste refusée", () => {
+  assert.deepEqual(refus("box-shadow: 0 0 0 4px rgba(31, 95, 210, 0.25);"), ["rgba(31, 95, 210, 0.25)"]);
+  assert.deepEqual(refus("border-color: #1F5FD233;"), ["#1F5FD233"]);
+  assert.deepEqual(refus("background: hsl(210 40% 50% / 0.5);"), ["hsl(210 40% 50% / 0.5)"]);
+  // oklch() ne se calcule pas : sa transparence s'écrit telle que DESIGN.md la déclare.
+  assert.deepEqual(refus("color: oklch(62% 0.18 250 / 0.5);"), ["oklch(62% 0.18 250 / 0.5)"]);
+});
+
 test("MF-018 : la palette par défaut de Tailwind est refusée", () => {
   assert.deepEqual(refus('<p className="text-gray-500 hover:bg-blue-600 dark:border-x-slate-950">'), [
     "text-gray-500",
