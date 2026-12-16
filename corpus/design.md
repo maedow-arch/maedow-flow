@@ -113,7 +113,7 @@ node .github/scripts/design.mjs
 | une couleur littérale (`#e10600`, `rgb()`, `hsl()`, `oklch()`…) absente de l'en-tête de `DESIGN.md` | elle a été inventée en chemin |
 | une classe de la palette par défaut de Tailwind (`bg-blue-500`, `text-gray-600`…) | elle contourne `DESIGN.md` par construction |
 
-Une couleur de la palette écrite en clair passe : le fichier qui déclare les tokens (variables CSS, thème Tailwind) doit bien les écrire une fois. Les dépendances, les fichiers générés et les images (`.svg`, `.png`) ne sont pas lus.
+Une couleur de la palette écrite en clair passe : le fichier qui déclare les tokens (variables CSS, thème Tailwind) doit bien les écrire une fois. Sa transparence aussi : `rgba(0, 245, 138, 0.2)`, `rgb(0 245 138 / 20%)` ou `#00f58a33` ne sont que `#00f58a` moins opaque. Le script le calcule pour l'hexadécimal, `rgb()` et `hsl()` ; une autre notation (`oklch()`…) s'écrit telle que `DESIGN.md` la déclare. Les dépendances, les fichiers générés et les images (`.svg`, `.png`) ne sont pas lus.
 
 Un cas à part, comme le logo d'un tiers dont les couleurs sont imposées, se déclare sur la ligne ou juste au-dessus, avec sa raison : `design-exception: logo du partenaire, couleurs imposées`. Une exception sans raison est refusée.
 
