@@ -23,7 +23,7 @@ Maedow Flow ne rend pas l'agent plus intelligent. Il fixe l'ordre des choses : c
 | :--- | :--- | :--- |
 | Product owner | l'humain | Décide du produit, valide le scope et les specs, fusionne les pull requests. |
 | Lead tech | l'agent en posture de cadrage (`/scope`, `/architect`, `/check review`) | Découpe, décide, relit. N'écrit pas le code applicatif. |
-| Dev | l'agent en posture de construction (`/develop`, `/test`, `/debug`) | Exécute ce qui a été décidé, et rien d'autre. |
+| Dev | l'agent en posture de construction (`/develop`, `/test`, `/diagnose`) | Exécute ce qui a été décidé, et rien d'autre. |
 
 Les deux postures peuvent être tenues par la même session. Ce qui compte, c'est de savoir laquelle on occupe. Un désaccord de fond entre le cadrage et la construction remonte à l'humain, les deux positions résumées : personne ne tranche à sa place.
 
@@ -32,8 +32,8 @@ Les deux postures peuvent être tenues par la même session. Ce qui compte, c'es
 | Brique | Ce qu'elle apporte | Où la lire |
 | :--- | :--- | :--- |
 | Le cycle | Les phases, les portes à franchir et le palier d'exigence de chaque feature | [Cycle](cycle.md) |
-| Les règles | Dix-huit règles codées `MF-001` à `MF-018`, chacune avec ce qui la fait respecter | [Règles](regles.md) |
-| Le moteur | Les skills `/scope`, `/architect`, `/develop`, `/check`, `/test`, `/debug`, `/sync`, `/audit`, `/document` | [Claude Code](claude-code.md) |
+| Les règles | Dix-neuf règles codées `MF-001` à `MF-019`, chacune avec ce qui la fait respecter | [Règles](regles.md) |
+| Le moteur | Les skills `/scope`, `/architect`, `/develop`, `/check`, `/test`, `/diagnose`, `/sync`, `/audit`, `/document` | [Claude Code](claude-code.md) |
 | Le kit | `AGENTS.md`, garde-fous Claude Code, hooks git, CI GitHub, installés par `/flow` | [Démarrer](demarrer.md) |
 | Les profils | Les stacks par défaut pour le web, le mobile et le desktop | [Plateformes](plateformes.md) |
 | Le design | La direction visuelle choisie avant le premier écran, gardée dans `DESIGN.md` | [Design](design.md) |
@@ -45,7 +45,7 @@ L'architecture du code relève d'un standard séparé, [Maedow Arch](https://mae
 ## Ce que Maedow Flow n'est pas
 
 - **Un générateur d'application.** Il ne choisit pas la stack à ta place. Il fournit des défauts éprouvés que `/architect` discute projet par projet.
-- **Un remplaçant des skills.** Les skills de [JavaScript-Mastery-Pro/skills](https://github.com/JavaScript-Mastery-Pro/skills) sont le moteur. Maedow Flow les ordonne, et comble ce qu'ils ne couvrent pas : les règles non négociables, les garde-fous mécaniques, les défauts de plateforme.
+- **Une dépendance de plus.** Les skills du moteur viennent avec lui : repris de [JavaScript-Mastery-Pro/skills](https://github.com/JavaScript-Mastery-Pro/skills) sous licence MIT, ils vivent dans ce dépôt, sous ses tests et ses règles. Maedow Flow les ordonne, et comble ce qu'ils ne couvrent pas : les règles non négociables, les garde-fous mécaniques, les défauts de plateforme.
 - **Un texte figé.** Une règle qui résiste à la réalité se corrige, et la correction prend une ligne au `CHANGELOG.md` qui dit pourquoi.
 
 ## Par où continuer

@@ -51,7 +51,7 @@ const PAGES = [
     fichier: "regles.md",
     slug: "regles",
     titre: "Règles",
-    description: "MF-001 à MF-018, et ce qui fait respecter chacune : la machine, un skill, ou la revue.",
+    description: "MF-001 à MF-019, et ce qui fait respecter chacune : la machine, un skill, ou la revue.",
   },
   {
     fichier: "claude-code.md",
@@ -183,7 +183,7 @@ const index = [
   "",
   `    curl -fsSL ${SITE}/llms-full.txt`,
   "",
-  "Suis ensuite la page Démarrer. Chaque règle porte un code stable (MF-001 à MF-018) : cite-le quand une règle est en jeu.",
+  "Suis ensuite la page Démarrer. Chaque règle porte un code stable (MF-001 à MF-019) : cite-le quand une règle est en jeu.",
   "",
   "## Corpus",
   "",
@@ -197,7 +197,7 @@ const index = [
   "## Optional",
   "",
   "- [Maedow Arch](https://maedow-arch-docs.vercel.app/llms.txt): le standard d'architecture du code TypeScript auquel Maedow Flow renvoie",
-  "- [Skills moteur](https://github.com/JavaScript-Mastery-Pro/skills): /scope, /architect, /develop, /check, /test, /debug, /sync, /audit, /document",
+  "- [Skills moteur](https://github.com/maedow-arch/maedow-flow/tree/main/skills): /scope, /architect, /develop, /check, /test, /diagnose, /sync, /audit, /document, livrés par le plugin et repris de JavaScript-Mastery-Pro/skills (MIT)",
   "",
 ].join("\n");
 writeFileSync(join(PUBLIC, "llms.txt"), index);
