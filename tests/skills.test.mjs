@@ -53,6 +53,35 @@ test("aucun skill ne renvoie plus à /debug, qui est le skill intégré de Claud
 });
 
 /**
+ * Le design d'un projet vit dans `DESIGN.md` (MF-018), au format de Google Labs, valeurs en
+ * en-tête. Le `design.md` en minuscules de l'amont, direction sans valeurs, ne se nomme plus
+ * que pour un projet ancien, dit sur la même ligne. Un chemin (`corpus/design.md`) désigne
+ * un autre fichier.
+ */
+const ancienDesignSansMotif = (texte) =>
+  texte.split("\n").filter((l) => /(?<![\w/-])design\.md\b/.test(l) && !/\b(older|legacy)\b/i.test(l));
+
+test("un skill nomme le fichier de design DESIGN.md, et design.md seulement pour un projet ancien (MF-018)", () => {
+  for (const [fichier, texte] of textes()) assert.deepEqual(ancienDesignSansMotif(texte), [], fichier);
+  for (const refuse of [
+    "Read the project's `design.md` before you build.",
+    "- Design system: build all UI to `design.md` (art direction and the maximalist product bar); token values live in CSS.",
+    "## Step 0.1: Check for existing design.md",
+  ]) {
+    assert.equal(ancienDesignSansMotif(refuse).length, 1, refuse);
+  }
+  for (const accepte of [
+    "Read the project's `DESIGN.md` before you build.",
+    "`DESIGN.md` at the project root (MF-018; `design.md` in older projects)",
+    "a legacy `design.md` stays valid",
+    "the Design page (`corpus/design.md`)",
+    "`ui-design.md`",
+  ]) {
+    assert.deepEqual(ancienDesignSansMotif(accepte), [], accepte);
+  }
+});
+
+/**
  * `allowed-tools` ne limite rien : il dispense de confirmation, pendant le tour
  * qui invoque le skill. On n'y met donc que la lecture, les commandes git qui
  * ne modifient rien, et l'écriture dans les fichiers que le skill possède. Le

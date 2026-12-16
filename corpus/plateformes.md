@@ -35,6 +35,18 @@ Dans tous les cas, les versions installées sont les versions courantes, vérifi
 - Un module qui manipule un secret porte `import "server-only"` (MA-008) : l'importer côté client casse le build au lieu de fuiter.
 - La qualité d'interface a ses propres skills (`impeccable`, `better-interface`) : ils s'invoquent pendant `/develop` sur le volet interface, pas à la place de lui.
 
+**Vérifier dans un vrai navigateur.** Sur le web, `/check verify` constate chaque critère en conduisant l'application, pas en lisant son code. Deux serveurs MCP lui en donnent les moyens. Ils se branchent à la première vérification, figés à la version lue ([MF-019](regles.md#mf-019--ce-qui-entre-dans-lagent-se-lit-dabord)) :
+
+- **Playwright MCP** (Microsoft) navigue, clique et remplit les formulaires. Il lit la page en instantanés d'accessibilité plutôt qu'en captures : l'agent voit ce qu'un lecteur d'écran annoncera.
+- **Chrome DevTools MCP** (Google) ajoute la console, le réseau et les traces de performance. Il envoie par défaut des statistiques d'usage à Google, et les adresses des pages qu'il analyse à l'API CrUX : deux options les coupent.
+
+```bash
+claude mcp add playwright -- npx @playwright/mcp@<version> --isolated
+claude mcp add chrome-devtools -- npx -y chrome-devtools-mcp@<version> --isolated --no-usage-statistics --no-performance-crux
+```
+
+`npm view @playwright/mcp version` et `npm view chrome-devtools-mcp version` donnent la version courante. `--isolated` ouvre chaque fois un profil vierge, effacé à la fermeture : aucune session d'un compte personnel ne traîne dans le navigateur de l'agent, et l'application se vérifie avec un compte de test. Un bogue trouvé en vérifiant devient d'abord un test qui échoue, puis une correction ([MF-012](regles.md#mf-012--un-bug-se-reproduit-avant-de-se-corriger)).
+
 ## Mobile
 
 | Couche | Défaut | Quand s'en écarter |

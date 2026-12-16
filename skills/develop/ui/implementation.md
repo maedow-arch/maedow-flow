@@ -2,7 +2,7 @@
 
 ## Font installation
 
-Identify fonts from `design.md` `typography.*.fontFamily`. System fonts (`system-ui`, `-apple-system`): no action. Proprietary fonts: check the project for font files (`*.ttf`, `*.otf`, `*.woff2`) first; none found → substitute and inform the user:
+Identify fonts from `DESIGN.md` `typography.*.fontFamily`. System fonts (`system-ui`, `-apple-system`): no action. Proprietary fonts: check the project for font files (`*.ttf`, `*.otf`, `*.woff2`) first; none found → substitute and inform the user:
 
 | Proprietary | Substitute |
 |---|---|
@@ -27,7 +27,7 @@ Resolve where hero images, avatars, product/gallery photos, logos, illustrations
 
 **Step 1: Does this build need image/media assets at all?** Pure form, table, or text layout: skip this section.
 
-**Step 2: Look for matching project assets** (your file tools): search (ignoring `node_modules`, `.git`) for directories named `assets`, `images`, `img`, `media`, or `public`; scan them for filenames plausibly matching what the UI needs (hero, avatar, logo, product, …). Also check `design.md`/the design reference for named or pictured assets.
+**Step 2: Look for matching project assets** (your file tools): search (ignoring `node_modules`, `.git`) for directories named `assets`, `images`, `img`, `media`, or `public`; scan them for filenames plausibly matching what the UI needs (hero, avatar, logo, product, …). Also check `DESIGN.md`/the design reference for named or pictured assets.
 
 **Step 3: If no matching assets are found, ask** (as above; never silently invent paths, emoji, or blank boxes):
 - **question**: "This UI needs <list what, e.g. a hero image + 3 product photos> but I found no matching assets in the project. How should I source them?"
@@ -97,9 +97,9 @@ Build from the platform's semantic, accessible primitives: for each piece of con
 
 ### Phase 2: Token application
 
-Every visual value (colour, font, size, spacing, radius, shadow, duration, easing) comes from a token in the project's styling/theme system. No raw literal that duplicates a token.
+Every visual value (colour, font, size, spacing, radius, shadow, duration, easing) comes from a `DESIGN.md` token, as the project's styling/theme system declares it. No raw literal that duplicates a token.
 
-Before calling the phase complete, search the changed files for hardcoded values (raw colours, raw sizes) that duplicate a token. Any match that isn't a genuine one off constant is a violation: replace it with the matching token reference. Cross check against `design.md ## Do's and Don'ts`. Fix every violation before moving on.
+Before calling the phase complete, search the changed files for hardcoded values (raw colours, raw sizes) that duplicate a token. Any match that isn't a genuine one off constant is a violation: replace it with the matching token reference. Cross check against `DESIGN.md`'s `Do's and Don'ts`, and run `node .github/scripts/design.mjs` when the project has it (no color outside the palette). Fix every violation before moving on.
 
 ---
 
@@ -107,7 +107,7 @@ Before calling the phase complete, search the changed files for hardcoded values
 
 Adapt the layout to the container/screen size using the platform's layout system.
 
-- Start from the smallest size and layer up. Use the breakpoints/size classes in `design.md ## Responsive Behavior` if specified.
+- Start from the smallest size and layer up. Use the breakpoints/size classes in `DESIGN.md`'s `Layout` section if specified.
 - Path A images at multiple widths: use the layout changes extracted in A0.
 - Minimum touch target for any interactive element: about 44 by 44 (points/px); reach it with padding without changing the visual size.
 - Keep body text readable (about 16px equivalent) at every size.
@@ -152,7 +152,7 @@ Build accessibility with the platform's own semantic primitives and accessibilit
 
 The build is not done until you have checked it. This step catches a build that quietly fell back to bare minimum.
 
-- **Audit against the bar's disqualifiers** (guide top) and this page's `design.md` mandate: lone form, dead space, naked or unstyled elements, default only styling, missing states, orphaned controls, a widget where a full surface was owed. Any hit → fix it, do not report around it.
+- **Audit against the bar's disqualifiers** (guide top) and `DESIGN.md`'s `Do's and Don'ts`: lone form, dead space, naked or unstyled elements, default only styling, missing states, orphaned controls, a widget where a full surface was owed. Any hit → fix it, do not report around it.
 - **Look at it, if you can.** Render it and actually look, on whatever the platform gives you (a browser or screenshot on web, a simulator/preview on mobile), at a couple of representative sizes. Fix any visual defect you see: a stray unstyled bar, broken spacing, a blank half screen, a collapsed element. This is the only reliable catch for a render defect the code did not reveal.
 - **Report the audit.** State what you checked, and if you rendered it, what you saw and fixed.
 
@@ -168,6 +168,6 @@ Next: /check verify <feature>
 Heads up: invented for you to review, swap for the real thing · <brand/wordmark · tagline · copy · placeholder assets>.   (omit the whole line if nothing was invented)
 ```
 
-Say it plainly if the self check found and fixed a defect, or if a token/asset issue needs a manual look; otherwise do not list the passing checks (semantic HTML, keyboard, screen reader, tokens are the guide's bar, not a report field). The design source, stack, fonts, and token file are recorded in `design.md` and the code, not here. `/test` reads the acceptance criteria and `verify.md`, so it needs no "what to verify" list in this summary.
+Say it plainly if the self check found and fixed a defect, or if a token/asset issue needs a manual look; otherwise do not list the passing checks (semantic HTML, keyboard, screen reader, tokens are the guide's bar, not a report field). The design source, stack, fonts, and token file are recorded in `DESIGN.md` and the code, not here. `/test` reads the acceptance criteria and `verify.md`, so it needs no "what to verify" list in this summary.
 
 ---
