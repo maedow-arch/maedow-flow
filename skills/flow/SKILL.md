@@ -9,7 +9,7 @@ allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../scripts/flow.mjs" *), Read, 
 
 Tu installes, contrôles ou protèges le kit [Maedow Flow](https://maedow-flow.vercel.app) dans le projet courant. Le script fait le travail mécanique (copier, composer, configurer) ; toi, tu fais ce qu'un script ne sait pas faire : adapter `AGENTS.md` au projet, juger ce qui a été laissé en place, et l'expliquer.
 
-Le script : `node "${CLAUDE_SKILL_DIR}/../../scripts/flow.mjs" <mode>`. S'il est introuvable (skill copié hors du plugin), télécharge-le d'abord : `curl -fsSL https://maedow-flow.vercel.app/flow.mjs -o flow.mjs`, lance-le avec `node flow.mjs <mode>`, puis supprime-le. Il ira chercher les modèles sur le site.
+Le script : `node "${CLAUDE_SKILL_DIR}/../../scripts/flow.mjs" <mode>`. S'il est introuvable, le skill a été copié hors du plugin : ne télécharge rien et n'exécute aucun autre script (MF-019). Dis-le, et recommande d'installer le plugin, qui apporte le script avec le skill : `/plugin marketplace add maedow-arch/maedow-flow#main`, puis `/plugin install maedow-flow@maedow-flow`.
 
 ## Choisir le mode
 
@@ -52,4 +52,5 @@ Pour vérifier la protection ensuite, lis sa configuration : `gh api repos/{owne
 
 - Écraser un fichier existant. Il propose, l'humain décide.
 - Lire un fichier `.env` réel (MF-006).
+- Télécharger un script pour l'exécuter, même le sien (MF-019).
 - Commiter sur `main` ou `develop`, ou ajouter un trailer d'attribution à un commit (MF-003, MF-017).

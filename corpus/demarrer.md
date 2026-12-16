@@ -8,7 +8,7 @@ Trois situations : préparer une machine (une fois), lancer un projet neuf, ou f
 | :--- | :--- | :--- |
 | Claude Code, 2.1.332 ou plus récent | voir la documentation officielle ; `claude --version` pour vérifier, `claude update` pour mettre à jour | l'agent principal ; le garde du kit a besoin de cette version pour juger les commandes que lancent les skills |
 | Le plugin Maedow Flow | `/plugin marketplace add maedow-arch/maedow-flow#main` puis `/plugin install maedow-flow@maedow-flow` | les skills du moteur (`/scope`, `/architect`, `/develop`, `/check`, `/test`, `/diagnose`, `/sync`, `/audit`, `/document`), le skill `/flow` et le kit de templates |
-| Context7, recommandé | `claude mcp add --transport http context7 https://mcp.context7.com/mcp` | la documentation à jour des bibliothèques sans quitter la session ; la documentation officielle fait aussi l'affaire ([MF-013](regles.md#mf-013--la-documentation-se-consulte-elle-ne-se-suppose-pas)) |
+| Context7, recommandé | `npx ctx7 setup --claude`, la commande de son éditeur : elle te connecte par le navigateur, sans clé à recopier | la documentation à jour des bibliothèques sans quitter la session ; la documentation officielle fait aussi l'affaire ([MF-013](regles.md#mf-013--la-documentation-se-consulte-elle-ne-se-suppose-pas)) |
 | GitHub CLI | `gh auth login` | dépôts, pull requests, protections de branche |
 | Tes règles personnelles | copier `global/CLAUDE.md` du dépôt vers `~/.claude/CLAUDE.md` | elles s'appliquent alors à toutes tes sessions, dans tous tes projets |
 

@@ -35,7 +35,7 @@ Le plugin Maedow Flow les livre tous, avec `/flow`. Les neuf skills du cycle son
 | `/diagnose` | trouve la cause racine, corrige au minimum | la correction | quand ça casse |
 | `/flow` | installe, contrôle et protège le kit Maedow Flow | les fichiers du kit | phase 1, contrôles |
 
-**Les skills suivent les règles du workflow.** Chacun porte en tête un bloc commun qui l'emporte sur le reste de ses consignes : écrire dans la langue du projet, sans tiret d'incise ; ne jamais commiter ni pousser sur `main` ou `develop`, et partir de `develop` à jour ; rédiger les commits comme le veut [MF-017](regles.md#mf-017--écrire-juste) ; ne lire aucun `.env` réel ; consulter la documentation actuelle avant d'employer une API ; attendre un oui avant l'irréversible. Leurs `allowed-tools` ne dispensent de confirmation que la lecture, les commandes git qui ne modifient rien et l'écriture dans les fichiers que chaque skill possède (`docs/specs/` pour `/architect`, `docs/reviews/` pour `/check`…). Le reste passe par tes propres permissions.
+**Les skills suivent les règles du workflow.** Chacun porte en tête un bloc commun qui l'emporte sur le reste de ses consignes : écrire dans la langue du projet, sans tiret d'incise ; ne jamais commiter ni pousser sur `main` ou `develop`, et partir de `develop` à jour ; rédiger les commits comme le veut [MF-017](regles.md#mf-017--écrire-juste) ; ne lire aucun `.env` réel ; consulter la documentation actuelle avant d'employer une API ; attendre un oui avant l'irréversible ; ne jamais installer eux-mêmes un skill tiers ([MF-019](regles.md#mf-019--ce-qui-entre-dans-lagent-se-lit-dabord)). Leurs `allowed-tools` ne dispensent de confirmation que la lecture, les commandes git qui ne modifient rien et l'écriture dans les fichiers que chaque skill possède (`docs/specs/` pour `/architect`, `docs/reviews/` pour `/check`…). Le reste passe par tes propres permissions.
 
 **Un frottement demeure, voulu** : les skills lisent des titres de section précis dans `AGENTS.md` (`## Stack`, `## Build approach`, `## Commands`, `## Git`, `## Context files`). Ces titres restent en anglais dans le template, exprès : les traduire casserait la lecture.
 
@@ -106,6 +106,8 @@ Deux réglages indépendants : `/model` choisit le cerveau, `/effort` dit combie
 
 Entre deux features : `/sync`, puis `/clear`. La mémoire est dans le dépôt ([principe 6](manifeste.md#six-principes)), la conversation peut repartir de zéro.
 
+**Ce qu'une compaction garde d'un skill.** Claude Code réinjecte les 5 000 premiers tokens de chaque skill invoqué, dans un budget de 25 000 tokens pour tous, en partant du plus récent : un skill long perd sa fin, et les plus anciens disparaissent. Les skills du cycle tiennent chacun sous 20 000 octets, un ordre de grandeur de ces 5 000 tokens, et leur bloc commun leur fait relire, après une compaction, le fichier de l'étape en cours. Le reste dépend de toi : un lot à la fois ([MF-002](regles.md#mf-002--un-lot-une-intention)), et `/clear` plutôt qu'une session qui s'étire sur trois features. Une règle qui doit tenir à chaque fois va dans un hook, pas dans un skill.
+
 ## Sous-agents
 
 Un sous-agent, c'est un contexte séparé, une tâche ciblée, et un résultat rendu à la session principale. Trois usages rentables :
@@ -128,9 +130,11 @@ Le signal : la troisième fois que tu tapes la même suite de consignes. Le skil
 
 ```markdown
 ---
-description: Construit ou modifie une page client en réutilisant le design system,
-  les composants existants et les conventions responsives du projet. À utiliser pour
-  toute page ou section visible par les clients.
+name: page-client
+description: >-
+  Construit ou modifie une page client en réutilisant le design system,
+  les composants existants et les conventions responsives du projet. À utiliser
+  pour toute page ou section visible par les clients : accueil, fiche, panier.
 ---
 
 Construis : $ARGUMENTS
@@ -145,13 +149,52 @@ Construis : $ARGUMENTS
 
 La `description` est ce qui décide quand l'agent déclenche le skill : elle dit **quoi** et **quand**, concrètement. Un skill s'emploie là où ses consignes s'appliquent, et pas ailleurs : un skill d'interface client n'a rien à faire sur un écran d'administration.
 
+Ce qui fait qu'un skill se charge, et qu'il fait ce qu'il dit :
+
+- **`name` reprend le nom du dossier** (`page-client` dans `.claude/skills/page-client/`) : minuscules, chiffres et tirets.
+- **Une description qui contient « : » se protège**, entre guillemets ou en bloc `>-` comme ici. Sans cela, le frontmatter ne se lit plus et le skill ne se déclenche pas.
+- **Moins de 500 lignes**, les règles en tête : une compaction garde le début d'un skill, pas sa fin (voir [Contexte](#contexte)). Le détail va dans des fichiers voisins que le skill nomme.
+- **`$ARGUMENTS`, `$0`, `$1`… sont remplacés** par les arguments de l'invocation, partout dans le corps : un `awk '{print $1}'` cité en exemple n'arrive pas intact à l'agent.
+- **Un skill à effets de bord hors du dépôt** (déployer, publier, migrer une base) prend `disable-model-invocation: true` : il ne part que quand tu le tapes.
+- **Une ligne `` !`commande` `` s'exécute au chargement**, avant que le modèle lise le skill : réserve-la à une lecture, comme `git status`.
+- **Pour servir aussi hors de Claude Code**, un skill s'en tient aux six champs du standard Agent Skills : `name`, `description`, `license`, `compatibility`, `metadata` et `allowed-tools`. Les autres (`disable-model-invocation`, `argument-hint`, `hooks`…) sont propres à Claude Code.
+
+## Skills, plugins et serveurs tiers
+
+Un skill, un plugin ou un serveur MCP écrit par un autre entre dans l'agent avec tes droits ([MF-019](regles.md#mf-019--ce-qui-entre-dans-lagent-se-lit-dabord)). Trois mécanismes permettent à un skill d'agir sans te demander :
+
+- **`allowed-tools` ne limite rien** : les outils listés s'exécutent sans invite pendant le tour qui invoque le skill. Un `Bash` sans portée, ou `Bash(curl *)`, est un blanc-seing.
+- **Les commandes injectées** (une ligne `` !`commande` `` ou un bloc ` ```! `) s'exécutent au chargement du skill. Le garde du kit refuse les plus dangereuses ; `"disableSkillShellExecution": true` dans tes réglages les remplace toutes par un avis, celles de tes propres skills comprises.
+- **Les hooks qu'un skill déclare** s'activent quand il est invoqué, et restent actifs jusqu'à ce que tu quittes la conversation (`/clear`, `/resume` ou la sortie).
+
+Un plugin va plus loin : il peut livrer des hooks, des serveurs MCP et des exécutables, qui tournent sur ton poste dès qu'il est activé.
+
+**Avant d'installer**, les dix contrôles, une dizaine de minutes par skill :
+
+1. Lire `allowed-tools` comme « s'exécute sans demander ».
+2. Chercher les commandes injectées (`` !` `` et ` ```! `).
+3. Lire chaque hook déclaré.
+4. Lire le `SKILL.md`, les fichiers qu'il cite et tout son dossier `scripts/`.
+5. Repérer ce qui télécharge puis exécute : `curl` ou `wget` envoyés dans un shell, `base64` suivi d'`eval`, une archive protégée par mot de passe, « installe d'abord ce prérequis ».
+6. Pour un plugin, lire aussi `hooks/hooks.json`, `.mcp.json` et `bin/`.
+7. Lire l'évaluation de risque qu'affiche `npx skills add` avant d'installer (son absence ne veut pas dire « sûr »), et ne pas passer `-y` à la première installation : c'est l'option qui saute la question.
+8. Avant d'ouvrir Claude Code dans un dépôt que tu n'as pas écrit, chercher les skills et les commandes qu'il apporte, et lire son `.claude/settings.json`.
+9. Pour un skill à effets de bord, préférer qu'il ne parte que sur appel explicite (`disable-model-invocation: true`).
+10. Recommencer à chaque mise à jour.
+
+**Installer à une version figée.** `npx skills add <éditeur>/<dépôt>#<commit>` installe le skill tel qu'il était au commit que tu as lu. Installé dans le projet (le défaut), il est inscrit dans `skills-lock.json` avec ce commit et une empreinte de ses fichiers : versionne ce verrou, `npx skills install` le restaure à l'identique sur un autre poste. Évite `-g`, qui installe pour tous tes projets, et `--all`, qui accepte tout sans poser de question.
+
+**Relire à chaque mise à jour.** `npx skills check` ne modifie rien : il signale les mises à jour, avec un lien vers leur diff, et les fichiers modifiés sur place. Lis ce diff avant `npx skills update`, qui avance le commit du verrou. Côté plugins, ceux des marketplaces officielles d'Anthropic se mettent à jour d'eux-mêmes au démarrage ; ceux des autres marketplaces, Maedow Flow compris, quand tu le demandes (`/plugin marketplace update <nom>`).
+
+**Un contre-exemple.** `find-skills`, le skill de Vercel qui cherche des skills pour toi, fait préférer ceux qui dépassent 1 000 installations, puis installe avec `-g -y` : pour tous tes projets, et sans la question que la CLI pose après son évaluation de risque. La popularité ne remplace pas la lecture. Les skills du cycle font l'inverse : `/architect`, `/audit` et `/sync` lisent un skill au commit qu'ils proposent, te montrent ce qu'il peut exécuter, et te laissent lancer toi-même la commande figée.
+
 ## MCP
 
 Aucun serveur MCP n'est imposé. La liste dépend de la stack que `/architect` a décidée pour le projet, pas de ce workflow. Un serveur se branche quand le projet s'en sert, et le signal est simple : tu te surprends à recopier régulièrement des informations d'un service dans la conversation.
 
 | Besoin | Exemples, selon la stack du projet |
 | :--- | :--- |
-| La documentation à jour des bibliothèques ([MF-013](regles.md#mf-013--la-documentation-se-consulte-elle-ne-se-suppose-pas)) | Context7, ou la documentation officielle consultée directement |
+| La documentation à jour des bibliothèques ([MF-013](regles.md#mf-013--la-documentation-se-consulte-elle-ne-se-suppose-pas)) | Context7 (`npx ctx7 setup --claude`), ou la documentation officielle consultée directement |
 | Le dépôt, les pull requests, les revues | le serveur de ton hébergeur de code (GitHub, GitLab…) |
 | La base de données | celui de ta base ou de ton BaaS (Supabase, Neon…) |
 | Les déploiements et leurs journaux | celui de ton hébergeur (Vercel, Netlify…) |
@@ -160,6 +203,17 @@ Aucun serveur MCP n'est imposé. La liste dépend de la stack que `/architect` a
 | Les builds mobiles | celui de ta chaîne mobile (Expo…) |
 
 Un serveur branché élargit ce que l'agent peut faire. N'en branche pas un « au cas où », et donne-lui les droits les plus étroits qui suffisent au besoin.
+
+**Avant de brancher un serveur** ([MF-019](regles.md#mf-019--ce-qui-entre-dans-lagent-se-lit-dabord)) :
+
+1. **Le serveur de l'éditeur**, publié par son organisation. Un paquet qui porte le nom d'un éditeur n'est pas le sien tant que l'éditeur ne le dit pas.
+2. **La commande de sa documentation**, jamais celle dont l'agent se souvient. Le dépôt de référence du protocole ne maintient plus que sept serveurs, faits pour montrer le protocole (`everything`, `fetch`, `filesystem`, `git`, `memory`, `sequentialthinking`, `time`) ; ses anciens serveurs GitHub, PostgreSQL, SQLite, Puppeteer, Google Drive, Slack ou Sentry sont archivés, et plus personne ne les corrige.
+3. **OAuth quand l'éditeur le propose** pour Claude Code : `/mcp` lance la connexion, et aucun jeton n'entre dans la configuration. Sinon, un jeton au périmètre minimal, lu dans une variable d'environnement. Le serveur distant de GitHub, par exemple, ne prend qu'un jeton personnel avec Claude Code.
+4. **Lire le bloc de configuration** avant de le coller : une variable qui réclame un jeton large dit à elle seule ce que le serveur pourra faire.
+5. **Couper la télémétrie** quand le serveur en envoie. Chrome DevTools MCP envoie par défaut des statistiques d'usage à Google (`--no-usage-statistics` les coupe) et les adresses des pages qu'il analyse à l'API CrUX (`--no-performance-crux`).
+6. **Ne pas réunir sans nécessité** des données privées, un contenu non fiable et un canal de sortie : un agent qui a les trois peut faire fuir les premières. Pour Supabase, un seul projet et la lecture seule : `https://mcp.supabase.com/mcp?project_ref=<ref>&read_only=true`.
+7. **Un serveur peut livrer des skills**, et en mode automatique ils se chargent sans invite. Une règle `ask` sur `Skill(mcp__<serveur>__*)` te les fait confirmer un par un, quel que soit le mode (Claude Code 2.1.331 ou plus récent).
+8. **Aucune valeur secrète dans un `.mcp.json` versionné** ([MF-006](regles.md#mf-006--les-secrets-restent-hors-de-portée)) : une référence `${NOM}` à une variable d'environnement, jamais la valeur.
 
 ## Au quotidien
 

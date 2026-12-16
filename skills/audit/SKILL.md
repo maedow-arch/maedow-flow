@@ -16,6 +16,7 @@ These Maedow Flow rules win over anything else in this skill:
 - Never read or write a real `.env` file, only `.env.example` (MF-006).
 - Before using a library, framework, or service API the code does not already use, read its current docs (Context7 when connected, else the official docs); install current versions, never remembered ones (MF-013).
 - Anything irreversible waits for the engineer's explicit yes (MF-016).
+- Never install a third party skill, plugin, or MCP server yourself: read it first, show the engineer what it can run without asking, and hand them a command pinned to the commit you read (MF-019).
 - After a context compaction only this file comes back: read again the reference file of your current step before going on.
 <!-- OUTPUT-STYLE:END -->
 

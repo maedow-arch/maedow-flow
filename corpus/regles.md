@@ -1,6 +1,6 @@
 # Règles
 
-Dix-huit règles, chacune avec un code stable. Une revue, un commit ou un message d'erreur cite le code (`MF-007`), jamais le titre : un titre se réécrit, un code ne bouge pas.
+Dix-neuf règles, chacune avec un code stable. Une revue, un commit ou un message d'erreur cite le code (`MF-007`), jamais le titre : un titre se réécrit, un code ne bouge pas.
 
 Chaque règle dit ce qui la fait respecter, et la distinction compte :
 
@@ -28,6 +28,7 @@ Chaque règle dit ce qui la fait respecter, et la distinction compte :
 | MF-016 | L'irréversible se confirme | machine |
 | MF-017 | Écrire juste | machine, revue |
 | MF-018 | Le design se décide avant l'écran | machine, skill, revue |
+| MF-019 | Ce qui entre dans l'agent se lit d'abord | skill, revue |
 
 ## MF-001 · Décider avant de construire
 
@@ -186,3 +187,11 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 **Tenue par.** La CI du kit, dès que `DESIGN.md` existe : le lint de son format, puis `.github/scripts/design.mjs`, qui refuse toute couleur du code absente de sa palette ([Design](design.md#le-contrôle-des-couleurs)). `/develop` s'arrête avant un écran quand le fichier manque à partir du palier `Alpha`, et ne le modifie jamais au détour d'une feature. Le reste est à la revue : que `DESIGN.md` existe à partir du palier `Alpha`, et qu'aucune taille, aucun espacement ni aucune durée ne soient écrits en dur hors de ses tokens.
 
 **Exception.** Le palier `Prototype`, et les projets sans interface.
+
+## MF-019 · Ce qui entre dans l'agent se lit d'abord
+
+**Règle.** Un skill, un plugin ou un serveur MCP tiers vient de son éditeur, se lit avant d'entrer dans le projet, s'installe à une version figée et se relit à chaque mise à jour. Le lire, c'est y chercher ce qu'il peut exécuter sans te demander : les outils que son `allowed-tools` pré-autorise, ses commandes injectées, ses hooks, ses scripts, et tout ce qui télécharge puis exécute.
+
+**Pourquoi.** Ce que l'agent charge, il le suit avec tes droits. Les outils qu'un skill pré-autorise s'exécutent sans invite pendant le tour qui l'invoque ; ses commandes injectées s'exécutent avant même que le modèle le lise ; ses hooks restent actifs jusqu'à ce que tu quittes la conversation. Un plugin ou un serveur MCP exécute du code sur ton poste. Et un nom ne prouve rien : un paquet qui porte le nom d'un éditeur n'est pas le sien tant que l'éditeur ne le dit pas. Une version figée garantit que ce qui tourne est ce que tu as lu.
+
+**Tenue par.** `/architect`, `/audit` et `/sync` lisent un skill avant de te le proposer, te montrent ce qu'il peut exécuter, et te laissent lancer toi-même sa commande d'installation figée ; aucun skill du cycle n'installe un skill tiers lui-même. Le reste est à la revue, avec les dix contrôles de [Claude Code](claude-code.md#skills-plugins-et-serveurs-tiers). Rien ne refuse encore une installation non figée : la règle reste fragile.
