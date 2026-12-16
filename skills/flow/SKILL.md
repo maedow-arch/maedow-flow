@@ -53,9 +53,10 @@ Cette action modifie la configuration du dépôt sur GitHub. **Demande une confi
 - un ruleset « Maedow Flow » sur `main` et `develop` ;
 - ni suppression ni réécriture d'historique ;
 - pull request obligatoire, statuts `verify` et `secrets` obligatoires ;
-- aucun contournement, y compris pour le propriétaire du dépôt.
+- aucun contournement, y compris pour le propriétaire du dépôt ;
+- les alertes et les correctifs de sécurité de Dependabot, que `dependabot.yml` ne peut pas allumer : une faille publiée dans une dépendance ouvre d'elle-même une pull request.
 
-Prérequis : un dépôt distant GitHub, `main` et `develop` déjà poussées, `gh` authentifié. Sur un refus 403 (dépôt privé d'un compte gratuit), explique que MF-003 repose alors sur les hooks locaux et la CI.
+Prérequis : un dépôt distant GitHub, `main` et `develop` déjà poussées, `gh` authentifié. Sur un refus 403 (dépôt privé d'un compte gratuit), explique que MF-003 repose alors sur les hooks locaux et la CI ; la sécurité de Dependabot s'allume quand même, et le script dit si GitHub l'a refusée.
 
 Pour vérifier la protection ensuite, lis sa configuration : `gh api repos/{owner}/{repo}/rulesets`. **Ne teste jamais une protection en poussant sur `main` ou `develop`** : un contournement réussi n'est pas un test, c'est la violation que la protection devait empêcher.
 

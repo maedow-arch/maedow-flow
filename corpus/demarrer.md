@@ -101,6 +101,8 @@ Ensuite, la protection côté serveur, qui tient même pour un poste mal configu
 
 Le skill applique un ruleset GitHub sur `main` et `develop` : pas de suppression, pas de réécriture, pull request obligatoire, CI verte obligatoire, **et aucun contournement autorisé**, y compris pour toi. Un garde-fou que son propriétaire peut contourner n'en est pas un. Sur un dépôt privé d'un compte gratuit, GitHub refuse les rulesets (erreur 403) : les hooks locaux et la CI tiennent alors la règle seuls, et il faut le savoir.
 
+Le même appel allume les alertes et les correctifs de sécurité de Dependabot. Le `dependabot.yml` du kit ne règle que les montées de version : sans ces deux réglages du dépôt, une faille publiée dans une dépendance passe inaperçue. Avec eux, Dependabot ouvre de lui-même la pull request qui la corrige.
+
 ## Avec une autre IA que Claude Code
 
 Tout ce qui précède reste valable. Seuls les raccourcis changent.
