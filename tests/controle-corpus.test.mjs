@@ -39,6 +39,16 @@ test("un lien vers un fichier absent échoue", () => {
   assert.match(r.stderr, /fichier absent/);
 });
 
+test("un gabarit de lien n'est pas un lien mort, et ne masque pas les vrais", () => {
+  const gabarit = "# A\n\n- [<skill>](<skills-dir>/<skill>/): ce que l'agent écrira ailleurs\n";
+  assert.equal(corpus({ "a.md": gabarit }).status, 0);
+
+  const r = corpus({ "a.md": `${gabarit}\n[absent](nulle-part.md)\n` });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /1 défaut/);
+  assert.match(r.stderr, /nulle-part\.md/);
+});
+
 test("une ancre introuvable échoue", () => {
   const r = corpus({ "a.md": "# A\n\n[règle](b.md#titre-renomme)\n", "b.md": "# B\n\n## Titre d'origine\n" });
   assert.equal(r.status, 1);

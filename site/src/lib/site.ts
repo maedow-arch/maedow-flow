@@ -16,7 +16,7 @@ export const SITE_URL =
 
 export const REPO_URL = "https://github.com/maedow-arch/maedow-flow";
 export const ARCH_URL = "https://maedow-arch-docs.vercel.app";
-export const SKILLS_URL = "https://github.com/JavaScript-Mastery-Pro/skills";
+export const SKILLS_URL = "https://github.com/maedow-arch/maedow-flow/tree/main/skills";
 
 /** Le premier message à donner à un agent, dans un dossier vide ou un projet existant. */
 export const PROMPT_AMORCAGE = `Ce projet suit Maedow Flow. Avant toute action, lis le corpus en texte brut :
