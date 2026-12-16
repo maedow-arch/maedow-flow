@@ -148,6 +148,43 @@ export function gestionnaire(cible) {
   return "npm";
 }
 
+/** Les lockfiles que la CI du kit sait installer : npm ci, ou pnpm. */
+const LOCKFILES_DE_LA_CI = ["package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml"];
+const LOCKFILES = [...LOCKFILES_DE_LA_CI, "yarn.lock", "bun.lock", "bun.lockb"];
+
+/**
+ * La CI du kit installe à la racine : `npm ci`, ou pnpm, avec le cache de
+ * setup-node. Sans lockfile qu'elle connaisse à cet endroit, les deux échouent,
+ * et le job `verify` reste rouge. Rend le conseil, ou null si rien ne manque.
+ * Une CI que le projet a adaptée (npm ci --prefix…) n'est plus celle du kit :
+ * elle n'est pas jugée ici.
+ */
+function lockfileDeLaCi(cible) {
+  const ci = join(cible, ".github/workflows/ci.yml");
+  if (!existsSync(ci) || !/else npm ci; fi/.test(readFileSync(ci, "utf8"))) return null;
+  if (LOCKFILES_DE_LA_CI.some((f) => existsSync(join(cible, f)))) return null;
+  const etrangers = LOCKFILES.filter((f) => existsSync(join(cible, f)));
+  if (etrangers.length) {
+    return `la CI du kit n'installe qu'avec npm ou pnpm, pas avec ${etrangers.join(", ")} ; adapte son étape Installation à ce gestionnaire`;
+  }
+  let dossiers = [];
+  try {
+    dossiers = readdirSync(cible, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith(".") && e.name !== "node_modules");
+  } catch {
+    // Un dossier illisible n'a rien à dire de ses lockfiles.
+  }
+  const enDessous = dossiers.flatMap((d) => LOCKFILES.filter((f) => existsSync(join(cible, d.name, f))).map((f) => `${d.name}/${f}`)).sort();
+  if (enDessous.length) {
+    return `${enDessous.join(", ")} existent, mais aucun lockfile à la racine ; adapte l'étape Installation de ci.yml (npm ci --prefix <dossier>, cache-dependency-path) et lance les contrôles de chaque dossier`;
+  }
+  return "aucun lockfile à la racine ; npm install crée package-lock.json, à versionner, sans quoi npm ci et le cache de setup-node échouent";
+}
+
+/** CLAUDE.md doit importer AGENTS.md : Claude Code ne lit que lui. */
+const importeAgents = (texte) => /^[ \t]*@(\.\/)?AGENTS\.md[ \t]*$/m.test(texte);
+const CONSEIL_CLAUDE =
+  "il n'importe pas AGENTS.md, que Claude Code ne lit donc jamais ; déplace son contenu dans AGENTS.md, puis remplace-le par le pointeur du kit (/audit propose ce déplacement)";
+
 const lancer = (pm, script) => (pm === "yarn" ? `yarn ${script}` : `${pm} run ${script}`);
 
 /** Le script par défaut d'npm init n'est pas un test : il échoue toujours. */
@@ -237,6 +274,14 @@ export async function installer({ cible, depuis }) {
 
   completerGitignore(cible, rapport);
   completerPackage(cible, pm, rapport);
+
+  // Laissés en place, ces deux fichiers peuvent défaire le kit sans bruit.
+  const claude = join(cible, "CLAUDE.md");
+  if (rapport.laisses.includes("CLAUDE.md") && !importeAgents(readFileSync(claude, "utf8"))) {
+    rapport.notes.push(`CLAUDE.md existait déjà, et ${CONSEIL_CLAUDE}.`);
+  }
+  const lockfile = lockfileDeLaCi(cible);
+  if (lockfile) rapport.notes.push(`ci.yml : ${lockfile}.`);
 
   if (estDepotGit(cible)) {
     git(cible, "config", "core.hooksPath", ".githooks");
@@ -445,9 +490,19 @@ export async function controler({ cible, depuis, maison = homedir(), observation
     }
   }
 
+  // Le kit n'écrase jamais CLAUDE.md : un CLAUDE.md d'avant le kit, plein de
+  // contexte, laisse AGENTS.md hors de portée de Claude Code.
+  const claude = join(cible, "CLAUDE.md");
+  if (existsSync(claude)) constater(importeAgents(readFileSync(claude, "utf8")), "CLAUDE.md importe AGENTS.md (@AGENTS.md)", CONSEIL_CLAUDE);
+
   const paquet = lirePackage(cible);
   if (paquet) {
     constater(Boolean(paquet.donnees.scripts?.verify), "script verify dans package.json (MF-005)", "/flow installer le compose");
+  }
+
+  const lockfile = lockfileDeLaCi(cible);
+  if (existsSync(join(cible, ".github/workflows/ci.yml"))) {
+    constater(lockfile === null, "la CI trouve de quoi installer les dépendances (MF-004)", lockfile ?? "");
   }
 
   const gitignore = existsSync(join(cible, ".gitignore")) ? readFileSync(join(cible, ".gitignore"), "utf8") : "";
