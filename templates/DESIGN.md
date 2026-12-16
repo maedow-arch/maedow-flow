@@ -76,7 +76,7 @@ components:
 
 ## Colors
 
-<Pour chaque rôle, quand l'employer. Préciser le mode sombre s'il existe.>
+<Pour chaque rôle, quand l'employer. Le mode sombre, s'il existe, reprend chaque rôle suffixé `-dark` dans l'en-tête (`background-dark`).>
 
 ## Typography
 
