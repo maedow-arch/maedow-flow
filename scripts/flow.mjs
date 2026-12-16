@@ -367,10 +367,10 @@ export async function controler({ cible, depuis, maison = homedir(), observation
     // Le kit n'écrase jamais settings.json : un projet installé avant un
     // branchement du garde ne l'a pas, et seuls ces constats le lui disent.
     const hooks = lireJson(reglages)?.hooks ?? {};
-    constater(gardeBranche(hooks.PreToolUse), "le garde juge les commandes de l'agent (MF-003, MF-016)", "reprends le bloc PreToolUse du settings.json du kit");
+    constater(gardeBranche(hooks.PreToolUse), "le garde juge les commandes de l'agent (MF-003, MF-016, MF-019)", "reprends le bloc PreToolUse du settings.json du kit");
     constater(
       gardeBranche(hooks.PreSkillShellCommand),
-      "le garde juge les commandes que lancent les skills (MF-016)",
+      "le garde juge les commandes que lancent les skills (MF-016, MF-019)",
       "reprends le bloc PreSkillShellCommand du settings.json du kit (Claude Code 2.1.332 ou plus récent)",
     );
   }

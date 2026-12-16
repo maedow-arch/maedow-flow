@@ -70,6 +70,7 @@ Le kit en installe un, `.claude/hooks/garde.mjs`, qui s'exécute avant chaque co
 | `git push --force-with-lease`, `git reset --hard`, `git clean -f` | demande | MF-016 |
 | `rm -rf`, `Remove-Item -Recurse` | demande | MF-016 |
 | `DROP`, `TRUNCATE`, suppression de branche distante | demande | MF-016 |
+| `npx skills add` sans `#<commit>`, avec `-y` ou `--all` ; `npx skills update` | demande | MF-019 |
 
 Sur une commande lancée par un skill, « demande » vaut refus : un skill n'a pas à lancer un `git reset --hard` au moment où il se charge. Ce second branchement (l'événement `PreSkillShellCommand`) demande Claude Code 2.1.332 ou plus récent ; une version antérieure l'ignore et affiche un avertissement. Si le garde tombe en panne, la commande passe, sur les deux branchements : les hooks git et le ruleset tiennent derrière lui.
 
@@ -184,7 +185,7 @@ Un plugin va plus loin : il peut livrer des hooks, des serveurs MCP et des exéc
 9. Pour un skill à effets de bord, préférer qu'il ne parte que sur appel explicite (`disable-model-invocation: true`).
 10. Recommencer à chaque mise à jour.
 
-**Installer à une version figée.** `npx skills add <éditeur>/<dépôt>#<commit>` installe le skill tel qu'il était au commit que tu as lu. Installé dans le projet (le défaut), il est inscrit dans `skills-lock.json` avec ce commit et une empreinte de ses fichiers : versionne ce verrou, `npx skills install` le restaure à l'identique sur un autre poste. Évite `-g`, qui installe pour tous tes projets, et `--all`, qui accepte tout sans poser de question.
+**Installer à une version figée.** `npx skills add <éditeur>/<dépôt>#<commit>` installe le skill tel qu'il était au commit que tu as lu. Installé dans le projet (le défaut), il est inscrit dans `skills-lock.json` avec ce commit et une empreinte de ses fichiers : versionne ce verrou, `npx skills install` le restaure à l'identique sur un autre poste. Évite `-g`, qui installe pour tous tes projets, et `--all`, qui accepte tout sans poser de question. Si l'agent lance lui-même une installation qui n'est pas figée, ou qui saute la question, le garde du kit te demande de confirmer.
 
 **Relire à chaque mise à jour.** `npx skills check` ne modifie rien : il signale les mises à jour, avec un lien vers leur diff, et les fichiers modifiés sur place. Lis ce diff avant `npx skills update`, qui avance le commit du verrou. `/flow controler` liste les skills tiers du projet qui peuvent exécuter sans demander : ce sont eux à relire en premier. Côté plugins, ceux des marketplaces officielles d'Anthropic se mettent à jour d'eux-mêmes au démarrage ; ceux des autres marketplaces, Maedow Flow compris, quand tu le demandes (`/plugin marketplace update <nom>`).
 

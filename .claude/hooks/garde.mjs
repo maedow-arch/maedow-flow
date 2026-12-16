@@ -15,7 +15,8 @@
  * Il ne remplace ni les permissions ni les hooks git : il les double là où une
  * consigne oubliée coûterait cher. Les règles citées sont celles de Maedow Flow :
  * MF-003 (jamais sur main ni develop), MF-006 (secrets), MF-009 (migrations),
- * MF-016 (l'irréversible se confirme).
+ * MF-016 (l'irréversible se confirme), MF-019 (un skill tiers se lit, puis
+ * s'installe à un commit figé, sans -y).
  *
  * Il échoue ouvert : une entrée illisible le rend muet plutôt que bloquant. Un
  * garde qui bloquerait tout au moindre imprévu serait désactivé dans l'heure, et
@@ -325,6 +326,77 @@ function jugerSecrets(commande) {
 }
 
 /* ------------------------------------------------------------------------ */
+/* Skills tiers                                                              */
+/* ------------------------------------------------------------------------ */
+
+/** Ce qui lance la CLI `skills` : `npx`, `pnpm dlx`, `bunx`, `npm exec`… avec leurs options. */
+const LANCEURS = new Set(["npx", "pnpx", "bunx", "npm", "pnpm", "yarn", "bun"]);
+const SOUS_LANCEUR = new Set(["dlx", "exec", "x", "--"]);
+/** Options de `skills add` suivies d'une valeur, qu'il ne faut pas prendre pour la source. */
+const AVEC_VALEUR_SKILLS = new Set(["-a", "--agent", "-s", "--skill", "--rename", "--metadata", "--subagent"]);
+
+/** Un mot cité seul (`'owner/repo#abc1234'`) est un mot, pas un message : on le garde sans ses guillemets. */
+const sansGuillemetsDeMot = (commande) => commande.replace(/'([^'\s]*)'/g, "$1").replace(/"([^"\s\\]*)"/g, "$1");
+
+/** Une source figée : un commit (`#<sha>`, `/tree/<sha>/`), ou un dossier local, déjà lisible sur le poste. */
+function sourceFigee(source) {
+  if (/^(\.{1,2}([\\/]|$)|[\\/]|~[\\/]|[A-Za-z]:[\\/])/.test(source)) return true;
+  return /#[0-9a-f]{7,40}$/i.test(source) || /\/(-\/)?tree\/[0-9a-f]{7,40}(\/|$)/i.test(source);
+}
+
+/** La sous-commande `skills` d'un segment et ses arguments, ou null si le segment ne lance pas la CLI. */
+function commandeSkills(liste) {
+  const k = liste.findIndex((mot) => /^skills(@[\w.^~<>=-]+)?$/.test(mot));
+  if (k === -1) return null;
+  const avant = liste.slice(0, k);
+  const lancee = k === 0 || (LANCEURS.has(avant[0]) && avant.slice(1).every((mot) => mot.startsWith("-") || SOUS_LANCEUR.has(mot)));
+  return lancee ? { sous: liste[k + 1], args: liste.slice(k + 2) } : null;
+}
+
+function jugerSkills(liste) {
+  const commande = commandeSkills(liste);
+  if (!commande) return null;
+  const { sous, args } = commande;
+
+  if (sous === "update") {
+    return {
+      decision: DEMANDE,
+      raison: "MF-019 : skills update installe la dernière version sans relecture. Lance npx skills check, lis le diff, puis confirme.",
+    };
+  }
+  if (!["add", "a", "install", "i"].includes(sous)) return null;
+
+  const drapeaux = args.filter((a) => a.startsWith("-"));
+  if (drapeaux.some((d) => ["-l", "--list", "--dry-run"].includes(d))) return null;
+
+  let source = null;
+  for (let i = 0; i < args.length; i += 1) {
+    if (AVEC_VALEUR_SKILLS.has(args[i])) i += 1;
+    else if (!args[i].startsWith("-")) {
+      source = args[i];
+      break;
+    }
+  }
+  // `skills install` sans source restaure skills-lock.json : des commits déjà lus.
+  if (!source && (sous === "install" || sous === "i")) return null;
+
+  const sansQuestion = drapeaux.some((d) => d === "--yes" || d === "--all" || (/^-[a-zA-Z]+$/.test(d) && d.includes("y")));
+  if (sansQuestion) {
+    return {
+      decision: DEMANDE,
+      raison: "MF-019 : -y et --all installent sans montrer l'évaluation de risque. Un skill tiers se lit d'abord, puis s'installe sans -y.",
+    };
+  }
+  if (!source || !sourceFigee(source)) {
+    return {
+      decision: DEMANDE,
+      raison: `MF-019 : ${source ?? "la source"} n'est pas figée à un commit. Lis le skill au commit voulu, puis installe <éditeur>/<dépôt>#<commit> : ce qui tourne sera ce que tu as lu.`,
+    };
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------------------ */
 /* Entrée                                                                    */
 /* ------------------------------------------------------------------------ */
 
@@ -362,6 +434,10 @@ export function jugerCommande(commande, contexte) {
     }
     verdict = pire(verdict, jugerSuppression(liste));
     verdict = pire(verdict, jugerOutilBase(liste));
+  }
+  // La source d'un skill s'écrit souvent entre guillemets : on la lit comme un mot.
+  for (const segment of segments(sansGuillemetsDeMot(commande))) {
+    verdict = pire(verdict, jugerSkills(mots(segment)));
   }
   return verdict;
 }

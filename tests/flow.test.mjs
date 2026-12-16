@@ -155,8 +155,8 @@ test("controler signale une CI qui ne contrôle pas un DESIGN.md présent, et se
 });
 
 test("controler signale un settings.json d'avant le garde des skills, sans l'écraser", async () => {
-  const agent = "le garde juge les commandes de l'agent (MF-003, MF-016)";
-  const skills = "le garde juge les commandes que lancent les skills (MF-016)";
+  const agent = "le garde juge les commandes de l'agent (MF-003, MF-016, MF-019)";
+  const skills = "le garde juge les commandes que lancent les skills (MF-016, MF-019)";
   const dossier = projet();
   const reglages = join(dossier, ".claude", "settings.json");
   const kit = JSON.parse(readFileSync(new URL("../templates/.claude/settings.json", import.meta.url), "utf8"));
