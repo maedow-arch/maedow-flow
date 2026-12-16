@@ -68,7 +68,7 @@ Les étapes 4 à 6 suivent le palier de la feature (tableau ci-dessus). L'étape
 
 Une feature qui ajoute un écran se construit avec les tokens de `DESIGN.md`, et écrit ses états (vide, chargement, erreur, hors ligne) dans ses critères d'acceptation : `/check verify` les constate comme les autres ([Design](design.md#les-états-dun-écran)).
 
-**Si une étape échoue** : `/debug` pour un comportement faux, retour à `/architect` si l'échec révèle une mauvaise décision plutôt qu'une erreur de code. Corriger le code d'une mauvaise décision, c'est payer deux fois.
+**Si une étape échoue** : `/diagnose` pour un comportement faux, retour à `/architect` si l'échec révèle une mauvaise décision plutôt qu'une erreur de code. Corriger le code d'une mauvaise décision, c'est payer deux fois.
 
 **Si une idée surgit en cours de route** : elle ne rejoint pas le lot. `/scope <l'idée>` l'inscrit pour plus tard ([MF-002](regles.md#mf-002--un-lot-une-intention)).
 
@@ -87,7 +87,7 @@ Une feature qui ajoute un écran se construit avec les tokens de `DESIGN.md`, et
 ## Phase 4 · Exploiter
 
 - **Observer dès le premier jour.** Erreurs, journaux et analytique sont en place avant la première mise en production, pas après le premier incident.
-- **Incident** : `/debug` sur une branche `fix/`, pull request, puis `/document postmortem`. Le postmortem dit ce qui a manqué au workflow, et le workflow se corrige.
+- **Incident** : `/diagnose` sur une branche `fix/`, pull request, puis `/document postmortem`. Le postmortem dit ce qui a manqué au workflow, et le workflow se corrige.
 - **Montée en charge** : on mesure, puis on consulte [Tenir la charge](echelle.md). Jamais l'inverse.
 - **Dépendances** : Dependabot ouvre les pull requests, la CI les juge, tu fusionnes chaque semaine.
 

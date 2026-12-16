@@ -72,6 +72,9 @@ for (const fichier of CIBLES.flatMap(fichiers).filter((f) => EXTENSIONS.test(f))
   if (!fichier.endsWith(".md")) continue;
   for (const [, cible] of prose(texte).matchAll(/\]\(([^)\s]+)\)/g)) {
     if (/^(https?:|mailto:|#$)/.test(cible)) continue;
+    // Un gabarit (`<skills-dir>/<skill>/`) montre la forme d'un lien que l'agent
+    // écrira dans un autre projet : il ne désigne aucun fichier de ce dépôt.
+    if (/<[\w-]+>/.test(cible)) continue;
     const [chemin, fragment] = cible.split("#");
     const vise = chemin ? resolve(dirname(fichier), chemin) : fichier;
     if (!existsSync(vise)) {
