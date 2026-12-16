@@ -1,7 +1,7 @@
 ---
-name: debug
+name: diagnose
 allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent
-description: "Run /debug to find and fix a bug's root cause: a test failing for an unclear reason, /check verify finding a failure, or behavior being wrong. Runs a reproduce, localize, hypothesize, test, fix, verify loop, makes the minimal fix, and hands a regression test to /test. No features, no extra refactors."
+description: "Run /diagnose to find and fix a bug's root cause: a test failing for an unclear reason, /check verify finding a failure, or behavior being wrong. Runs a reproduce, localize, hypothesize, test, fix, verify loop, makes the minimal fix, and hands a regression test to /test. No features, no extra refactors."
 ---
 
 ## Output style (plain words, no dashes, no hyphens)
@@ -90,7 +90,7 @@ For a hunt that is not trivial, spawn an investigation subagent so the iterative
 Lead with the root cause and the fix; the reproduction and evidence are the trail, not the headline (per `docs/conventions.md`). Template:
 
 ```
-## /debug complete Â· <the bug, one line>
+## /diagnose complete Â· <the bug, one line>
 
 **Root cause: <the proven cause>. Fixed by <the minimal change, files touched>.**
 Next: /test <feature>   (lock in the regression test, added inline or handed over)

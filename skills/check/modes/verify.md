@@ -10,7 +10,7 @@ Spec conformance gate: when a governing spec has IDed acceptance criteria (`## R
 
 ## Asks vs acts
 
-Acts: scopes from git, works out the launch, runs, observes, reports. Asks only when it cannot determine how to start the app or which flow to exercise (e.g. a route needing seeded data or credentials). Never modifies application code; report breakage and point to `/debug` or `/develop`.
+Acts: scopes from git, works out the launch, runs, observes, reports. Asks only when it cannot determine how to start the app or which flow to exercise (e.g. a route needing seeded data or credentials). Never modifies application code; report breakage and point to `/diagnose` or `/develop`.
 
 ## Artifact ownership
 
@@ -38,7 +38,7 @@ Only in refactor mode. It drives the app twice and holds two output sets, so run
   2. Capture BEFORE (the state before the change). Prefer a throwaway git worktree at the ref before the change (the base branch, or the commit before the refactor): `git worktree add <tmp> <ref>`, start the app in that worktree, hit each surface, save the raw outputs, `git worktree remove <tmp>`. Only if worktrees aren't available, fall back to `git stash --include-untracked` (plain `git stash` leaves new files behind and contaminates the "before"), restore with `git stash pop` after.
   3. Capture AFTER: with the change applied, start the app, hit the same surfaces the same way, save the outputs.
   4. Diff before vs after per surface. For a behavior preserving change they must be byte identical (modulo intentional, documented differences). Report any diff as a regression.
-- Relay: surfaces diffed, identical vs differing, the exact diff for any that changed → run `/debug`. Then stop (skip the feature mode steps).
+- Relay: surfaces diffed, identical vs differing, the exact diff for any that changed → run `/diagnose`. Then stop (skip the feature mode steps).
 
 ### Step 0b: Load the spec contract (if a governing spec exists)
 
@@ -152,10 +152,10 @@ Lead with the verdict; list only what failed or is owed; point to verify.md for 
 ## /check verify <feature> Â· <PASS | FAIL | BLOCKED>
 
 **<PASS: all N behaviors met, every specced surface built · FAIL: M of N failed · BLOCKED: K couldn't be exercised>.**   (never PASS or ✅ if you did not actually run the app; say "not started")
-Next (this feature's next unticked box in the scope): PASS → `/test <feature>` if a `Test it` box remains, else the next feature · FAIL → `/debug <feature>` · missing surface → `/develop <feature>` · BLOCKED → what's needed to run it
+Next (this feature's next unticked box in the scope): PASS → `/test <feature>` if a `Test it` box remains, else the next feature · FAIL → `/diagnose <feature>` · missing surface → `/develop <feature>` · BLOCKED → what's needed to run it
 
 Failing / owed (omit if PASS):
-- <behavior or AC-N>: <what went wrong + evidence path> → <run /debug | build it, specced but missing | apply the migration, built but not live>
+- <behavior or AC-N>: <what went wrong + evidence path> → <run /diagnose | build it, specced but missing | apply the migration, built but not live>
 
 Ran via <command/url>; verified <N> behaviors (evidence recorded). per AC detail in verify.md.
 ```
@@ -168,6 +168,6 @@ The passing behaviors and their evidence are the record, not the summary; do not
 
 Drop the Spec conformance / Missed surfaces / Not applied sections when there was no governing spec. Keep them but write "none" when a contract was loaded and every item is met.
 
-Clean up any process you started. `/check verify` confirms reality, never fixes or asserts: `/debug` for failures, `/develop` to build a surface that is missing or not applied, `/test` to make passing behaviors permanent. A FAIL conformance verdict means the feature is not done, even if every test is green.
+Clean up any process you started. `/check verify` confirms reality, never fixes or asserts: `/diagnose` for failures, `/develop` to build a surface that is missing or not applied, `/test` to make passing behaviors permanent. A FAIL conformance verdict means the feature is not done, even if every test is green.
 
 A BLOCKED verdict is honest and useful: it names what would make the change exercisable. A fabricated PASS is the one output this skill must never produce; every later step trusts it.
