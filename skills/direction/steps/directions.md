@@ -56,4 +56,4 @@ For each direction: its name, the line of reasoning that ties it to the brief, t
 
 ## The gate
 
-The pick, in the engineer's words, goes into the record (`## Choix`), with what they said about the others: what they rejected guides the rounds. `None of these` sends back to step 3 with that feedback, not to new directions from the same references. Then set `Status: rounds`.
+An answer that reads two ways (a name that mixes two directions, a word that fits several) is asked back in one short question before anything is rendered: rendering the wrong one costs a round and the engineer's patience. The pick, in the engineer's words, goes into the record (`## Choix`), with what they said about the others: what they rejected guides the rounds. `None of these` sends back to step 3 with that feedback, not to new directions from the same references. Then set `Status: rounds`.
