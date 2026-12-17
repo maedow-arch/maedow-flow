@@ -4,6 +4,11 @@ Chaque entrée dit ce qui change pour celui qui applique Maedow Flow.
 
 ## Non publié
 
+- `/direction` tient sur une refonte jusqu'au bout ; ces quatre points sont apparus en le menant jusqu'à la validation sur un vrai portfolio.
+  - **Le contrôle des couleurs ne lit plus `docs/design/`.** Les aperçus des directions écartées, les références et la planche y montrent des couleurs hors palette par nature, et faisaient échouer la CI. Dans un projet déjà installé, `/flow controler` signale que `design.mjs` diffère du modèle, et le nouveau se recopie tel quel.
+  - **Une refonte sait passer en CI.** Le nouveau `DESIGN.md` rend rouges les anciennes couleurs du code : la pull request de la direction ne peut pas passer seule. `/direction` te dit désormais de tirer la migration d'une branche partie de la sienne, et de n'ouvrir qu'une pull request vers `develop`, une fois le contrôle vert, sans l'affaiblir.
+  - **Un ressort s'écrit dans `DESIGN.md`.** Le contrôle du format refuse une courbe `linear()` à points dans un token de mouvement : `/direction` l'écrit avec le `cubic-bezier()` le plus proche et donne la courbe exacte dans la prose.
+  - **Une réponse ambiguë se fait préciser.** Un nom qui mêle deux directions avait été lu comme l'une d'elles, rendue de nouveau sans que personne l'ait demandée. `/direction` pose désormais une question courte avant de rendre quoi que ce soit.
 - `/direction` te fait comparer, retenir et valider sur pièces :
   - **Comparer.** Les directions ne s'ouvrent plus chacune dans son onglet : une page par écran clé les montre toutes en pleine taille, et une touche passe de l'une à l'autre (1, 2, 3, les flèches, ou `?v=2` dans l'adresse). Chacune vient avec ce qu'elle sert le mieux et ce qu'elle coûte, sans favori de l'agent.
   - **Retenir.** Pendant les tours, chaque correction devient une règle de `DESIGN.md`, avec tes mots et la date. Cela vaut pour ce que tu dis, ce que tu modifies à la main, ce que tu retouches plusieurs fois, une variante écartée et un choix confirmé. L'agent n'invente aucune raison : celle qu'il déduit, il te la fait confirmer.

@@ -102,6 +102,8 @@ npx --yes @google/design.md@0.5.0 lint DESIGN.md
 
 Il signale les références de tokens cassées, les sections dans le désordre et les contrastes insuffisants entre le texte et le fond des composants. La version est celle que fige la CI du kit. Sous Windows, la forme `npx --yes -p @google/design.md@0.5.0 designmd lint DESIGN.md` évite que le système ouvre le fichier au lieu de lancer l'outil.
 
+Dans un token de mouvement, `timingFunction` n'accepte que `linear`, les mots `ease…`, `steps()` et `cubic-bezier()`. Une courbe à points, comme un ressort écrit `linear(0, 0.57 7.6%, …)`, est refusée : elle s'écrit dans l'en-tête avec le `cubic-bezier()` le plus proche, et la courbe exacte se donne dans la prose de `Motion`.
+
 ### Le contrôle des couleurs
 
 Le kit pose `.github/scripts/design.mjs`, qui lit les sources du projet et refuse toute couleur que `DESIGN.md` ne déclare pas :
@@ -115,7 +117,7 @@ node .github/scripts/design.mjs
 | une couleur littérale (`#e10600`, `rgb()`, `hsl()`, `oklch()`…) absente de l'en-tête de `DESIGN.md` | elle a été inventée en chemin |
 | une classe de la palette par défaut de Tailwind (`bg-blue-500`, `text-gray-600`…) | elle contourne `DESIGN.md` par construction |
 
-Une couleur de la palette écrite en clair passe : le fichier qui déclare les tokens (variables CSS, thème Tailwind) doit bien les écrire une fois. Sa transparence aussi : `rgba(0, 245, 138, 0.2)`, `rgb(0 245 138 / 20%)` ou `#00f58a33` ne sont que `#00f58a` moins opaque. Le script le calcule pour l'hexadécimal, `rgb()` et `hsl()` ; une autre notation (`oklch()`…) s'écrit telle que `DESIGN.md` la déclare. Les dépendances, les fichiers générés et les images (`.svg`, `.png`) ne sont pas lus.
+Une couleur de la palette écrite en clair passe : le fichier qui déclare les tokens (variables CSS, thème Tailwind) doit bien les écrire une fois. Sa transparence aussi : `rgba(0, 245, 138, 0.2)`, `rgb(0 245 138 / 20%)` ou `#00f58a33` ne sont que `#00f58a` moins opaque. Le script le calcule pour l'hexadécimal, `rgb()` et `hsl()` ; une autre notation (`oklch()`…) s'écrit telle que `DESIGN.md` la déclare. Les dépendances, les fichiers générés et les images (`.svg`, `.png`) ne sont pas lus, ni le dossier de l'étape Direction, `docs/design/` : les aperçus des directions écartées, les références et la planche y montrent des couleurs hors palette par nature, et rien n'en entre dans le produit.
 
 Un cas à part, comme le logo d'un tiers dont les couleurs sont imposées, se déclare sur la ligne ou juste au-dessus, avec sa raison : `design-exception: logo du partenaire, couleurs imposées`. Une exception sans raison est refusée.
 
@@ -128,6 +130,8 @@ Le workflow `ci.yml` du kit enchaîne les deux contrôles dans le job `verify`, 
 ### Le modifier
 
 Une modification de `DESIGN.md` se traite comme une spec : sur sa propre branche, relue par l'humain, jamais glissée dans le lot d'une feature ([MF-002](regles.md#mf-002--un-lot-une-intention)). Une feature qui a besoin d'une couleur absente la demande ; elle ne l'ajoute pas en passant.
+
+Une refonte ne peut pas ouvrir sa pull request seule : le nouveau `DESIGN.md` rend rouges toutes les anciennes couleurs du code, et le contrôle ne s'affaiblit pas pour la laisser passer. La migration du code reste un lot à part, mais elle se construit sur la direction : sa branche part de celle de la direction, et c'est elle qui ouvre l'unique pull request vers `develop`, une fois `node .github/scripts/design.mjs` vert. Le commit de la direction vient en premier, ceux de la migration ensuite : chacun se relit à part.
 
 ## Les repères chiffrés
 

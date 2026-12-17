@@ -66,12 +66,13 @@ A step the engineer wants to skip is skipped, and the record says so, with its c
 When `DESIGN.md` is validated, say what comes next, as recommendations:
 
 - **New direction**: the base components, then the first screen, with `/develop`.
-- **Redesign**: the code still carries the old values. `node .github/scripts/design.mjs` lists them; migrating them is its own lot (`/scope`, then `/develop`), never folded into this one.
-- Commit `docs/design/` and `DESIGN.md` on the branch (one present tense sentence, no trailer), then a pull request to `develop`. `/sync` records the decision in `AGENTS.md` if the project's conventions change.
+- **Redesign**: the code still carries the old values. `node .github/scripts/design.mjs` lists them; migrating them is its own lot (`/scope`, then `/develop`), never folded into this one. Until it lands, the new `DESIGN.md` turns the CI's color check red: the direction's pull request cannot go green alone, and loosening the check or piling up exceptions is no way out. So the migration lot starts from a branch taken off the direction's branch, and opens the one pull request to `develop` once the check passes, the direction's commit first.
+- Commit `docs/design/` and `DESIGN.md` on the branch (one present tense sentence, no trailer); for a new direction, then a pull request to `develop`. `/sync` records the decision in `AGENTS.md` if the project's conventions change.
 
 ## What this skill never does
 
 - Pick the direction, treat silence as a pick, or name a favorite.
+- Interpret an answer that reads two ways (a name close to two directions, "that one"): it asks which one, in one short question, before rendering anything.
 - Show a direction it has not rendered and looked at, or a text color it has not measured.
 - Search the web for references before the engineer has picked that option.
 - Install or connect a skill or an MCP server itself (MF-019): it reads, shows what the tool can run, and hands over the vendor's command.

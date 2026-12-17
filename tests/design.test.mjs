@@ -173,6 +173,21 @@ test("le contrôle lit les sources du projet, pas les dépendances, les fichiers
   assert.match(sortie.stderr, /src\/Carte\.tsx:1 : #C0FFEE/);
 });
 
+test("MF-018 : le dossier de /direction (docs/design/) n'est pas lu, et lui seul", () => {
+  const dossier = projet({
+    "DESIGN.md": DESIGN,
+    "docs/design/directions/a-bleu/accueil.html": '<p style="color: #C0FFEE">Direction écartée</p>\n',
+    "docs/design/planche.html": "<style>.non { background: #F7F5F0; }</style>\n",
+    "docs/guide.html": '<p style="color: #BADA55">Guide</p>\n',
+    "src/design/carte.css": ".carte { color: #ABC123; }\n",
+  });
+  execFileSync("git", ["init", "-q"], { cwd: dossier });
+  assert.deepEqual(
+    controlerProjet(dossier).map((e) => e.fichier).sort(),
+    ["docs/guide.html", "src/design/carte.css"],
+  );
+});
+
 test("un projet conforme passe, même hors d'un dépôt git", () => {
   const dossier = projet({
     "DESIGN.md": DESIGN,
