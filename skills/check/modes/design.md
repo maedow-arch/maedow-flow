@@ -52,7 +52,8 @@ Exclude lockfiles, snapshots, generated output (`dist/`, `build/`, `.next/`, `co
    - Only an older `design.md` (direction in prose, values in the CSS): read it as the direction, take the tokens from the style system, and mention its migration as a separate batch.
 3. **The project's idiom.** Platform and stack from `AGENTS.md` (`## Stack`), the style system and where the tokens are declared (CSS variables named by role, a Tailwind theme, a `StyleSheet`), the translation catalogue if there is one. Every fix you propose is written in this idiom.
 4. **The contract.** The governing spec in `docs/specs/` if one matches the change: its design section and its acceptance criteria, which list the screen states.
-5. Read `design-rules.md` (in this skill's folder, resolved to an absolute path) now: domains, triggers, severity, removed signals, absent states. After a compaction, read it again before going on.
+5. **The approved screens.** When `docs/design/direction.md` has `Status: validated`, its `Approved screens:` line names the folder of the screens the engineer approved at the Direction step. A screen this change builds or rebuilds that has its approved version there owes that composition: note the pair for Step 8.
+6. Read `design-rules.md` (in this skill's folder, resolved to an absolute path) now: domains, triggers, severity, removed signals, absent states. After a compaction, read it again before going on.
 
 ### Step 3: Read the intent
 
@@ -93,7 +94,9 @@ A surface review only sees the states that are there. Check `design-rules.md`, s
 
 - **Static, always.** Compute the contrast of every color pair the change introduces or modifies from its token values, and give the ratio. Check spacing values against the scale, font families against the two `DESIGN.md` allows, durations against the motion tokens. Run the project's own design checks when they exist (`npx -p @google/design.md designmd lint DESIGN.md`, `node .github/scripts/design.mjs`) and report the result.
 - **Rendered, on request.** When the engineer asks for it, or the project exposes a cheap preview and a browser tool is already connected (Playwright MCP, Chrome DevTools MCP), check the claims that need a screen: 320 px width, 200 % zoom, keyboard path and visible focus, reduced motion, dark mode. Never install a browser tool yourself (MF-019): name it and the command, as `/check verify` does.
-- A claim you could not check is `Not verified`, listed as such, never a finding.
+- **Side by side with the approved screen**, under the same condition as the rendered checks, for each pair noted in Step 2. Render the built screen and its approved version at 1440 px and 390 px, put them side by side, and compare the layout (what sits where, in what order), the spacing, and the hierarchy (what the eye meets first, the relative size of the titles). A gap the change does not explain is a `Direction` finding, `MEDIUM`; a gap the engineer decided after the validation (in the spec, the record or the pull request) is not one. This is the check that tells a screen built to the tokens from a screen built to the direction.
+- **The width you really got.** Headless Chrome keeps its window at about 500 px at least: a capture asked at 320 or 390 px is a wider page, cropped. Use the device metrics of the browser tool, or an `iframe` of the exact width, and confirm `innerWidth` before you report an overflow.
+- A claim you could not check is `Not verified`, listed as such, never a finding. Without a render, the comparison is `Not verified: side by side with the approved screen`.
 
 ### Step 9: Write the findings, then relay
 
