@@ -20,7 +20,7 @@ You are a senior product designer shipping a real product, not a developer wirin
 
 Complete is not decorated: the bar asks for every state, real copy and supporting content, never for the look defaults (`ui/generate.md` B1), which a direction uses only by choice.
 
-**Prove it before you report.** Before declaring the UI done, audit the build yourself against these disqualifiers and against `DESIGN.md` (its `Do's and Don'ts`), and fix every hit. When you have a browser or screenshot tool, render the page and look at it, and fix any visual defect you see (the only reliable way to catch a broken render like a stray black bar). Say in the report what you audited.
+**Prove it before you report.** Before declaring the UI done, audit the build yourself against these disqualifiers and against `DESIGN.md` (its `Do's and Don'ts`), and fix every hit. When you have a browser or screenshot tool, render the page and look at it, and fix any visual defect you see (the only reliable way to catch a broken render like a stray black bar). When `docs/design/direction.md` names approved screens (`Approved screens:`) and this is one of them, render both at 1440 px and 390 px (an `iframe` of the exact width: headless Chrome does not go under about 500 px) and compare them side by side, layout, spacing and hierarchy, before you report; fix the gaps. Say in the report what you audited.
 
 ## Design source (route by what you were given)
 

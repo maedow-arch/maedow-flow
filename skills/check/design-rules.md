@@ -39,6 +39,7 @@ Review in this order, so that a foundational failure is not hidden by polish. Ea
 - Tokens used by their role (`--color-primary` for the main action, never because its hue fits).
 - A feature that needs a value `DESIGN.md` lacks asks for it. Adding it inside the feature's diff is a finding (MF-018); the value belongs on its own branch.
 - The components `DESIGN.md` lists under `Components` are reused, not rebuilt with drifting values.
+- A screen approved at the Direction step (`Approved screens:` in `docs/design/direction.md`) keeps its layout, spacing and hierarchy when it is built, unless the engineer changed them since.
 
 ### Accessibility
 
