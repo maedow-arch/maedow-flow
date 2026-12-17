@@ -354,3 +354,23 @@ test("/direction propose de brancher une source avant toute recherche web, qui n
   assert.match(sources, /web is the last resort/);
   assert.doesNotMatch(panneau.slice(web, panneau.indexOf("\n", web)), /recommended/);
 });
+
+test("/direction ouvre les captures des références chez l'humain avant de lui demander de trier", () => {
+  const refs = readFileSync(join(SKILLS, "direction", "steps", "references.md"), "utf8");
+  const page = refs.indexOf("docs/design/references.html");
+  const ouvrir = refs.search(/Open it in the engineer's browser/);
+  const trier = refs.indexOf("keep or drop?");
+  assert.ok(page > -1 && ouvrir > page, "les candidats doivent passer par une page ouverte dans le navigateur de l'humain");
+  assert.ok(trier > ouvrir, "la question garder ou écarter vient après la page ouverte");
+  assert.match(refs, /Nothing is asked about a candidate before that yes/);
+  assert.match(refs, /never a copy in the repository/);
+});
+
+test("/direction essaie chaque source branchée avant de la compter, et son panneau tient en quatre options", () => {
+  const sources = readFileSync(join(SKILLS, "direction", "steps", "sources.md"), "utf8");
+  assert.match(sources, /Connected is not usable/);
+  assert.match(sources, /Run one minimal search on each connected source before you count it/);
+  assert.match(sources, /four options at most/);
+  const options = sources.slice(sources.indexOf("- **options**"), sources.indexOf("**Act on the pick:**"));
+  assert.ok(options.match(/^ {2}\d\. /gm).length <= 4, "le panneau dépasse quatre options");
+});

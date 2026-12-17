@@ -4,7 +4,7 @@ References come from sources the engineer has connected to the agent, not from w
 
 ## 1. Inventory what is already there (no question needed: it only reads)
 
-- **Reference servers connected now.** An MCP server's tools appear in the session once it is connected: look for tools from the reference sources below (their names carry the source's name, such as `mobbin`, `refero`, `inspo`) and from design tools the engineer uses (Figma). Do not offer what is already connected; use it.
+- **Reference servers connected now.** An MCP server's tools appear in the session once it is connected: look for tools from the reference sources below (their names carry the source's name, such as `mobbin`, `refero`, `inspo`) and from design tools the engineer uses (Figma). Do not offer what is already connected; use it. **Connected is not usable**: a server's tools can be present while its account refuses every search (a paid plan the engineer does not have). Run one minimal search on each connected source before you count it; a source that refuses is listed as unusable, with its message word for word, and offered like a missing one.
 - **Design skills installed.** The project's `.claude/skills/` and `.agents/skills/`, the plugins in use, and `npx skills list` (it reads, it installs nothing). A design skill (Anthropic's `frontend-design`, for example) gives craft rules for the directions; it never replaces the references.
 - **Declined before.** The `Declined:` line of `AGENTS.md`'s `## Agent skills` section, and any earlier record in `docs/design/`. Never offer again what the engineer declined (the no nag rule).
 
@@ -25,6 +25,8 @@ Access terms change: before you present them, check each vendor's current page (
 
 Present one panel through the agent's picker (`AskUserQuestion` on Claude Code), else plain text with the same options. Only missing sources appear. Mark exactly one recommended: a free source when one is missing, else the one that fits the brief's key screens.
 
+The picker shows four options at most. `Use what is connected` appears only when a usable source is connected. When more than four options remain (two missing sources, say), the second source takes the place of the web search option, and the question adds that the web stays possible, as a last resort, through the picker's free text.
+
 - **question**: "Connect a reference source before we look for references?"
 - **header**: "Sources"
 - **options** (adapt to what is missing; the picker adds its own free text option):
@@ -35,7 +37,7 @@ Present one panel through the agent's picker (`AskUserQuestion` on Claude Code),
 
 **Act on the pick:**
 
-- **`Connect <source>`**: read the vendor's current setup docs (spawn the read only `researcher` subagent on the cheapest model to fetch them; Claude Code: the `maedow-flow:researcher` type). From them, show the engineer what the server can do with their account (read only or not, what it can reach), then hand over the vendor's own command or settings step, for them to run. Connecting usually needs a new session: set `Status: sources (waiting for <source>)` in the record, tell them to restart and run `/direction resume`. On resume, check that the source's tools are now present; if not, say so and offer the panel again.
+- **`Connect <source>`**: read the vendor's current setup docs (spawn the read only `researcher` subagent on the cheapest model to fetch them; Claude Code: the `maedow-flow:researcher` type). From them, show the engineer what the server can do with their account (read only or not, what it can reach), then hand over the vendor's own command or settings step, for them to run. Connecting usually needs a new session: set `Status: sources (waiting for <source>)` in the record, tell them to restart and run `/direction resume`. On resume, check that the source's tools are now present and answer a minimal search; if not, say so and offer the panel again.
 - **`I'll drop screenshots`**: ask for three to five, and for each, one line on what they like in it. Go on to step 3 with those.
 - **`Search the web instead`**: spawn the `researcher` subagent with the brief and the key screens, and ask it for shipped products only (their live site or a store page, never a gallery of mockups), each with its URL. Say in the record that the references came from the web.
 - **`Use what is connected`**: go on.

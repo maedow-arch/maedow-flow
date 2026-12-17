@@ -14,7 +14,13 @@ Query every connected source. Leave out what the brief's "must not look like" li
 
 ## Show them, one by one
 
-For each candidate, show the screen itself (the source's image or link), the product's name, and one line on why it fits the brief. Then ask: keep or drop? Four to eight candidates, so that five survive.
+**The engineer cannot see what the sources return.** The images a source sends back reach the agent only; the engineer's terminal or editor does not show them. A candidate judged from its name and one line is judged blind. So, before the first question:
+
+1. Write a page, `docs/design/references.html`: per candidate, its number, its name, one line on what it is, the screenshot (the source's own image URL, never a copy in the repository), a link to the full page capture when the source has one, and a link to the live site. A candidate without a source image (a site the engineer named) gets a screenshot taken with the session's browser tool, kept outside the repository.
+2. Open it in the engineer's browser (`start` on Windows, `open` on macOS, `xdg-open` on Linux) and ask whether they see the screenshots. Nothing is asked about a candidate before that yes.
+3. Say that a capture can be older than the site: when the engineer sees that the live site has changed, the two versions are judged apart.
+
+Then, for each candidate: keep or drop? Four to eight candidates, so that five survive. The engineer may answer for all of them at once, by number.
 
 When the engineer keeps one, ask what they like in it, in their words, and write one sentence on what the directions will take from it: its structure, its type, its color, its rhythm, its motion. A reference kept without that sentence teaches nothing.
 

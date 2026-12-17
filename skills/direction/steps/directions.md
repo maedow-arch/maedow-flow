@@ -9,7 +9,7 @@ Write a short plan per direction, in the record:
 - **Its name**, a few words the engineer can say back ("full blue", "bold type").
 - **Its references**: which kept references it draws on, and what it takes from each.
 - **Colors**: four to six, named by role (background, surface, text, text muted, accent, on accent), in hex.
-- **Type**: the typefaces and what each carries (display, text, numbers). Real families, available to the stack.
+- **Type**: the typefaces and what each carries (display, text, numbers). Real families, available to the stack. A typeface seen on a reference is often paid, and the name a source gives may be wrong: read its licence on the foundry's own page before you propose it (MF-013), and render the previews with a free family of close design (Google Fonts, Fontshare), saying which and why. A paid face stays possible when the engineer picks it.
 - **Layout**: one sentence and an ASCII sketch of the first key screen.
 - **Two or three principles**: what this direction always does, and never does.
 - **The look defaults**: which it avoids, which it keeps on purpose and why.
