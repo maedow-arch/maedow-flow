@@ -184,7 +184,7 @@ Côté serveur, un ruleset GitHub sans contournement (`/flow proteger`) quand le
 
 **Pourquoi.** Un agent sans direction en invente une à chaque écran : le produit finit par ressembler à tous les autres, et à aucun de ses propres écrans. Choisir entre deux directions écrites coûte une heure ; harmoniser trente écrans construits sans elles coûte une refonte.
 
-**Tenue par.** La CI du kit, dès que `DESIGN.md` existe : le lint de son format, puis `.github/scripts/design.mjs`, qui refuse toute couleur du code absente de sa palette ([Design](design.md#le-contrôle-des-couleurs)). `/develop` s'arrête avant un écran quand le fichier manque à partir du palier `Alpha`, et ne le modifie jamais au détour d'une feature. Le reste est à la revue, que `/check design` mène sur chaque changement qui touche une interface : que `DESIGN.md` existe à partir du palier `Alpha`, et qu'aucune taille, aucun espacement ni aucune durée ne soient écrits en dur hors de ses tokens.
+**Tenue par.** La CI du kit, dès que `DESIGN.md` existe : le lint de son format, puis `.github/scripts/design.mjs`, qui refuse toute couleur du code absente de sa palette ([Design](design.md#le-contrôle-des-couleurs)). `/direction` le fait naître de l'étape Direction, menée avec l'humain. `/develop` s'arrête avant un écran quand le fichier manque à partir du palier `Alpha`, et ne le modifie jamais au détour d'une feature. Le reste est à la revue, que `/check design` mène sur chaque changement qui touche une interface : que `DESIGN.md` existe à partir du palier `Alpha`, et qu'aucune taille, aucun espacement ni aucune durée ne soient écrits en dur hors de ses tokens.
 
 **Exception.** Le palier `Prototype`, et les projets sans interface.
 

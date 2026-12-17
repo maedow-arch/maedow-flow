@@ -13,7 +13,7 @@ Un workflow de développement, son kit de projet, le plugin Claude Code qui l'in
 | `scripts/flow.mjs` | installer, contrôler, actualiser, protéger ; Node pur, sans dépendance |
 | `scripts/controle-corpus.mjs` | tirets d'incise et liens internes morts |
 | `scripts/veille/` | la veille centrale : chaque lundi (`.github/workflows/veille.yml`), les sources primaires de ce que le corpus cite et le kit fige ; une issue qu'un humain tranche, jamais d'écriture dans le dépôt ni dans le kit |
-| `skills/` | les neuf skills du cycle, repris de jsmastery-pro/skills, anciennement JavaScript-Mastery-Pro/skills (MIT, licence dans le dossier), et `/flow` |
+| `skills/` | les neuf skills du cycle, repris de jsmastery-pro/skills, anciennement JavaScript-Mastery-Pro/skills (MIT, licence dans le dossier), plus `/flow` et `/direction`, propres au workflow |
 | `agents/` | les deux sous-agents des skills, `scout` (lire le code) et `researcher` (chercher sur le web), repris de jsmastery-pro/skills (MIT) ; sur `haiku`, sans outil qui écrit |
 | `.claude-plugin/` | manifeste du plugin et de la marketplace (le plugin est le dépôt entier) |
 | `global/CLAUDE.md` | les règles personnelles du propriétaire |
@@ -34,7 +34,7 @@ Un workflow de développement, son kit de projet, le plugin Claude Code qui l'in
 
 **Les titres anglais du template `AGENTS.md`** (`## Stack`, `## Build approach`, `## Commands`, `## Git`, `## Context files`…) sont lus par les skills du moteur. Les traduire casserait `/audit`, `/develop` et `/sync`.
 
-**Les skills se tiennent aux règles du workflow.** Les neuf skills du cycle partagent un bloc de règles Maedow Flow identique, chaque `SKILL.md` reste sous 20 000 octets (ce que Claude Code restaure entier après une compaction ; le détail d'une étape va dans un fichier voisin, lu à cette étape), et `allowed-tools` ne pré-autorise que la lecture, les commandes git qui ne modifient rien et l'écriture dans les fichiers du skill. `tests/skills.test.mjs` le vérifie.
+**Les skills se tiennent aux règles du workflow.** Les neuf skills du cycle et `/direction` partagent un bloc de règles Maedow Flow identique, chaque `SKILL.md` reste sous 20 000 octets (ce que Claude Code restaure entier après une compaction ; le détail d'une étape va dans un fichier voisin, lu à cette étape), et `allowed-tools` ne pré-autorise que la lecture, les commandes git qui ne modifient rien et l'écriture dans les fichiers du skill. `tests/skills.test.mjs` le vérifie.
 
 **Ce dépôt applique son propre kit.** Les règles `MF-003`, `MF-016` et `MF-017` s'y appliquent comme ailleurs, et `MF-018` au site, qui a son `DESIGN.md`.
 

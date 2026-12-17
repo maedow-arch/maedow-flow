@@ -12,6 +12,8 @@ import { TELECHARGER_PUIS_EXECUTER } from "../scripts/flow.mjs";
 
 const SKILLS = fileURLToPath(new URL("../skills/", import.meta.url));
 const CYCLE = ["architect", "audit", "check", "develop", "diagnose", "document", "scope", "sync", "test"];
+/** Les skills propres à Maedow Flow : /flow installe le kit, /direction mène l'étape Direction. */
+const PROPRES = ["flow", "direction"];
 
 const dossiers = readdirSync(SKILLS).filter((n) => statSync(join(SKILLS, n)).isDirectory());
 
@@ -28,8 +30,8 @@ function frontmatter(nom) {
   );
 }
 
-test("le plugin livre les neuf skills du cycle et /flow, et rien d'autre", () => {
-  assert.deepEqual(dossiers.sort(), [...CYCLE, "flow"].sort());
+test("le plugin livre les neuf skills du cycle, /flow et /direction, et rien d'autre", () => {
+  assert.deepEqual(dossiers.sort(), [...CYCLE, ...PROPRES].sort());
 });
 
 const fichiers = (dossier) =>
@@ -154,8 +156,8 @@ test("chaque SKILL.md tient entier dans ce que Claude Code restaure après une c
   assert.equal(tropLong("x".repeat(19999)), false);
 });
 
-test("les neuf skills du cycle portent le même bloc des règles Maedow Flow", () => {
-  const blocs = CYCLE.map((nom) => {
+test("les neuf skills du cycle et /direction portent le même bloc des règles Maedow Flow", () => {
+  const blocs = [...CYCLE, "direction"].map((nom) => {
     const texte = readFileSync(join(SKILLS, nom, "SKILL.md"), "utf8");
     const bloc = texte.match(/<!-- OUTPUT-STYLE:START -->[\s\S]*?<!-- OUTPUT-STYLE:END -->/);
     assert.ok(bloc, `${nom} : bloc commun absent`);
@@ -181,9 +183,9 @@ test("un skill compare toujours à develop quand elle existe, d'où partent les 
 });
 
 /** Les trois skills qui proposent des skills et des serveurs MCP tiers. */
-const DECOUVERTES = ["architect/internal/tool-discovery.md", "audit/modes/tool-skills.md", "sync/SKILL.md"];
+const DECOUVERTES = ["architect/internal/tool-discovery.md", "audit/modes/tool-skills.md", "sync/SKILL.md", "direction/steps/sources.md"];
 
-test("/architect, /audit et /sync demandent et installent de la même façon, mot pour mot", () => {
+test("/architect, /audit, /sync et /direction demandent et installent de la même façon, mot pour mot", () => {
   for (const marque of ["TOOL-CONSENT", "TOOL-INSTALL"]) {
     const blocs = DECOUVERTES.map((chemin) => {
       const texte = readFileSync(join(SKILLS, chemin), "utf8").replace(/\r\n/g, "\n");
@@ -295,7 +297,7 @@ test("la licence de l'amont accompagne les skills repris (MIT)", () => {
 });
 
 /** Les fichiers qu'un skill lit à une étape : un renvoi cassé ne se voit qu'au moment de l'étape. */
-const RENVOI_INTERNE = /`((?:modes|agent-modes|internal|flow|ui|templates|patterns|approaches)\/[\w.-]+\.md)`/g;
+const RENVOI_INTERNE = /`((?:modes|agent-modes|internal|flow|ui|templates|patterns|approaches|steps)\/[\w.-]+\.md)`/g;
 
 test("chaque fichier qu'un skill renvoie à lire existe dans son dossier", () => {
   for (const nom of dossiers) {
@@ -317,4 +319,58 @@ test("/check design a ses règles, et la licence de la méthode qu'il reprend (M
   const licence = readFileSync(join(SKILLS, "LICENCE-Interface-Review.txt"), "utf8");
   assert.match(licence, /^MIT License/);
   assert.match(licence, /Copyright \(c\) 2026 Jakub Krehel/);
+});
+
+/** Les cinq looks par défaut, que /develop (prototype) et /direction relisent avant toute direction. */
+const LOOKS = ["direction/steps/directions.md", "develop/ui/generate.md"];
+
+test("/develop et /direction relisent les mêmes looks par défaut, mot pour mot", () => {
+  const blocs = LOOKS.map((chemin) => {
+    const texte = readFileSync(join(SKILLS, chemin), "utf8").replace(/\r\n/g, "\n");
+    const bloc = texte.match(/<!-- LOOK-DEFAULTS:START[\s\S]*?<!-- LOOK-DEFAULTS:END -->/);
+    assert.ok(bloc, `${chemin} : bloc LOOK-DEFAULTS absent`);
+    return bloc[0];
+  });
+  assert.equal(blocs[1], blocs[0], "les looks par défaut ont divergé entre /develop et /direction");
+  assert.equal(blocs[0].match(/^[1-5]\. /gm).length, 5);
+  assert.match(blocs[0], /#D97757/);
+});
+
+test("/direction suit ses six étapes dans l'ordre, chacune dans son fichier", () => {
+  const texte = readFileSync(join(SKILLS, "direction", "SKILL.md"), "utf8");
+  const skill = texte.slice(texte.indexOf("## The steps"), texte.indexOf("## Hand off"));
+  const etapes = ["steps/brief.md", "steps/sources.md", "steps/references.md", "steps/directions.md", "steps/converge.md"];
+  const positions = etapes.map((e) => skill.indexOf(`\`${e}\``));
+  for (const [i, e] of etapes.entries()) assert.ok(positions[i] > -1, `SKILL.md ne renvoie pas à ${e}`);
+  assert.deepEqual([...positions].sort((a, b) => a - b), positions, "les étapes ne sont pas dans l'ordre");
+});
+
+test("/direction propose de brancher une source avant toute recherche web, qui ne part qu'au choix de l'humain", () => {
+  const sources = readFileSync(join(SKILLS, "direction", "steps", "sources.md"), "utf8");
+  const panneau = sources.slice(sources.indexOf("## 3. Offer to connect"));
+  const brancher = panneau.indexOf("`Connect <source>` (recommended)");
+  const web = panneau.indexOf("`Search the web instead`");
+  assert.ok(brancher > -1 && web > brancher, "l'offre de branchement doit précéder la recherche web, et porter la recommandation");
+  assert.match(sources, /web is the last resort/);
+  assert.doesNotMatch(panneau.slice(web, panneau.indexOf("\n", web)), /recommended/);
+});
+
+test("/direction ouvre les captures des références chez l'humain avant de lui demander de trier", () => {
+  const refs = readFileSync(join(SKILLS, "direction", "steps", "references.md"), "utf8");
+  const page = refs.indexOf("docs/design/references.html");
+  const ouvrir = refs.search(/Open it in the engineer's browser/);
+  const trier = refs.indexOf("keep or drop?");
+  assert.ok(page > -1 && ouvrir > page, "les candidats doivent passer par une page ouverte dans le navigateur de l'humain");
+  assert.ok(trier > ouvrir, "la question garder ou écarter vient après la page ouverte");
+  assert.match(refs, /Nothing is asked about a candidate before that yes/);
+  assert.match(refs, /never a copy in the repository/);
+});
+
+test("/direction essaie chaque source branchée avant de la compter, et son panneau tient en quatre options", () => {
+  const sources = readFileSync(join(SKILLS, "direction", "steps", "sources.md"), "utf8");
+  assert.match(sources, /Connected is not usable/);
+  assert.match(sources, /Run one minimal search on each connected source before you count it/);
+  assert.match(sources, /four options at most/);
+  const options = sources.slice(sources.indexOf("- **options**"), sources.indexOf("**Act on the pick:**"));
+  assert.ok(options.match(/^ {2}\d\. /gm).length <= 4, "le panneau dépasse quatre options");
 });
