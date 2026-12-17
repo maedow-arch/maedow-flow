@@ -374,3 +374,60 @@ test("/direction essaie chaque source branchée avant de la compter, et son pann
   const options = sources.slice(sources.indexOf("- **options**"), sources.indexOf("**Act on the pick:**"));
   assert.ok(options.match(/^ {2}\d\. /gm).length <= 4, "le panneau dépasse quatre options");
 });
+
+test("/direction compare ses directions sur une page par écran, en pleine taille, sans favori", () => {
+  const etape = readFileSync(join(SKILLS, "direction", "steps", "directions.md"), "utf8");
+  assert.match(etape, /One comparison page per key screen/);
+  assert.match(etape, /copied from `picker\.html`/);
+  assert.match(etape, /\*\*when it wins\*\*/);
+  assert.match(etape, /\*\*what it costs\*\*/);
+  assert.match(etape, /\*\*No favorite\*\*/);
+  const montrer = etape.slice(etape.indexOf("## 5. Show them"));
+  const ouvrir = montrer.search(/Open each comparison page in the engineer's browser/);
+  const question = montrer.indexOf("Which direction do we take further?");
+  assert.ok(ouvrir > -1 && question > ouvrir, "la page de comparaison s'ouvre avant la question du choix");
+
+  const page = readFileSync(join(SKILLS, "direction", "picker.html"), "utf8");
+  assert.match(page, /id="directions"/, "le sélecteur lit sa liste de directions");
+  assert.match(page, /event\.key === "ArrowRight"/, "les flèches passent d'une direction à l'autre");
+  assert.match(page, /n >= 1 && n <= list\.length/, "les touches 1 à N choisissent une direction");
+  assert.match(page, /searchParams\.set\("v"/, "l'adresse garde la direction affichée");
+  assert.match(page, /aria-pressed/, "le bouton de la direction affichée est annoncé comme tel");
+});
+
+test("/direction tire une règle de chaque correction, sans jamais inventer sa raison", () => {
+  const etape = readFileSync(join(SKILLS, "direction", "steps", "converge.md"), "utf8");
+  const tours = etape.slice(etape.indexOf("## What the rounds teach"), etape.indexOf("## `DESIGN.md`"));
+  assert.ok(tours.length > 0, "la section des règles apprises a disparu");
+  assert.equal(tours.match(/^- (a correction said|a file the engineer edited|the same element nudged|a variant dropped|a choice that is not obvious)/gm)?.length, 5);
+  assert.match(tours, /With its reason, never invented/);
+  assert.match(tours, /marked \*deduced\*, and confirmed/);
+  assert.match(tours, /A deduced reason the engineer does not confirm stays out of `DESIGN\.md`/);
+  assert.match(etape, /The confirmed rules of `## Règles apprises` go there too/);
+});
+
+test("/direction montre DESIGN.md en planche avant de demander sa validation", () => {
+  const etape = readFileSync(join(SKILLS, "direction", "steps", "converge.md"), "utf8");
+  const planche = etape.indexOf("docs/design/planche.html");
+  const oui = etape.indexOf("The engineer validates the board and the file together");
+  assert.ok(planche > -1 && oui > planche, "la planche vient avant la validation");
+  assert.match(etape, /the measured ratio/);
+  assert.match(etape, /in its states side by side/);
+  assert.match(etape, /one key screen rebuilt from the tokens alone/);
+  assert.match(etape, /`Approved screens: docs\/design\/directions\/<letter>-<slug>\/`/);
+});
+
+test("/check design et /develop comparent l'écran construit à sa version validée, à la largeur vraiment rendue", () => {
+  const mode = readFileSync(join(SKILLS, "check", "modes", "design.md"), "utf8");
+  assert.match(mode, /\*\*The approved screens\.\*\*/);
+  assert.match(mode, /\*\*Side by side with the approved screen\*\*/);
+  assert.match(mode, /`Not verified: side by side with the approved screen`/);
+  assert.match(mode, /confirm `innerWidth` before you report an overflow/);
+  const regles = readFileSync(join(SKILLS, "check", "design-rules.md"), "utf8");
+  const direction = regles.slice(regles.indexOf("### Direction"), regles.indexOf("### Accessibility"));
+  assert.match(direction, /approved at the Direction step/);
+  const guide = readFileSync(join(SKILLS, "develop", "ui-guide.md"), "utf8");
+  assert.match(guide, /compare them side by side, layout, spacing and hierarchy, before you report/);
+  const etape = readFileSync(join(SKILLS, "direction", "steps", "directions.md"), "utf8");
+  assert.match(etape, /\*\*Check the width you really got\.\*\*/);
+});

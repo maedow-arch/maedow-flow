@@ -55,9 +55,9 @@ Run them in order. Each ends at a gate: the engineer's answer, written to the re
 1. **The brief** (`steps/brief.md`). Who it is for, the feeling it must leave, three to five words, and the "must not look like" list. Their words, not yours. Gate: the engineer confirms the brief as written.
 2. **The sources** (`steps/sources.md`). Which reference sources and design skills are connected, which are missing, and the offer to connect them. Connecting beats searching the web: the web is the last resort, and only if the engineer picks it. Gate: the sources are settled (connected, declined, or replaced by screenshots the engineer drops).
 3. **The references** (`steps/references.md`). Five real, shipped products that solve the same problem, found in the connected sources, shown one by one. The engineer keeps or drops each, and a sentence says what is taken from each kept one. Gate: at least three kept.
-4. **The directions** (`steps/directions.md`). Two or three, each born from the kept references and the brief, each with a short plan reviewed against the look defaults, each rendered on the product's two key screens with its real content, measured for contrast, and looked at before it is shown. Gate: the engineer picks one, or combines two and says what they take from each.
-5. **The rounds** (`steps/converge.md`). Refine the picked direction on the engineer's feedback, round after round, on the same two screens. No new direction unless asked. Gate: the engineer says it is the one.
-6. **`DESIGN.md`** (`steps/converge.md`, last part). Write it from the chosen direction, with the looks kept on purpose and their reasons, then run the format lint and the color check. Gate: the engineer validates the file.
+4. **The directions** (`steps/directions.md`). Two or three, each born from the kept references and the brief, each with a short plan reviewed against the look defaults, each rendered on the product's two key screens with its real content, measured for contrast, and looked at before it is shown. One comparison page per screen (`picker.html`) switches between them at full size; each comes with when it wins and what it costs, never with a favorite. Gate: the engineer picks one, or combines two and says what they take from each.
+5. **The rounds** (`steps/converge.md`). Refine the picked direction on the engineer's feedback, round after round, on the same two screens. No new direction unless asked. Each correction becomes a rule, with the engineer's words and a reason never invented. Gate: the engineer says it is the one.
+6. **`DESIGN.md`** (`steps/converge.md`, last part). Write it from the chosen direction, with the looks kept on purpose and their reasons, then run the format lint and the color check, and render it as a board (`docs/design/planche.html`). Gate: the engineer validates the board and the file.
 
 A step the engineer wants to skip is skipped, and the record says so, with its consequence in one line (no references: the directions rest on the agent's taste alone).
 
@@ -71,7 +71,7 @@ When `DESIGN.md` is validated, say what comes next, as recommendations:
 
 ## What this skill never does
 
-- Pick the direction, or treat silence as a pick.
+- Pick the direction, treat silence as a pick, or name a favorite.
 - Show a direction it has not rendered and looked at, or a text color it has not measured.
 - Search the web for references before the engineer has picked that option.
 - Install or connect a skill or an MCP server itself (MF-019): it reads, shows what the tool can run, and hands over the vendor's command.

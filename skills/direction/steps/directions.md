@@ -36,14 +36,19 @@ The directions must also differ from each other in kind, not in shade: two palet
 - **One self contained HTML file per screen**, in `docs/design/directions/<letter>-<slug>/<screen>.html`: inline CSS, the typefaces from their public host (the product self hosts them later), no build step, nothing from the product's code. These are sketches to judge, not code to ship.
 - **Responsive and accessible as drawn.** The screen holds from 390 px to 1440 px wide; links are links and buttons are buttons; motion stops under `prefers-reduced-motion: reduce`.
 - **Measure every text color** against every surface it sits on (WCAG ratio; 4.5:1 for text, 3:1 for large text and for controls). A pair that fails is fixed before showing, never shown with a note.
+- **One comparison page per key screen**, `docs/design/directions/<screen>.html`, copied from `picker.html` in this skill's folder: every direction on that screen, full size, one at a time, switched by a pill at the bottom (keys 1 to N, the arrows, `?v=2` in the address). Fill its list with each direction's name and file. Comparing at full size, switching on the spot, shows what separate tabs hide. The idea follows the variant picker of Emil Kowalski's `prototype` skill (MIT).
 
 ## 4. Look at them before the engineer does
 
 When the session can render a page (Playwright MCP, Chrome DevTools MCP, a headless browser, the host's preview), take each screen at 1440 px and 390 px wide and look at it: text cut off or overflowing, overlaps, bad line breaks, empty areas, fonts that did not load. Fix what is wrong, then look again. When nothing can render, say plainly that the previews were not looked at, and ask the engineer to report what breaks.
 
+**Check the width you really got.** Headless Chrome keeps its window at about 500 px at least: a screenshot asked at 390 px is then a wider page, cropped, and shows overflows that do not exist. Render the narrow width through the device metrics of your browser tool, or inside a 390 px wide `iframe`, and confirm `innerWidth` before you trust the picture.
+
 ## 5. Show them
 
-For each direction: its name, the line of reasoning that ties it to the brief, the plan in short, and the paths of its two screens (and the screenshots, when taken). Then ask, through the picker:
+Open each comparison page in the engineer's browser (`start` on Windows, `open` on macOS, `xdg-open` on Linux, or the host's preview), say which keys switch, and wait until they say they see it.
+
+For each direction: its name, the line of reasoning that ties it to the brief, the plan in short, then **when it wins** (the brief, the audience or the use it serves best) and **what it costs** (what it gives up, what it makes harder). **No favorite**: no ranking, no "I would take B". The engineer chooses on what each direction does, not on the agent's preference. Then ask, through the picker:
 
 - **question**: "Which direction do we take further?"
 - **header**: "Direction"
