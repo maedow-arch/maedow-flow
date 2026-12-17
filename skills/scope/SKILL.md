@@ -45,7 +45,7 @@ Every choice is an options panel, never a neutral menu: 2 to 4 concrete options 
 
 ## Artifact ownership
 
-`docs/scope/` is the feature scope, owned by this skill; `/architect` owns `docs/specs/`. Other skills find a feature by scanning `docs/scope/` for its row. Living document: `plan`, `replan`, `add` all edit in place (reconcile and append, never a new dated file). Writes nothing else: no specs, code, or `AGENTS.md`. `docs/scope/` holds scope files only; inventories, analyses, research docs live with the spec in its `rationale.md` (owned by `/architect`).
+`docs/scope/` is the feature scope, owned by this skill; `/architect` owns `docs/specs/`. Other skills find a feature by scanning `docs/scope/` for its row. Living document: `plan`, `replan`, `add` all edit in place (reconcile and append, never a new dated file). Writes nothing else: no specs, no code. One narrow exception in root `AGENTS.md`: when its `## Build approach` section still holds the kit placeholder `<TBD, set by /scope>`, replace that one line with the approach the scope header records (name and one line principle), and say so in the report. A value already written there is never yours to change: `/sync` reconciles it and flags a curated divergence. `docs/scope/` holds scope files only; inventories, analyses, research docs live with the spec in its `rationale.md` (owned by `/architect`).
 
 File shape:
 - Small product: one file, `docs/scope/scope.md` (At a glance table + phase grouped sections + legend).

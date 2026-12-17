@@ -4,6 +4,7 @@ Chaque entrée dit ce qui change pour celui qui applique Maedow Flow.
 
 ## Non publié
 
+- `/scope` remplit l'approche de construction dans `AGENTS.md`. Le modèle promettait ce champ à `/scope` (`<TBD, set by /scope>`), mais le skill n'avait pas le droit d'y écrire : sur un projet existant, où `/audit` passe avant `/scope` et `/sync` seulement à la fusion, le champ restait vide et `/flow controler` le marquait en écart. `/scope` remplace désormais ce seul champ quand il est encore vide ; une approche déjà écrite reste à `/sync`, qui signale un écart sans l'écraser.
 - `/direction` tient sur une refonte jusqu'au bout ; ces quatre points sont apparus en le menant jusqu'à la validation sur un vrai portfolio.
   - **Le contrôle des couleurs ne lit plus `docs/design/`.** Les aperçus des directions écartées, les références et la planche y montrent des couleurs hors palette par nature, et faisaient échouer la CI. Dans un projet déjà installé, `/flow controler` signale que `design.mjs` diffère du modèle, et le nouveau se recopie tel quel.
   - **Une refonte sait passer en CI.** Le nouveau `DESIGN.md` rend rouges les anciennes couleurs du code : la pull request de la direction ne peut pas passer seule. `/direction` te dit désormais de tirer la migration d'une branche partie de la sienne, et de n'ouvrir qu'une pull request vers `develop`, une fois le contrôle vert, sans l'affaiblir.
