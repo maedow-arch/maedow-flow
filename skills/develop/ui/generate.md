@@ -4,7 +4,7 @@
 
 This is case 4 from the guide: nothing was provided, so you establish the design system, then build to the bar. Design first, integrate second.
 
-**`Prototype` tier only.** From `Alpha` on, a project with no validated `DESIGN.md` never reaches this route: `flow/build.md` stops and sends the engineer to the Direction step of Maedow Flow's Design page (two or three directions, each reviewed against the look defaults; the engineer picks; then `DESIGN.md`). What this route writes is a provisional `DESIGN.md`, to keep a prototype's screens consistent, not a decision.
+**`Prototype` tier only.** From `Alpha` on, a project with no validated `DESIGN.md` never reaches this route: `flow/build.md` stops and sends the engineer to `/direction`, the Direction step of Maedow Flow's Design page (two or three directions, each reviewed against the look defaults; the engineer picks; then `DESIGN.md`). What this route writes is a provisional `DESIGN.md`, to keep a prototype's screens consistent, not a decision.
 
 **Prefer a proven design skill when one is available** (Anthropic's `frontend-design` on Claude Code, Codex's frontend skill, or a design MCP): it sets the visual direction with the same craft that makes the chat app's output good. With none available, derive the system from B2. Either way the token values land in `DESIGN.md`'s YAML header, the source of truth, and are declared in the project's styling/theme system; the direction lands in its prose.
 
@@ -40,11 +40,13 @@ The mood sets four things only: canvas polarity, accent saturation, type persona
 
 **Then plan, and review the plan against the look defaults.** Before any value is final, write a compact plan: 4 to 6 colors named by role, in hex; the typefaces and what each carries; a layout concept (one sentence and an ASCII sketch); two or three principles. Then review it against the five looks that AI generated design clusters around today (Maedow Flow's Design page, after Anthropic's Frontend Design skill):
 
+<!-- LOOK-DEFAULTS:START (identical in /develop and /direction; edit both or neither) -->
 1. a warm cream canvas, a high contrast serif display, a terracotta accent (near `#D97757`, Claude's own accent);
 2. a near black canvas with a single acid green or vermilion accent;
 3. the broadsheet: hairline rules, zero radius, dense newspaper columns;
 4. the SaaS card kit: identical cards, one radius on everything, the same soft grey shadow under each, gradient washes as decoration;
 5. template chrome: a tracked all caps eyebrow over every heading, meta strings joined by middle dots, labels built on a spaced em dash, a tinted near black (`#0B0B0B`, `#111`) standing in for black, a monospace face for small labels, an arrow appended to link and button text.
+<!-- LOOK-DEFAULTS:END -->
 
 None is wrong when the brief asks for it; what you refuse is spending a freedom the brief left on one of them. Revise any part of the plan you would have proposed for any similar project, and say what you changed. Each look you keep on purpose goes, with its reason, under `Do's and Don'ts` in `DESIGN.md` (step 8).
 

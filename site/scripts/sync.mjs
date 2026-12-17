@@ -204,7 +204,7 @@ const index = [
   "## Optional",
   "",
   "- [Maedow Arch](https://maedow-arch-docs.vercel.app/llms.txt): le standard d'architecture du code TypeScript auquel Maedow Flow renvoie",
-  "- [Skills moteur](https://github.com/maedow-arch/maedow-flow/tree/main/skills): /scope, /architect, /develop, /check, /test, /diagnose, /sync, /audit, /document, livrés par le plugin",
+  "- [Skills moteur](https://github.com/maedow-arch/maedow-flow/tree/main/skills): /scope, /architect, /direction, /develop, /check, /test, /diagnose, /sync, /audit, /document, livrés par le plugin",
   "",
 ].join("\n");
 writeFileSync(join(PUBLIC, "llms.txt"), index);

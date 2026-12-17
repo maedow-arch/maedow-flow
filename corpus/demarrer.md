@@ -48,7 +48,7 @@ L'ordre compte. Les initialiseurs de projet (`create-next-app`, `create-expo-app
 5. **Compléter le contexte.** `/audit` remplit `## Stack`, `## Commands` et `## Rules` d'`AGENTS.md`. À sa question sur git, réponds `integration: on`.
 6. **Brancher GitHub.** Voir [Le dépôt distant](#le-dépôt-distant) ci-dessous.
 7. **Brancher le déploiement.** Web : projet Vercel lié au dépôt, un aperçu par pull request, la production depuis `main`. Mobile : EAS. Desktop : releases GitHub signées. Détails dans [Plateformes](plateformes.md).
-8. **Fixer la direction visuelle.** À partir du palier `Alpha`, si le projet a une interface : l'étape Direction de [Design](design.md#létape-direction), deux ou trois directions, ton choix, puis `DESIGN.md` à la racine ([MF-018](regles.md#mf-018--le-design-se-décide-avant-lécran)). Aucun écran ne se construit avant.
+8. **Fixer la direction visuelle.** À partir du palier `Alpha`, si le projet a une interface : l'étape Direction de [Design](design.md#létape-direction), que `/direction` mène avec toi : le brief, des références réelles, deux ou trois directions, ton choix et vos allers-retours, puis `DESIGN.md` à la racine ([MF-018](regles.md#mf-018--le-design-se-décide-avant-lécran)). Aucun écran ne se construit avant.
 9. **Entrer dans la boucle.** `/scope` sans argument désigne la première feature à construire, et le [cycle](cycle.md#phase-2--construire) prend le relais.
 
 La porte de sortie de cette phase : `verify` passe en local **et** en CI sur le projet encore vide. Une CI qui n'a jamais tourné au vert sur un projet vide ne dira rien d'utile sur un projet plein.

@@ -44,7 +44,7 @@ On revient ici à chaque nouvelle tranche du produit : `/scope` sans argument fa
 3. `/flow installer` : le kit.
 4. `/audit` : le contexte durable dans `AGENTS.md`.
 5. Dépôt distant, protections, déploiement des aperçus (voir [Démarrer](demarrer.md#le-dépôt-distant)).
-6. À partir du palier `Alpha`, si le projet a une interface : l'étape Direction de [Design](design.md), qui aboutit à `DESIGN.md` ([MF-018](regles.md#mf-018--le-design-se-décide-avant-lécran)).
+6. À partir du palier `Alpha`, si le projet a une interface : l'étape Direction de [Design](design.md), menée avec `/direction`, qui aboutit à `DESIGN.md` ([MF-018](regles.md#mf-018--le-design-se-décide-avant-lécran)).
 
 **Porte** : `verify` vert en local, CI verte sur la première pull request, un aperçu déployé, et `DESIGN.md` validé par l'humain quand l'étape 6 s'applique.
 
